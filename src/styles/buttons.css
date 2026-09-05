@@ -1,0 +1,30 @@
+/* Button base style and variants (.primary / .ghost / .danger / .small / .icon-btn). */
+
+button {
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+  padding: 0.55em 1em;
+  font-weight: 600;
+  transition: transform 0.06s ease, filter 0.15s ease, background 0.15s ease;
+}
+button:hover { filter: brightness(0.97); }
+button:active { transform: translateY(1px); }
+button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+button.primary {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-color: transparent;
+}
+button.ghost {
+  background: transparent;
+  border-color: var(--border);
+}
+button.danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+button.small { padding: 0.35em 0.75em; font-size: 0.85em; }
+button.icon-btn { padding: 0.45em; line-height: 0; }

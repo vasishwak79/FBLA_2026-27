@@ -1,0 +1,48 @@
+/* Page shell: sidebar + main content grid, page headers, the responsive grid
+   helper, and the mobile breakpoint that swaps the sidebar for a topbar. */
+
+.app-shell {
+  display: grid;
+  grid-template-columns: 248px 1fr;
+  min-height: 100vh;
+}
+
+.app-topbar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75em 1em;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.app-main {
+  padding: 1.75em clamp(1em, 3vw, 2.5em);
+  min-width: 0;
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1em;
+  margin-bottom: 1.5em;
+  flex-wrap: wrap;
+}
+.page-header h1 { font-size: 1.5em; }
+.page-header .subtitle { color: var(--text-muted); margin: 0; }
+.page-actions { display: flex; gap: 0.6em; flex-wrap: wrap; }
+
+.grid { display: grid; gap: 1.25em; }
+.grid.cols-2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.grid.cols-3 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+
+@media (max-width: 880px) {
+  .app-shell { grid-template-columns: 1fr; }
+  .app-topbar { display: flex; }
+  .app-sidebar { display: none; }
+  .app-sidebar.is-open { display: flex; }
+}

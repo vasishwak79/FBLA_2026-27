@@ -1,0 +1,54 @@
+/* ---------------------------------------------------------------------------
+   Design tokens (CSS custom properties): colors, radii, shadows.
+   Individual clubs override --club-accent / --club-accent-soft locally
+   (see pages/ClubDetailPage.jsx) so each club's pages can feel distinct.
+--------------------------------------------------------------------------- */
+
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-alt: #f4f4f5;
+  --border: #e4e4e7;
+  --text: #18181b;
+  --text-muted: #62626a;
+  --text-faint: #8f8f97;
+  --accent: #4f5bd5;
+  --accent-soft: #eef0fd;
+  --accent-contrast: #ffffff;
+  --success: #157347;
+  --success-soft: #e7f6ee;
+  --warning: #92400e;
+  --warning-soft: #fdf1e2;
+  --danger: #b3261e;
+  --danger-soft: #fce8e6;
+  --info: #52525b;
+  --info-soft: #f0f0f2;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.10);
+  --focus-ring: 0 0 0 3px rgba(79, 91, 213, 0.35);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000;
+    --surface: #121212;
+    --surface-alt: #1e1e1e;
+    --border: #2e2e2e;
+    --text: #f2f2f2;
+    --text-muted: #a3a3a3;
+    --text-faint: #7a7a7a;
+    --accent-soft: #23213a;
+    --success-soft: #12261a;
+    --warning-soft: #2e2013;
+    --danger-soft: #331715;
+    --info: #c4c4c9;
+    --info-soft: #232323;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+    --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.6);
+    color-scheme: dark;
+  }
+}

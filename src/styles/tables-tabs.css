@@ -1,0 +1,22 @@
+/* Data tables (member lists, room lists, etc.) and the club-page tab bar. */
+
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 0.6em 0.75em; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font-size: 0.78em; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-faint); }
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
+.table-wrap table { min-width: 480px; }
+
+.tabs { display: flex; gap: 0.3em; border-bottom: 1px solid var(--border); margin-bottom: 1.25em; overflow-x: auto; }
+.tabs button {
+  background: transparent;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  padding: 0.65em 1em;
+  font-weight: 600;
+  color: var(--text-muted);
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+}
+.tabs button[aria-selected="true"] {
+  color: var(--club-accent, var(--accent));
+  border-bottom-color: var(--club-accent, var(--accent));
+}

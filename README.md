@@ -60,7 +60,10 @@ Patel, who demonstrates the pending-account flow.
 src/
   main.jsx              Entry point
   App.jsx                Route definitions
-  index.css              Design system (CSS variables, base styles)
+  index.css              Stylesheet entry point — just @imports src/styles/*
+  styles/                 One CSS file per concern (variables, base, buttons,
+                           forms, cards, layout, sidebar, overlays,
+                           tables-tabs, calendar, auth)
   context/AppContext.jsx State store, actions, localStorage persistence
   data/seedData.js        Seed/demo data
   utils/                  Date, permission, and id helpers
