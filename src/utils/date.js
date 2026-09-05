@@ -1,0 +1,84 @@
+// Date helpers shared by the club calendar and the personal planner.
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export const WEEKDAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+export const MONTH_LABELS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+/** Format a Date (or yyyy-mm-dd string) as yyyy-mm-dd, local time. */
+export function toISODate(date) {
+  const d = typeof date === 'string' ? new Date(`${date}T00:00:00`) : date;
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+export function todayISO() {
+  return toISODate(new Date());
+}
+
+/** Human-friendly date, e.g. "Tue, Sep 8". */
+export function formatFriendlyDate(isoDate) {
+  if (!isoDate) return '';
+  const d = new Date(`${isoDate}T00:00:00`);
+  return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+}
+
+export function formatFullDate(isoDate) {
+  if (!isoDate) return '';
+  const d = new Date(`${isoDate}T00:00:00`);
+  return d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+}
+
+export function formatTimeRange(start, end) {
+  if (!start) return '';
+  return end ? `${start} – ${end}` : start;
+}
+
+/** Build a 6x7 grid of ISO date strings for the calendar month containing `anchorISO`. */
+export function buildMonthGrid(anchorISO) {
+  const anchor = new Date(`${anchorISO}T00:00:00`);
+  const year = anchor.getFullYear();
+  const month = anchor.getMonth();
+  const firstOfMonth = new Date(year, month, 1);
+  const startOffset = firstOfMonth.getDay();
+  const gridStart = new Date(year, month, 1 - startOffset);
+
+  const days = [];
+  for (let i = 0; i < 42; i += 1) {
+    const d = new Date(gridStart.getTime() + i * DAY_MS);
+    days.push({
+      iso: toISODate(d),
+      day: d.getDate(),
+      inCurrentMonth: d.getMonth() === month,
+      isToday: toISODate(d) === todayISO(),
+    });
+  }
+  return days;
+}
+
+export function shiftMonth(anchorISO, delta) {
+  const d = new Date(`${anchorISO}T00:00:00`);
+  d.setMonth(d.getMonth() + delta, 1);
+  return toISODate(d);
+}
+
+export function monthLabel(anchorISO) {
+  const d = new Date(`${anchorISO}T00:00:00`);
+  return `${MONTH_LABELS[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+export function isPastISO(isoDate) {
+  return isoDate < todayISO();
+}
+
+export function sortByDateThenTime(a, b, dateKey = 'date', timeKey = 'startTime') {
+  if (a[dateKey] !== b[dateKey]) return a[dateKey] < b[dateKey] ? -1 : 1;
+  const at = a[timeKey] || '';
+  const bt = b[timeKey] || '';
+  return at < bt ? -1 : at > bt ? 1 : 0;
+}
