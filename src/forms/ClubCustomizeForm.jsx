@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 
 const BANNER_PRESETS = [
+  { label: 'Teal', value: 'linear-gradient(135deg, #0f3d38 0%, #0d9488 55%, #5eead4 100%)' },
+  { label: 'Forest', value: 'linear-gradient(135deg, #144d31 0%, #1a7f4e 55%, #4fbf87 100%)' },
   { label: 'Indigo', value: 'linear-gradient(135deg, #3a3f9e 0%, #4f5bd5 55%, #7d8cff 100%)' },
   { label: 'Sunset', value: 'linear-gradient(135deg, #8a3d12 0%, #c0632a 55%, #e8944f 100%)' },
-  { label: 'Forest', value: 'linear-gradient(135deg, #144d31 0%, #1a7f4e 55%, #4fbf87 100%)' },
   { label: 'Berry', value: 'linear-gradient(135deg, #6b1e4f 0%, #a32c74 55%, #d966ac 100%)' },
   { label: 'Slate', value: 'linear-gradient(135deg, #23283b 0%, #454c6b 55%, #6b7396 100%)' },
-  { label: 'Ocean', value: 'linear-gradient(135deg, #0d3b57 0%, #2563a8 55%, #58a6d8 100%)' },
 ];
 
 const EMOJI_OPTIONS = ['⭐', '🤖', '💼', '🎨', '🎭', '🎵', '⚽', '🔬', '📚', '🌱', '♟️', '🎮', '📷', '🗣️'];
@@ -14,7 +14,7 @@ const EMOJI_OPTIONS = ['⭐', '🤖', '💼', '🎨', '🎭', '🎵', '⚽', '�
 export default function ClubCustomizeForm({ club, onSubmit, onCancel }) {
   const [tagline, setTagline] = useState(club.tagline || '');
   const [description, setDescription] = useState(club.description || '');
-  const [accent, setAccent] = useState(club.theme?.accent || '#4f5bd5');
+  const [accent, setAccent] = useState(club.theme?.accent || '#0d9488');
   const [banner, setBanner] = useState(club.theme?.banner || BANNER_PRESETS[0].value);
   const [emoji, setEmoji] = useState(club.theme?.emoji || '⭐');
 

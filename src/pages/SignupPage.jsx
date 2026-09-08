@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext.jsx';
 import SignupForm from '../forms/SignupForm.jsx';
+import ThemeToggle from '../components/common/ThemeToggle.jsx';
 
 export default function SignupPage() {
   const { currentUser, signup } = useApp();
@@ -12,6 +13,7 @@ export default function SignupPage() {
   if (submitted) {
     return (
       <div className="auth-shell">
+        <ThemeToggle className="auth-theme-toggle" />
         <div className="auth-card card" style={{ textAlign: 'center' }}>
           <h1 style={{ fontSize: '1.3em' }}>Request submitted 🎉</h1>
           <p>
@@ -26,6 +28,7 @@ export default function SignupPage() {
 
   return (
     <div className="auth-shell">
+      <ThemeToggle className="auth-theme-toggle" />
       <div className="auth-card">
         <div className="card">
           <h1 style={{ fontSize: '1.4em' }}>Create your account</h1>

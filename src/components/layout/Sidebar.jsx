@@ -7,6 +7,7 @@ import {
 import { useApp } from '../../context/AppContext.jsx';
 import { getUserMemberships } from '../../utils/permissions.js';
 import Badge from '../common/Badge.jsx';
+import ThemeToggle from '../common/ThemeToggle.jsx';
 
 export default function Sidebar({ isOpen, onNavigate }) {
   const { state, currentUser, logout } = useApp();
@@ -35,7 +36,8 @@ export default function Sidebar({ isOpen, onNavigate }) {
       <div className="sidebar-inner">
         <div className="brand">
           <span className="brand-emoji" aria-hidden="true">🏫</span>
-          <span>Club Hub</span>
+          <span className="nav-link-text">Club Hub</span>
+          <ThemeToggle />
         </div>
 
         <ul className="nav-list">

@@ -21,6 +21,7 @@
   font-size: 1.1em;
   padding: 0.4em 0.5em 1em;
 }
+.theme-toggle { flex-shrink: 0; }
 .nav-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.15em; }
 .nav-link {
   display: flex;
