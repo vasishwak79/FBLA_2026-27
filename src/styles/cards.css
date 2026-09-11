@@ -25,6 +25,15 @@
 .badge.tone-neutral { background: var(--surface-alt); color: var(--text-muted); }
 .badge.tone-accent { background: var(--accent-soft); color: var(--accent); }
 
+.club-tile-icon {
+  height: 60px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.club-tile-icon > svg { background: var(--accent-contrast); border-radius: 999px; padding: 0.5em; }
+
 .empty-state {
   text-align: center;
   padding: 2.5em 1.5em;

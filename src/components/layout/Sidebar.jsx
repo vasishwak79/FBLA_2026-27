@@ -6,8 +6,8 @@ import {
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext.jsx';
 import { getUserMemberships } from '../../utils/permissions.js';
+import { getClubIcon } from '../../utils/clubIcons.js';
 import Badge from '../common/Badge.jsx';
-import ThemeToggle from '../common/ThemeToggle.jsx';
 
 export default function Sidebar({ isOpen, onNavigate }) {
   const { state, currentUser, logout } = useApp();
@@ -35,9 +35,8 @@ export default function Sidebar({ isOpen, onNavigate }) {
     >
       <div className="sidebar-inner">
         <div className="brand">
-          <span className="brand-emoji" aria-hidden="true">🏫</span>
-          <span className="nav-link-text">Club Hub</span>
-          <ThemeToggle />
+          <span className="brand-mark" aria-hidden="true">CH</span>
+          <span>Club Hub</span>
         </div>
 
         <ul className="nav-list">
@@ -67,15 +66,18 @@ export default function Sidebar({ isOpen, onNavigate }) {
           <div className="nav-section">
             <span className="nav-section-label">My Clubs</span>
             <ul className="nav-list">
-              {myClubs.map(({ club, role }) => (
-                <li key={club.id}>
-                  <NavLink to={`/clubs/${club.id}`} className={linkClass} onClick={onNavigate}>
-                    <span aria-hidden="true">{club.theme?.emoji || '⭐'}</span>
-                    <span className="nav-link-text">{club.name}</span>
-                    {role !== 'member' && <Badge tone={role === 'advisor' ? 'accent' : 'info'}>{role}</Badge>}
-                  </NavLink>
-                </li>
-              ))}
+              {myClubs.map(({ club, role }) => {
+                const ClubIcon = getClubIcon(club.theme?.icon);
+                return (
+                  <li key={club.id}>
+                    <NavLink to={`/clubs/${club.id}`} className={linkClass} onClick={onNavigate}>
+                      <ClubIcon size={16} aria-hidden="true" style={{ color: club.theme?.accent }} />
+                      <span className="nav-link-text">{club.name}</span>
+                      {role !== 'member' && <Badge tone={role === 'advisor' ? 'accent' : 'info'}>{role}</Badge>}
+                    </NavLink>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         )}

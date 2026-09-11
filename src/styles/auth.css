@@ -1,7 +1,6 @@
 /* Centered card layout used by the login and signup pages. */
 
 .auth-shell {
-  position: relative;
   min-height: 100vh;
   display: flex;
   align-items: center;
@@ -11,4 +10,3 @@
 }
 .auth-card { width: 100%; max-width: 420px; }
 .auth-card .card { padding: 2em; }
-.auth-theme-toggle { position: absolute; top: 1em; right: 1em; }

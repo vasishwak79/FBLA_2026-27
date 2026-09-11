@@ -14,7 +14,7 @@ export default function AppShell() {
       <a href="#main-content" className="skip-link">Skip to main content</a>
 
       <div className="app-topbar">
-        <span className="brand"><span aria-hidden="true">🏫</span> Club Hub</span>
+        <span className="brand"><span className="brand-mark" aria-hidden="true">CH</span> Club Hub</span>
         <button
           type="button"
           className="icon-btn ghost"

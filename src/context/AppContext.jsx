@@ -184,10 +184,9 @@ function reducer(state, action) {
         status: 'approved',
         joinCode: generateJoinCode(),
         theme: {
-          accent: '#0d9488',
-          accentSoft: '#e3f6f3',
-          banner: 'linear-gradient(135deg, #0f3d38 0%, #0d9488 55%, #5eead4 100%)',
-          emoji: '⭐',
+          accent: '#2f4b3c',
+          accentSoft: '#e3e9de',
+          icon: 'star',
         },
         createdAt: todayISO(),
       };

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
 import { getMembership, clubRoleLabel } from '../utils/permissions.js';
+import { getClubIcon } from '../utils/clubIcons.js';
 import Modal from '../components/common/Modal.jsx';
 import CreateClubForm from '../forms/CreateClubForm.jsx';
 import JoinClubForm from '../forms/JoinClubForm.jsx';
@@ -93,21 +94,15 @@ export default function ClubsListPage() {
           {approvedClubs.map((club) => {
             const membership = getMembership(state.memberships, currentUser.id, club.id);
             const isPendingApplication = myPendingJoinClubIds.has(club.id);
+            const ClubIcon = getClubIcon(club.theme?.icon);
             return (
               <div key={club.id} className="card" style={{ display: 'flex', flexDirection: 'column', gap: '0.5em' }}>
                 <div
-                  style={{
-                    background: club.theme?.banner || 'var(--accent)',
-                    borderRadius: 'var(--radius-sm)',
-                    height: 64,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: '1.6em',
-                  }}
+                  className="club-tile-icon"
+                  style={{ background: club.theme?.accent || 'var(--accent)' }}
                   aria-hidden="true"
                 >
-                  {club.theme?.emoji || '⭐'}
+                  <ClubIcon size={22} style={{ color: club.theme?.accent || 'var(--accent)' }} />
                 </div>
                 <h3 style={{ margin: 0 }}>
                   <Link to={`/clubs/${club.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>{club.name}</Link>

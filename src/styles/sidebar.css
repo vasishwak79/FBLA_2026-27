@@ -16,12 +16,27 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 0.5em;
-  font-weight: 800;
-  font-size: 1.1em;
-  padding: 0.4em 0.5em 1em;
+  gap: 0.65em;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 1.15em;
+  padding: 0.4em 0.5em 1.1em;
 }
-.theme-toggle { flex-shrink: 0; }
+.brand-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 0.8em;
+  letter-spacing: 0.02em;
+}
 .nav-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.15em; }
 .nav-link {
   display: flex;

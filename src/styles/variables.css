@@ -1,80 +1,72 @@
 /* ---------------------------------------------------------------------------
-   Design tokens (CSS custom properties): colors, radii, shadows.
-
-   Theming: the light palette lives on bare :root. The dark palette is
-   defined twice — once under the system "prefers-color-scheme: dark" media
-   query (so it applies automatically), and again under :root[data-theme]
-   selectors so the manual toggle (see components/common/ThemeToggle.jsx)
-   can force light or dark regardless of the system setting.
-
-   Individual clubs override --club-accent / --club-accent-soft locally
-   (see pages/ClubDetailPage.jsx) so each club's pages can feel distinct.
+   Design tokens (CSS custom properties): colors, type, radii, shadows.
+   Palette is a warm "paper and ink" institutional look — a deep pine accent
+   instead of the generic indigo/violet SaaS default. Individual clubs still
+   override --club-accent / --club-accent-soft locally (see
+   pages/ClubDetailPage.jsx) so each club's pages can feel distinct; that
+   per-club color is the one deliberately "colorful" moment in the system.
 --------------------------------------------------------------------------- */
 
 :root {
-  --bg: #ffffff;
+  --bg: #f7f6f2;
   --surface: #ffffff;
-  --surface-alt: #f3f7f6;
-  --border: #dfe8e5;
-  --text: #142420;
-  --text-muted: #556862;
-  --text-faint: #869590;
-  --accent: #0d9488;
-  --accent-soft: #e3f6f3;
+  --surface-alt: #efece3;
+  --border: #ddd8c8;
+  --text: #211f1a;
+  --text-muted: #635f4f;
+  --text-faint: #8c8770;
+
+  --accent: #2f4b3c;
+  --accent-soft: #e3e9de;
   --accent-contrast: #ffffff;
-  --success: #15803d;
-  --success-soft: #e7f6ec;
-  --warning: #92400e;
-  --warning-soft: #fdf1e2;
-  --danger: #b3261e;
-  --danger-soft: #fce8e6;
-  --info: #2f6f63;
-  --info-soft: #e7f2ef;
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.10);
-  --focus-ring: 0 0 0 3px rgba(13, 148, 136, 0.35);
+
+  --success: #2f6b3f;
+  --success-soft: #e5efe1;
+  --warning: #93650f;
+  --warning-soft: #f9efd8;
+  --danger: #a13a2c;
+  --danger-soft: #f7e4dd;
+  --info: #55524a;
+  --info-soft: #eae7dc;
+
+  --font-serif: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', serif;
+  --font-sans: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 1px 2px rgba(33, 31, 26, 0.06);
+  --shadow-md: 0 10px 28px rgba(33, 31, 26, 0.14);
+  --focus-ring: 0 0 0 3px rgba(47, 75, 60, 0.32);
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #000000;
-    --surface: #10110f;
-    --surface-alt: #1a1f1d;
-    --border: #2b332f;
-    --text: #eef5f2;
-    --text-muted: #9fada6;
-    --text-faint: #6f7d76;
-    --accent-soft: #133430;
-    --success-soft: #12261a;
-    --warning-soft: #2e2013;
-    --danger-soft: #331715;
-    --info: #8fb3ab;
-    --info-soft: #16211d;
+  :root {
+    --bg: #15140f;
+    --surface: #1c1b16;
+    --surface-alt: #262419;
+    --border: #38351f;
+    --text: #f2f0e6;
+    --text-muted: #b3ae99;
+    --text-faint: #847f68;
+
+    --accent: #7ea589;
+    --accent-soft: #23301f;
+    --accent-contrast: #10160f;
+
+    --success: #7bbf8c;
+    --success-soft: #1b2a1c;
+    --warning: #d7a34e;
+    --warning-soft: #2e2410;
+    --danger: #e08672;
+    --danger-soft: #331c15;
+    --info: #c4c0ac;
+    --info-soft: #26241a;
+
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
-    --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.6);
+    --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.6);
+    --focus-ring: 0 0 0 3px rgba(126, 165, 137, 0.4);
     color-scheme: dark;
   }
-}
-
-:root[data-theme="dark"] {
-  --bg: #000000;
-  --surface: #10110f;
-  --surface-alt: #1a1f1d;
-  --border: #2b332f;
-  --text: #eef5f2;
-  --text-muted: #9fada6;
-  --text-faint: #6f7d76;
-  --accent-soft: #133430;
-  --success-soft: #12261a;
-  --warning-soft: #2e2013;
-  --danger-soft: #331715;
-  --info: #8fb3ab;
-  --info-soft: #16211d;
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
-  --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.6);
-  color-scheme: dark;
 }

@@ -1,28 +1,17 @@
 import React, { useState } from 'react';
-
-const BANNER_PRESETS = [
-  { label: 'Teal', value: 'linear-gradient(135deg, #0f3d38 0%, #0d9488 55%, #5eead4 100%)' },
-  { label: 'Forest', value: 'linear-gradient(135deg, #144d31 0%, #1a7f4e 55%, #4fbf87 100%)' },
-  { label: 'Indigo', value: 'linear-gradient(135deg, #3a3f9e 0%, #4f5bd5 55%, #7d8cff 100%)' },
-  { label: 'Sunset', value: 'linear-gradient(135deg, #8a3d12 0%, #c0632a 55%, #e8944f 100%)' },
-  { label: 'Berry', value: 'linear-gradient(135deg, #6b1e4f 0%, #a32c74 55%, #d966ac 100%)' },
-  { label: 'Slate', value: 'linear-gradient(135deg, #23283b 0%, #454c6b 55%, #6b7396 100%)' },
-];
-
-const EMOJI_OPTIONS = ['⭐', '🤖', '💼', '🎨', '🎭', '🎵', '⚽', '🔬', '📚', '🌱', '♟️', '🎮', '📷', '🗣️'];
+import { CLUB_ICONS, CLUB_ICON_KEYS } from '../utils/clubIcons.js';
 
 export default function ClubCustomizeForm({ club, onSubmit, onCancel }) {
   const [tagline, setTagline] = useState(club.tagline || '');
   const [description, setDescription] = useState(club.description || '');
-  const [accent, setAccent] = useState(club.theme?.accent || '#0d9488');
-  const [banner, setBanner] = useState(club.theme?.banner || BANNER_PRESETS[0].value);
-  const [emoji, setEmoji] = useState(club.theme?.emoji || '⭐');
+  const [accent, setAccent] = useState(club.theme?.accent || '#2f4b3c');
+  const [icon, setIcon] = useState(club.theme?.icon || 'star');
 
   const handleSubmit = (e) => {
     e.preventDefault();
     onSubmit({
       profile: { tagline: tagline.trim(), description: description.trim() },
-      theme: { accent, accentSoft: `${accent}22`, banner, emoji },
+      theme: { accent, accentSoft: `${accent}22`, icon },
     });
   };
 
@@ -41,51 +30,31 @@ export default function ClubCustomizeForm({ club, onSubmit, onCancel }) {
         <label htmlFor="custom-accent">Accent color</label>
         <div style={{ display: 'flex', gap: '0.6em', alignItems: 'center' }}>
           <input id="custom-accent" type="color" value={accent} onChange={(e) => setAccent(e.target.value)} style={{ width: 56, padding: 2 }} />
-          <span style={{ color: 'var(--text-muted)', fontSize: '0.85em' }}>Used for buttons, links, and highlights on your club's pages.</span>
+          <span style={{ color: 'var(--text-muted)', fontSize: '0.85em' }}>Used for your banner, badges, and highlights on your club's pages.</span>
         </div>
       </div>
 
       <div className="field">
-        <label htmlFor="custom-banner">Banner style</label>
-        <div className="grid cols-3" style={{ gap: '0.5em' }}>
-          {BANNER_PRESETS.map((preset) => (
-            <button
-              type="button"
-              key={preset.label}
-              onClick={() => setBanner(preset.value)}
-              aria-pressed={banner === preset.value}
-              style={{
-                background: preset.value,
-                height: 44,
-                borderRadius: 'var(--radius-sm)',
-                border: banner === preset.value ? '3px solid var(--text)' : '1px solid var(--border)',
-                color: '#fff',
-                fontSize: '0.75em',
-                fontWeight: 700,
-              }}
-            >
-              {preset.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="field">
-        <label htmlFor="custom-emoji">Club icon</label>
-        <div style={{ display: 'flex', gap: '0.3em', flexWrap: 'wrap' }}>
-          {EMOJI_OPTIONS.map((e) => (
-            <button
-              type="button"
-              key={e}
-              onClick={() => setEmoji(e)}
-              aria-pressed={emoji === e}
-              aria-label={`Choose ${e} icon`}
-              className={emoji === e ? '' : 'ghost'}
-              style={{ fontSize: '1.1em', padding: '0.35em 0.55em' }}
-            >
-              {e}
-            </button>
-          ))}
+        <label htmlFor="custom-icon">Club icon</label>
+        <div className="icon-picker" id="custom-icon">
+          {CLUB_ICON_KEYS.map((key) => {
+            const { Icon, label } = CLUB_ICONS[key];
+            const selected = icon === key;
+            return (
+              <button
+                type="button"
+                key={key}
+                onClick={() => setIcon(key)}
+                aria-pressed={selected}
+                aria-label={label}
+                title={label}
+                className={`icon-picker-option${selected ? ' is-selected' : ''}`}
+                style={selected ? { borderColor: accent, color: accent, background: `${accent}14` } : undefined}
+              >
+                <Icon size={18} aria-hidden="true" />
+              </button>
+            );
+          })}
         </div>
       </div>
 

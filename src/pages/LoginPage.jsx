@@ -2,7 +2,6 @@ import React from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext.jsx';
 import LoginForm from '../forms/LoginForm.jsx';
-import ThemeToggle from '../components/common/ThemeToggle.jsx';
 
 const DEMO_ACCOUNTS = [
   { label: 'Admin', email: 'admin@clubhub.edu', password: 'admin123' },
@@ -18,7 +17,6 @@ export default function LoginPage() {
 
   return (
     <div className="auth-shell">
-      <ThemeToggle className="auth-theme-toggle" />
       <div className="auth-card">
         <div className="card">
           <h1 style={{ fontSize: '1.4em' }}>Welcome to Club Hub</h1>
