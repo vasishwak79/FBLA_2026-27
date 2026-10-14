@@ -1,28 +1,29 @@
 import React, { useMemo } from 'react';
 import { useApp } from '../context/AppContext.jsx';
-import Badge, { equipmentStatusTone, equipmentStatusLabel } from '../components/common/Badge.jsx';
+import Badge, { resourceStatusTone, resourceStatusLabel } from '../components/common/Badge.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
 
-export default function AdminEquipmentRequestsPage() {
-  const { state, dispatch, usersById, clubsById, currentUser, pushToast } = useApp();
+export default function AdminResourceRequestsPage() {
+  const { state, dispatch, usersById, teamsById, currentUser, pushToast } = useApp();
+  const companyId = currentUser.companyId;
 
   const pending = useMemo(
-    () => state.equipmentRequests.filter((r) => r.status === 'pending_admin'),
-    [state.equipmentRequests]
+    () => state.resourceRequests.filter((r) => r.companyId === companyId && r.status === 'pending_admin'),
+    [state.resourceRequests, companyId]
   );
   const decided = useMemo(
-    () => state.equipmentRequests.filter((r) => r.status === 'approved' || r.status === 'denied')
+    () => state.resourceRequests.filter((r) => r.companyId === companyId && (r.status === 'approved' || r.status === 'denied'))
       .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)),
-    [state.equipmentRequests]
+    [state.resourceRequests, companyId]
   );
 
   const decide = (request, decision) => {
     const note = window.prompt(
-      decision === 'approve' ? 'Note for the club (optional):' : 'Reason for denying (optional):',
+      decision === 'approve' ? 'Note for the team (optional):' : 'Reason for denying (optional):',
       ''
     );
     if (note === null) return;
-    dispatch({ type: 'ADMIN_DECIDE_EQUIPMENT', requestId: request.id, decision, by: currentUser.id, note });
+    dispatch({ type: 'ADMIN_DECIDE_RESOURCE', requestId: request.id, decision, by: currentUser.id, note });
     pushToast(decision === 'approve' ? 'Request approved.' : 'Request denied.');
   };
 
@@ -30,8 +31,8 @@ export default function AdminEquipmentRequestsPage() {
     <div>
       <div className="page-header">
         <div>
-          <h1>Equipment Requests</h1>
-          <p className="subtitle">Requests advisors have already approved and forwarded to you.</p>
+          <h1>Resource Requests</h1>
+          <p className="subtitle">Requests managers have already approved and forwarded to you.</p>
         </div>
       </div>
 
@@ -47,10 +48,10 @@ export default function AdminEquipmentRequestsPage() {
                   <strong>{r.item}</strong> <span style={{ color: 'var(--text-muted)' }}>× {r.quantity}</span>
                   <p style={{ margin: '0.2em 0 0', fontSize: '0.88em' }}>{r.reason}</p>
                   <p style={{ margin: '0.3em 0 0', fontSize: '0.8em', color: 'var(--text-faint)' }}>
-                    {clubsById[r.clubId]?.name} · requested by {usersById[r.requestedBy]?.name || 'Unknown'}
+                    {teamsById[r.teamId]?.name} · requested by {usersById[r.requestedBy]?.name || 'Unknown'}
                   </p>
                 </div>
-                <Badge tone={equipmentStatusTone(r.status)}>{equipmentStatusLabel(r.status)}</Badge>
+                <Badge tone={resourceStatusTone(r.status)}>{resourceStatusLabel(r.status)}</Badge>
               </div>
               <div className="page-actions" style={{ marginTop: '0.75em' }}>
                 <button type="button" className="primary small" onClick={() => decide(r, 'approve')}>Approve</button>
@@ -67,13 +68,13 @@ export default function AdminEquipmentRequestsPage() {
       ) : (
         <div className="table-wrap">
           <table>
-            <thead><tr><th>Item</th><th>Club</th><th>Status</th></tr></thead>
+            <thead><tr><th>Item</th><th>Team</th><th>Status</th></tr></thead>
             <tbody>
               {decided.map((r) => (
                 <tr key={r.id}>
                   <td>{r.item}</td>
-                  <td>{clubsById[r.clubId]?.name}</td>
-                  <td><Badge tone={equipmentStatusTone(r.status)}>{equipmentStatusLabel(r.status)}</Badge></td>
+                  <td>{teamsById[r.teamId]?.name}</td>
+                  <td><Badge tone={resourceStatusTone(r.status)}>{resourceStatusLabel(r.status)}</Badge></td>
                 </tr>
               ))}
             </tbody>

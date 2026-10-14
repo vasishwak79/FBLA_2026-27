@@ -30,7 +30,8 @@ export default function CalendarGrid({
       </div>
 
       <div className="calendar-grid" role="grid">
-        {days.map(({ iso, day, inCurrentMonth, isToday }) => {
+        {days.map(({ iso, day, inCurrentMonth, isToday }, index) => {
+          const isWeekend = index % 7 === 0 || index % 7 === 6;
           const dayItems = itemsByDate[iso] || [];
           const isSelected = selectedISO === iso;
           return (
@@ -38,7 +39,7 @@ export default function CalendarGrid({
               type="button"
               key={iso}
               role="gridcell"
-              className={`calendar-day${inCurrentMonth ? '' : ' is-outside'}${isToday ? ' is-today' : ''}${isSelected ? ' is-selected' : ''}`}
+              className={`calendar-day${inCurrentMonth ? '' : ' is-outside'}${isToday ? ' is-today' : ''}${isSelected ? ' is-selected' : ''}${isWeekend ? ' is-weekend' : ''}`}
               onClick={() => onSelectDate(iso)}
               aria-current={isToday ? 'date' : undefined}
               aria-pressed={isSelected}
@@ -47,7 +48,7 @@ export default function CalendarGrid({
               {dayItems.length > 0 && (
                 <span className="calendar-day-items">
                   {dayItems.slice(0, 3).map((item, i) => (
-                    <span key={i} className="calendar-day-dot">{renderItem ? renderItem(item) : ''}</span>
+                    <span key={i} className={`calendar-day-dot${item.kind === 'leave' ? ' is-leave' : ''}`}>{renderItem ? renderItem(item) : ''}</span>
                   ))}
                   {dayItems.length > 3 && <span className="calendar-day-more">+{dayItems.length - 3}</span>}
                 </span>

@@ -1,0 +1,46 @@
+/* Small-screen layout. Imported LAST from index.css so these overrides
+   always win the cascade against component stylesheets with equal
+   selector specificity.
+
+   Below 720px the vertical app rail becomes a bottom tab bar (the pattern
+   phone users already know), and the header drops its secondary text. */
+
+@media (max-width: 900px) {
+  .landing-hero, .landing-how { grid-template-columns: 1fr; }
+  .landing-section .grid.cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 720px) {
+  .landing-nav-links { display: none; }
+  .landing-nav { gap: 0.6em; }
+  .landing-section .grid.cols-3 { grid-template-columns: 1fr; }
+
+  .app-shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: 48px 1fr auto;
+  }
+  .app-rail {
+    grid-row: 3;
+    border-right: 0;
+    border-top: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .app-rail ul {
+    flex-direction: row;
+    justify-content: space-around;
+    padding: 0;
+  }
+  .rail-link { padding: 0.5em 0.7em; min-width: 56px; }
+  .rail-link.is-active::before {
+    left: 22%;
+    right: 22%;
+    top: 0;
+    bottom: auto;
+    width: auto;
+    height: 3px;
+    border-radius: 0 0 3px 3px;
+  }
+  .rail-badge { right: 8px; }
+  .brand-name, .header-account-text { display: none; }
+  .toast-region { bottom: 5em; }
+}

@@ -1,0 +1,201 @@
+import React, { useMemo, useState } from 'react';
+import { useParams, useNavigate, NavLink } from 'react-router-dom';
+import { Plus, Send, UserMinus } from 'lucide-react';
+import { useApp } from '../context/AppContext.jsx';
+import { formatRelativeTime } from '../utils/date.js';
+import Modal from '../components/common/Modal.jsx';
+import NewChatGroupForm from '../forms/NewChatGroupForm.jsx';
+import EmptyState from '../components/common/EmptyState.jsx';
+import Avatar from '../components/common/Avatar.jsx';
+
+/** Handles both /chats (no group selected) and /chats/:groupId. */
+export default function ChatsPage() {
+  const { groupId } = useParams();
+  const navigate = useNavigate();
+  const { state, dispatch, currentUser, usersById, pushToast } = useApp();
+  const [showNewGroup, setShowNewGroup] = useState(false);
+  const [draft, setDraft] = useState('');
+
+  const canCreateGroups = currentUser.role === 'manager' || currentUser.role === 'company_admin';
+
+  const myGroups = useMemo(
+    () => state.chatGroups
+      .filter((g) => g.companyId === currentUser.companyId && g.memberIds.includes(currentUser.id))
+      .sort((a, b) => (a.name < b.name ? -1 : 1)),
+    [state.chatGroups, currentUser]
+  );
+
+  const activeGroup = myGroups.find((g) => g.id === groupId) || null;
+
+  const groupMessages = useMemo(() => {
+    if (!activeGroup) return [];
+    return state.chatMessages
+      .filter((m) => m.groupId === activeGroup.id)
+      .sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1));
+  }, [state.chatMessages, activeGroup]);
+
+  const companyMembers = useMemo(
+    () => state.users.filter((u) => u.companyId === currentUser.companyId && u.status === 'approved' && u.id !== currentUser.id),
+    [state.users, currentUser]
+  );
+
+  const lastMessageByGroup = useMemo(() => {
+    const map = {};
+    state.chatMessages.forEach((m) => {
+      if (!map[m.groupId] || map[m.groupId].createdAt < m.createdAt) map[m.groupId] = m;
+    });
+    return map;
+  }, [state.chatMessages]);
+
+  const handleCreateGroup = ({ name, memberIds }) => {
+    dispatch({ type: 'CREATE_CHAT_GROUP', companyId: currentUser.companyId, name, createdBy: currentUser.id, memberIds });
+    pushToast('Chat group created.');
+    setShowNewGroup(false);
+  };
+
+  const handleSend = (e) => {
+    e.preventDefault();
+    if (!draft.trim() || !activeGroup) return;
+    dispatch({ type: 'SEND_CHAT_MESSAGE', groupId: activeGroup.id, senderId: currentUser.id, text: draft.trim() });
+    setDraft('');
+  };
+
+  const handleLeaveGroup = () => {
+    if (!activeGroup) return;
+    if (!window.confirm(`Leave "${activeGroup.name}"?`)) return;
+    dispatch({ type: 'REMOVE_CHAT_MEMBER', groupId: activeGroup.id, userId: currentUser.id });
+    pushToast('Left the group.');
+    navigate('/chats');
+  };
+
+  const canManageActiveGroup = activeGroup && (currentUser.id === activeGroup.createdBy || currentUser.role === 'company_admin');
+
+  const handleRemoveMember = (userId) => {
+    if (!activeGroup) return;
+    dispatch({ type: 'REMOVE_CHAT_MEMBER', groupId: activeGroup.id, userId });
+    pushToast('Removed from group.');
+  };
+
+  return (
+    <div>
+      <div className="page-header">
+        <div>
+          <h1>Chats</h1>
+          <p className="subtitle">Group conversations your manager has added you to.</p>
+        </div>
+        {canCreateGroups && (
+          <div className="page-actions">
+            <button type="button" className="primary" onClick={() => setShowNewGroup(true)}>
+              <Plus size={16} aria-hidden="true" /> New group
+            </button>
+          </div>
+        )}
+      </div>
+
+      <div className="chat-layout">
+        <ul className="chat-group-list">
+          {myGroups.length === 0 && (
+            <EmptyState title="No chats yet" description={canCreateGroups ? 'Create a group to get started.' : 'A manager will add you to a group.'} />
+          )}
+          {myGroups.map((g) => {
+            const last = lastMessageByGroup[g.id];
+            return (
+              <li key={g.id}>
+                <NavLink to={`/chats/${g.id}`} className={({ isActive }) => `chat-group-link${isActive ? ' is-active' : ''}`}>
+                  <span className="chat-group-name">{g.name}</span>
+                  <span className="chat-group-preview">
+                    {last ? `${usersById[last.senderId]?.name.split(' ')[0]}: ${last.text}` : 'No messages yet'}
+                  </span>
+                </NavLink>
+              </li>
+            );
+          })}
+        </ul>
+
+        {activeGroup ? (
+          <div className="chat-thread">
+            <div className="chat-thread-header">
+              <div>
+                <strong>{activeGroup.name}</strong>
+                <p style={{ margin: '0.15em 0 0', fontSize: '0.8em', color: 'var(--text-muted)' }}>
+                  {activeGroup.memberIds.length} member{activeGroup.memberIds.length === 1 ? '' : 's'}
+                </p>
+              </div>
+              <button type="button" className="ghost small" onClick={handleLeaveGroup}>Leave</button>
+            </div>
+
+            {canManageActiveGroup && (
+              <div style={{ padding: '0.75em 1.25em 0' }}>
+                <details>
+                  <summary style={{ cursor: 'pointer', fontSize: '0.82em', color: 'var(--text-muted)' }}>Manage members</summary>
+                  <ul className="chat-member-list">
+                    {activeGroup.memberIds.map((id) => (
+                      <li key={id} className="badge tone-neutral">
+                        {usersById[id]?.name || 'Unknown'}
+                        {id !== currentUser.id && (
+                          <button
+                            type="button"
+                            className="icon-btn"
+                            style={{ padding: 0, background: 'transparent' }}
+                            aria-label={`Remove ${usersById[id]?.name}`}
+                            onClick={() => handleRemoveMember(id)}
+                          >
+                            <UserMinus size={12} aria-hidden="true" />
+                          </button>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              </div>
+            )}
+
+            <div className="chat-messages">
+              {groupMessages.length === 0 ? (
+                <EmptyState title="No messages yet" description="Say hello!" />
+              ) : (
+                groupMessages.map((m) => {
+                  const isOwn = m.senderId === currentUser.id;
+                  return (
+                    <div key={m.id} className={`chat-message${isOwn ? ' is-own' : ''}`}>
+                      {!isOwn && (
+                        <div className="person-row" style={{ fontSize: '0.8em', fontWeight: 700, marginBottom: '0.25em', gap: '0.4em' }}>
+                          <Avatar name={usersById[m.senderId]?.name} size="small" /> {usersById[m.senderId]?.name}
+                        </div>
+                      )}
+                      <div className="chat-message-bubble">{m.text}</div>
+                      <div className="chat-message-meta">{formatRelativeTime(m.createdAt)}</div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            <form className="chat-composer" onSubmit={handleSend}>
+              <input
+                type="text"
+                aria-label="Message"
+                placeholder="Write a message..."
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+              />
+              <button type="submit" className="primary icon-btn" aria-label="Send message" disabled={!draft.trim()}>
+                <Send size={16} aria-hidden="true" />
+              </button>
+            </form>
+          </div>
+        ) : (
+          myGroups.length > 0 && (
+            <EmptyState title="Select a chat" description="Pick a group from the list to see the conversation." />
+          )
+        )}
+      </div>
+
+      {showNewGroup && (
+        <Modal title="New chat group" onClose={() => setShowNewGroup(false)}>
+          <NewChatGroupForm companyMembers={companyMembers} onSubmit={handleCreateGroup} onCancel={() => setShowNewGroup(false)} />
+        </Modal>
+      )}
+    </div>
+  );
+}

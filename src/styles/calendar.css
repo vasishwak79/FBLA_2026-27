@@ -1,4 +1,4 @@
-/* Month-view calendar grid, shared by the club calendar and the personal
+/* Month-view calendar grid, shared by the team calendar and the personal
    planner (see components/calendar/CalendarGrid.jsx). */
 
 .calendar-grid-wrap {
@@ -41,16 +41,18 @@
   font-weight: 500;
   gap: 0.15em;
 }
+.calendar-day.is-weekend { background: transparent; border: 1px dashed var(--border); color: var(--text-faint); }
 .calendar-day.is-outside { opacity: 0.4; }
-.calendar-day.is-today { box-shadow: inset 0 0 0 2px var(--club-accent, var(--accent)); }
-.calendar-day.is-selected { background: var(--club-accent-soft, var(--accent-soft)); }
+.calendar-day.is-today { box-shadow: inset 0 0 0 2px var(--team-accent, var(--accent)); }
+.calendar-day.is-selected { background: var(--team-accent-soft, var(--accent-soft)); }
 .calendar-day-num { font-size: 0.85em; }
 .calendar-day-items { display: flex; gap: 2px; flex-wrap: wrap; justify-content: center; }
 .calendar-day-dot {
   width: 6px; height: 6px; border-radius: 50%;
-  background: var(--club-accent, var(--accent));
+  background: var(--team-accent, var(--accent));
   display: inline-block;
 }
+.calendar-day-dot.is-leave { background: var(--warning); border-radius: 2px; }
 .calendar-day-more { font-size: 0.6em; color: var(--text-faint); }
 
 .day-agenda {
@@ -62,3 +64,6 @@
   gap: 0.75em;
   align-items: flex-start;
 }
+
+.calendar-legend { display: flex; gap: 1em; flex-wrap: wrap; margin-top: 0.75em; font-size: 0.8em; color: var(--text-muted); }
+.calendar-legend span { display: inline-flex; align-items: center; gap: 0.4em; }

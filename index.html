@@ -3,8 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Club Hub</title>
-    <meta name="description" content="A digital resource management platform for school clubs and CTSOs — calendars, roles, equipment requests, and room bookings in one place." />
+    <title>Company Hub</title>
+    <meta name="description" content="A digital resource management platform for organizations — teams, calendars, resource requests, room bookings, and internal chat, scoped per company." />
+    <script>
+      // Applies the saved mode and color theme before React mounts, so the
+      // page never flashes the wrong colors on load. Mirrors applyAppearance()
+      // in src/utils/theme.js — with no data-theme, CSS follows the device.
+      (function () {
+        try {
+          var mode = localStorage.getItem('companyhub:theme');
+          var accent = localStorage.getItem('companyhub:accent');
+          if (mode === 'light' || mode === 'dark') document.documentElement.setAttribute('data-theme', mode);
+          if (accent && accent !== 'indigo') document.documentElement.setAttribute('data-accent', accent);
+        } catch (e) { /* ignore */ }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

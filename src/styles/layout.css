@@ -1,28 +1,5 @@
-/* Page shell: sidebar + main content grid, page headers, the responsive grid
-   helper, and the mobile breakpoint that swaps the sidebar for a topbar. */
-
-.app-shell {
-  display: grid;
-  grid-template-columns: 248px 1fr;
-  min-height: 100vh;
-}
-
-.app-topbar {
-  display: none;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.75em 1em;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  position: sticky;
-  top: 0;
-  z-index: 20;
-}
-
-.app-main {
-  padding: 1.75em clamp(1em, 3vw, 2.5em);
-  min-width: 0;
-}
+/* Page-level layout helpers: page headers, the responsive grid, back links,
+   and the team banner. The app chrome itself lives in styles/shell.css. */
 
 .page-header {
   display: flex;
@@ -52,34 +29,30 @@
 }
 .back-link:hover { color: var(--text); }
 
-.club-banner {
-  border-radius: var(--radius-lg);
-  padding: 1.5em 1.75em;
+.team-banner {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  padding: 1.1em 1.25em;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 1.1em;
-  margin-bottom: 1.5em;
+  gap: 1em;
+  margin-bottom: 1.25em;
 }
-.club-banner-icon {
-  width: 54px;
-  height: 54px;
+.team-banner-icon {
+  width: 52px;
+  height: 52px;
   flex-shrink: 0;
   border-radius: var(--radius-md);
-  background: var(--accent-contrast);
+  color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-.club-banner-text { flex: 1; min-width: 200px; }
-.club-banner-text h1 { color: var(--accent-contrast); margin: 0; }
-.club-banner-tagline { margin: 0.15em 0 0; color: var(--accent-contrast); opacity: 0.88; }
-.club-banner-advisor { margin: 0.3em 0 0; font-size: 0.85em; color: var(--accent-contrast); opacity: 0.78; }
-.club-banner-action { flex-shrink: 0; }
-
-@media (max-width: 880px) {
-  .app-shell { grid-template-columns: 1fr; }
-  .app-topbar { display: flex; }
-  .app-sidebar { display: none; }
-  .app-sidebar.is-open { display: flex; }
-}
+.team-banner-text { flex: 1; min-width: 200px; }
+.team-banner-text h1 { margin: 0; font-size: 1.35em; }
+.team-banner-tagline { margin: 0.1em 0 0; color: var(--text-muted); }
+.team-banner-manager { margin: 0.2em 0 0; font-size: 0.85em; color: var(--text-faint); }
+.team-banner-action { flex-shrink: 0; }

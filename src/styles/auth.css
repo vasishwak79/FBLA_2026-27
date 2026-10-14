@@ -1,12 +1,63 @@
 /* Centered card layout used by the login and signup pages. */
 
 .auth-shell {
+  position: relative;
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 2em 1em;
   background: linear-gradient(160deg, var(--accent-soft), var(--bg) 60%);
+  overflow-y: auto;
 }
 .auth-card { width: 100%; max-width: 420px; }
 .auth-card .card { padding: 2em; }
+.auth-theme-toggle { position: absolute; top: 1em; right: 1em; }
+
+/* First-time setup (pages/OnboardingPage.jsx). */
+.auth-card.onboarding-card { max-width: 560px; }
+.role-callout {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15em;
+  margin-bottom: 1.25em;
+  padding: 0.9em 1em;
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+}
+.role-callout strong { font-size: 1.1em; }
+.role-callout span:last-child { color: var(--text-muted); font-size: 0.9em; }
+
+/* Step indicator shared by sign-up and first-time setup. */
+.signup-steps {
+  display: flex;
+  gap: 0.5em;
+  margin: 0 0 1.25em;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.signup-steps li {
+  flex: 1;
+  padding-top: 0.5em;
+  border-top: 3px solid var(--border);
+  color: var(--text-faint);
+  font-size: 0.82em;
+  font-weight: 600;
+  counter-increment: step;
+}
+.signup-steps li::before { content: counter(step) '. '; }
+.signup-steps li.is-current { border-top-color: var(--accent); color: var(--text); }
+.signup-steps li.is-done { border-top-color: var(--accent); color: var(--text-muted); }
+
+/* A text-style button, for secondary choices inside a form. */
+.link-button {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.link-button:hover { filter: none; color: var(--text); }

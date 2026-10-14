@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 export default function AddRoomForm({ onSubmit, onCancel }) {
   const [name, setName] = useState('');
   const [building, setBuilding] = useState('');
-  const [capacity, setCapacity] = useState(20);
+  const [capacity, setCapacity] = useState(10);
   const [features, setFeatures] = useState('');
 
   const handleSubmit = (e) => {
@@ -19,7 +19,7 @@ export default function AddRoomForm({ onSubmit, onCancel }) {
       </div>
       <div className="field-row">
         <div className="field">
-          <label htmlFor="room-building">Building</label>
+          <label htmlFor="room-building">Building / floor</label>
           <input id="room-building" value={building} onChange={(e) => setBuilding(e.target.value)} />
         </div>
         <div className="field">

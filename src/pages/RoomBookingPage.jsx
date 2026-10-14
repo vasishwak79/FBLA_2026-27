@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
-import { getUserMemberships, canManageClubContent } from '../utils/permissions.js';
+import { getUserMemberships, canManageTeamContent } from '../utils/permissions.js';
 import { formatFriendlyDate, formatTimeRange, sortByDateThenTime } from '../utils/date.js';
 import Modal from '../components/common/Modal.jsx';
 import RoomBookingForm from '../forms/RoomBookingForm.jsx';
@@ -9,32 +9,38 @@ import Badge, { bookingStatusTone } from '../components/common/Badge.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
 
 export default function RoomBookingPage() {
-  const { state, dispatch, currentUser, clubsById, roomsById, pushToast } = useApp();
+  const { state, dispatch, currentUser, teamsById, roomsById, pushToast } = useApp();
   const [showForm, setShowForm] = useState(false);
+  const companyId = currentUser.companyId;
 
-  const manageableClubs = useMemo(() => {
+  const companyRooms = useMemo(
+    () => state.rooms.filter((r) => r.companyId === companyId),
+    [state.rooms, companyId]
+  );
+
+  const manageableTeams = useMemo(() => {
     const memberships = getUserMemberships(state.memberships, currentUser.id);
     return memberships
-      .filter((m) => canManageClubContent(m.role))
-      .map((m) => clubsById[m.clubId])
+      .filter((m) => canManageTeamContent(m.role))
+      .map((m) => teamsById[m.teamId])
       .filter(Boolean);
-  }, [state.memberships, currentUser.id, clubsById]);
+  }, [state.memberships, currentUser.id, teamsById]);
 
-  const myClubIds = useMemo(
-    () => getUserMemberships(state.memberships, currentUser.id).map((m) => m.clubId),
+  const myTeamIds = useMemo(
+    () => getUserMemberships(state.memberships, currentUser.id).map((m) => m.teamId),
     [state.memberships, currentUser.id]
   );
 
   const relevantBookings = useMemo(
     () => state.roomBookings
-      .filter((b) => myClubIds.includes(b.clubId))
+      .filter((b) => b.companyId === companyId && myTeamIds.includes(b.teamId))
       .sort((a, b) => sortByDateThenTime(a, b)),
-    [state.roomBookings, myClubIds]
+    [state.roomBookings, companyId, myTeamIds]
   );
 
   const handleSubmit = (values) => {
-    dispatch({ type: 'SUBMIT_ROOM_BOOKING', requestedBy: currentUser.id, ...values });
-    pushToast('Room booking request sent to the school admin.');
+    dispatch({ type: 'SUBMIT_ROOM_BOOKING', companyId, requestedBy: currentUser.id, ...values });
+    pushToast('Room booking request sent to your company admin.');
     setShowForm(false);
   };
 
@@ -49,9 +55,9 @@ export default function RoomBookingPage() {
       <div className="page-header">
         <div>
           <h1>Room Booking</h1>
-          <p className="subtitle">Reserve a school room for a club meeting or event.</p>
+          <p className="subtitle">Reserve a company room for a team meeting or event.</p>
         </div>
-        {manageableClubs.length > 0 && (
+        {manageableTeams.length > 0 && companyRooms.length > 0 && (
           <div className="page-actions">
             <button type="button" className="primary" onClick={() => setShowForm(true)}>
               <Plus size={16} aria-hidden="true" /> Request a room
@@ -60,11 +66,11 @@ export default function RoomBookingPage() {
         )}
       </div>
 
-      {manageableClubs.length === 0 && (
+      {manageableTeams.length === 0 && (
         <div className="card" style={{ marginBottom: '1.5em' }}>
           <p style={{ margin: 0 }}>
-            Only club advisors and officers can request room bookings. Ask an officer or your advisor
-            if your club needs a room reserved — you can still see your clubs' bookings below.
+            Only team managers and leads can request room bookings. Ask your manager if your team needs
+            a room reserved — you can still see your teams' bookings below.
           </p>
         </div>
       )}
@@ -72,34 +78,38 @@ export default function RoomBookingPage() {
       <div className="grid cols-2" style={{ marginBottom: '1.75em' }}>
         <div>
           <h2 style={{ fontSize: '1.05em' }}>Available rooms</h2>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr><th>Room</th><th>Building</th><th>Capacity</th><th>Features</th></tr>
-              </thead>
-              <tbody>
-                {state.rooms.map((r) => (
-                  <tr key={r.id}>
-                    <td>{r.name}</td>
-                    <td>{r.building}</td>
-                    <td>{r.capacity}</td>
-                    <td>{r.features}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          {companyRooms.length === 0 ? (
+            <EmptyState title="No rooms set up yet" description="Ask your company admin to add one." />
+          ) : (
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Room</th><th>Building</th><th>Capacity</th><th>Features</th></tr>
+                </thead>
+                <tbody>
+                  {companyRooms.map((r) => (
+                    <tr key={r.id}>
+                      <td>{r.name}</td>
+                      <td>{r.building}</td>
+                      <td>{r.capacity}</td>
+                      <td>{r.features}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
 
         <div>
-          <h2 style={{ fontSize: '1.05em' }}>My clubs' bookings</h2>
+          <h2 style={{ fontSize: '1.05em' }}>My teams' bookings</h2>
           {relevantBookings.length === 0 ? (
             <EmptyState title="No bookings yet" />
           ) : (
             <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '0.6em' }}>
               {relevantBookings.map((b) => {
                 const room = roomsById[b.roomId];
-                const club = clubsById[b.clubId];
+                const team = teamsById[b.teamId];
                 const canCancel = b.status === 'pending' && b.requestedBy === currentUser.id;
                 return (
                   <li key={b.id} className="card">
@@ -107,7 +117,7 @@ export default function RoomBookingPage() {
                       <div>
                         <strong>{room?.name}</strong>
                         <p style={{ margin: '0.2em 0 0', color: 'var(--text-muted)', fontSize: '0.88em' }}>
-                          {club?.name} · {formatFriendlyDate(b.date)} · {formatTimeRange(b.startTime, b.endTime)}
+                          {team?.name} · {formatFriendlyDate(b.date)} · {formatTimeRange(b.startTime, b.endTime)}
                         </p>
                         <p style={{ margin: '0.2em 0 0', fontSize: '0.88em' }}>{b.purpose}</p>
                       </div>
@@ -130,7 +140,7 @@ export default function RoomBookingPage() {
 
       {showForm && (
         <Modal title="Request a room booking" onClose={() => setShowForm(false)}>
-          <RoomBookingForm rooms={state.rooms} manageableClubs={manageableClubs} onSubmit={handleSubmit} onCancel={() => setShowForm(false)} />
+          <RoomBookingForm rooms={companyRooms} manageableTeams={manageableTeams} onSubmit={handleSubmit} onCancel={() => setShowForm(false)} />
         </Modal>
       )}
     </div>

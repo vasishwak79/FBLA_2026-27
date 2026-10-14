@@ -1,0 +1,119 @@
+/* ---------------------------------------------------------------------------
+   Color themes. Indigo is the default and lives in variables.css; every other
+   theme is selected with a data-accent attribute on <html> (set by
+   utils/theme.js) and only swaps the brand colors — backgrounds, text, and
+   status colors stay the same so every theme keeps the same contrast.
+
+   Each theme has a light version and a dark version. The dark version is
+   written twice, matching variables.css: once for "match my device" (the
+   media query) and once for an explicit dark choice. Those selectors are
+   more specific than the light one, so they win whenever dark is active.
+
+   Light accents were chosen so white button text on them stays at or above
+   a 4.5:1 contrast ratio.
+--------------------------------------------------------------------------- */
+
+/* --- Teal --- */
+:root[data-accent="teal"] {
+  --accent: #03787c;
+  --accent-soft: #ddf2f2;
+  --header-bg: #035b5e;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-accent="teal"]:not([data-theme="light"]) {
+    --accent: #4ec3c6;
+    --accent-soft: #183334;
+    --accent-contrast: #062324;
+    --header-bg: #141414;
+  }
+}
+:root[data-theme="dark"][data-accent="teal"] {
+  --accent: #4ec3c6;
+  --accent-soft: #183334;
+  --accent-contrast: #062324;
+  --header-bg: #141414;
+}
+
+/* --- Forest --- */
+:root[data-accent="forest"] {
+  --accent: #107c10;
+  --accent-soft: #dff6dd;
+  --header-bg: #0b5a0b;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-accent="forest"]:not([data-theme="light"]) {
+    --accent: #6ccb6c;
+    --accent-soft: #1c3320;
+    --accent-contrast: #0a1f0a;
+    --header-bg: #141414;
+  }
+}
+:root[data-theme="dark"][data-accent="forest"] {
+  --accent: #6ccb6c;
+  --accent-soft: #1c3320;
+  --accent-contrast: #0a1f0a;
+  --header-bg: #141414;
+}
+
+/* --- Berry --- */
+:root[data-accent="berry"] {
+  --accent: #b4009e;
+  --accent-soft: #f9e6f6;
+  --header-bg: #7a006b;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-accent="berry"]:not([data-theme="light"]) {
+    --accent: #e86bd9;
+    --accent-soft: #3a1a36;
+    --accent-contrast: #26061f;
+    --header-bg: #141414;
+  }
+}
+:root[data-theme="dark"][data-accent="berry"] {
+  --accent: #e86bd9;
+  --accent-soft: #3a1a36;
+  --accent-contrast: #26061f;
+  --header-bg: #141414;
+}
+
+/* --- Sunset --- */
+:root[data-accent="sunset"] {
+  --accent: #b04500;
+  --accent-soft: #fdeee5;
+  --header-bg: #8a3600;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-accent="sunset"]:not([data-theme="light"]) {
+    --accent: #f29455;
+    --accent-soft: #3a2416;
+    --accent-contrast: #2b1205;
+    --header-bg: #141414;
+  }
+}
+:root[data-theme="dark"][data-accent="sunset"] {
+  --accent: #f29455;
+  --accent-soft: #3a2416;
+  --accent-contrast: #2b1205;
+  --header-bg: #141414;
+}
+
+/* --- Graphite --- */
+:root[data-accent="graphite"] {
+  --accent: #3b4a5a;
+  --accent-soft: #e6eaef;
+  --header-bg: #2b3640;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-accent="graphite"]:not([data-theme="light"]) {
+    --accent: #a9b8c8;
+    --accent-soft: #2a3038;
+    --accent-contrast: #10161c;
+    --header-bg: #141414;
+  }
+}
+:root[data-theme="dark"][data-accent="graphite"] {
+  --accent: #a9b8c8;
+  --accent-soft: #2a3038;
+  --accent-contrast: #10161c;
+  --header-bg: #141414;
+}

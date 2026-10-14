@@ -1,18 +1,19 @@
-/* ---------------------------------------------------------------------------
-   Club Hub stylesheet entry point.
-   Each concern lives in its own file under src/styles/ so styles are easy to
-   find — this file just pulls them together in the order that matters
-   (variables first, since everything else references them as var(...)).
---------------------------------------------------------------------------- */
+/* Stylesheet entry point — pulls in one file per concern, in dependency
+   order (variables first, since everything else references them). */
 
 @import './styles/variables.css';
+@import './styles/themes.css';
 @import './styles/base.css';
 @import './styles/buttons.css';
 @import './styles/forms.css';
-@import './styles/cards.css';
 @import './styles/layout.css';
-@import './styles/sidebar.css';
+@import './styles/shell.css';
+@import './styles/cards.css';
 @import './styles/overlays.css';
 @import './styles/tables-tabs.css';
 @import './styles/calendar.css';
 @import './styles/auth.css';
+@import './styles/chat.css';
+@import './styles/settings.css';
+@import './styles/landing.css';
+@import './styles/responsive.css';

@@ -1,4 +1,4 @@
-/* Data tables (member lists, room lists, etc.) and the club-page tab bar. */
+/* Data tables (member lists, room lists, etc.) and the team-page tab bar. */
 
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 0.6em 0.75em; border-bottom: 1px solid var(--border); vertical-align: top; }
@@ -17,6 +17,6 @@ th { font-size: 0.78em; text-transform: uppercase; letter-spacing: 0.03em; color
   white-space: nowrap;
 }
 .tabs button[aria-selected="true"] {
-  color: var(--club-accent, var(--accent));
-  border-bottom-color: var(--club-accent, var(--accent));
+  color: var(--team-accent, var(--accent));
+  border-bottom-color: var(--team-accent, var(--accent));
 }

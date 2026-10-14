@@ -1,6 +1,4 @@
-// Date helpers shared by the club calendar and the personal planner.
-
-const DAY_MS = 24 * 60 * 60 * 1000;
+// Date helpers shared by the team calendar and the personal planner.
 
 export const WEEKDAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export const MONTH_LABELS = [
@@ -46,11 +44,12 @@ export function buildMonthGrid(anchorISO) {
   const month = anchor.getMonth();
   const firstOfMonth = new Date(year, month, 1);
   const startOffset = firstOfMonth.getDay();
-  const gridStart = new Date(year, month, 1 - startOffset);
 
+  // Step by calendar day, not by 24-hour chunks: on a daylight-saving change a
+  // day is 23 or 25 hours long, and adding milliseconds would repeat or skip a date.
   const days = [];
   for (let i = 0; i < 42; i += 1) {
-    const d = new Date(gridStart.getTime() + i * DAY_MS);
+    const d = new Date(year, month, 1 - startOffset + i);
     days.push({
       iso: toISODate(d),
       day: d.getDate(),
@@ -81,4 +80,37 @@ export function sortByDateThenTime(a, b, dateKey = 'date', timeKey = 'startTime'
   const at = a[timeKey] || '';
   const bt = b[timeKey] || '';
   return at < bt ? -1 : at > bt ? 1 : 0;
+}
+
+/** Relative "time ago" for chat timestamps (ISO datetime string). */
+export function formatRelativeTime(isoDateTime) {
+  if (!isoDateTime) return '';
+  const then = new Date(isoDateTime).getTime();
+  const diffSec = Math.max(0, Math.floor((Date.now() - then) / 1000));
+  if (diffSec < 60) return 'just now';
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin}m ago`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return `${diffHr}h ago`;
+  const diffDay = Math.floor(diffHr / 24);
+  if (diffDay < 7) return `${diffDay}d ago`;
+  return new Date(isoDateTime).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+
+/** Every ISO date from start to end, inclusive (used to paint multi-day time off). */
+export function eachDayInRange(startISO, endISO) {
+  const days = [];
+  const cursor = new Date(`${startISO}T00:00:00`);
+  const end = new Date(`${endISO}T00:00:00`);
+  while (cursor <= end && days.length < 366) {
+    days.push(toISODate(cursor));
+    cursor.setDate(cursor.getDate() + 1);
+  }
+  return days;
+}
+
+/** "Thu, Oct 15" for one day, "Thu, Oct 15 – Fri, Oct 16" for a span. */
+export function formatDateRange(startISO, endISO) {
+  if (!endISO || startISO === endISO) return formatFriendlyDate(startISO);
+  return `${formatFriendlyDate(startISO)} – ${formatFriendlyDate(endISO)}`;
 }

@@ -3,22 +3,26 @@ import { useApp } from '../context/AppContext.jsx';
 import Badge from '../components/common/Badge.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
 
-export default function AdminClubApprovalsPage() {
-  const { state, dispatch, usersById, pushToast } = useApp();
+export default function AdminTeamApprovalsPage() {
+  const { state, dispatch, currentUser, usersById, pushToast } = useApp();
+  const companyId = currentUser.companyId;
 
-  const pending = useMemo(() => state.clubRequests.filter((r) => r.status === 'pending'), [state.clubRequests]);
+  const pending = useMemo(
+    () => state.teamRequests.filter((r) => r.companyId === companyId && r.status === 'pending'),
+    [state.teamRequests, companyId]
+  );
   const decided = useMemo(
-    () => state.clubRequests.filter((r) => r.status !== 'pending'),
-    [state.clubRequests]
+    () => state.teamRequests.filter((r) => r.companyId === companyId && r.status !== 'pending'),
+    [state.teamRequests, companyId]
   );
 
   const approve = (request) => {
-    dispatch({ type: 'APPROVE_CLUB_REQUEST', requestId: request.id });
+    dispatch({ type: 'APPROVE_TEAM_REQUEST', requestId: request.id });
     pushToast(`${request.name} approved and created.`);
   };
   const deny = (request) => {
     const note = window.prompt('Reason for denying (optional):', '') || '';
-    dispatch({ type: 'DENY_CLUB_REQUEST', requestId: request.id, note });
+    dispatch({ type: 'DENY_TEAM_REQUEST', requestId: request.id, note });
     pushToast(`${request.name} denied.`);
   };
 
@@ -26,14 +30,14 @@ export default function AdminClubApprovalsPage() {
     <div>
       <div className="page-header">
         <div>
-          <h1>Club Approvals</h1>
-          <p className="subtitle">Advisors propose new clubs here; approving creates the club.</p>
+          <h1>Team Approvals</h1>
+          <p className="subtitle">Managers propose new teams here; approving creates the team.</p>
         </div>
       </div>
 
       <h2 style={{ fontSize: '1.05em' }}>Pending ({pending.length})</h2>
       {pending.length === 0 ? (
-        <EmptyState title="Nothing to review" description="No new club requests right now." />
+        <EmptyState title="Nothing to review" description="No new team requests right now." />
       ) : (
         <ul style={{ listStyle: 'none', margin: '0 0 2em', padding: 0, display: 'flex', flexDirection: 'column', gap: '0.6em' }}>
           {pending.map((r) => (
@@ -62,7 +66,7 @@ export default function AdminClubApprovalsPage() {
           <h2 style={{ fontSize: '1.05em' }}>Decided</h2>
           <div className="table-wrap">
             <table>
-              <thead><tr><th>Club</th><th>Proposed by</th><th>Status</th></tr></thead>
+              <thead><tr><th>Team</th><th>Proposed by</th><th>Status</th></tr></thead>
               <tbody>
                 {decided.map((r) => (
                   <tr key={r.id}>

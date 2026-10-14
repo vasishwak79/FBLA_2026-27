@@ -1,38 +1,24 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Outlet } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext.jsx';
-import Sidebar from './Sidebar.jsx';
+import { useReminderDigestOnOpen } from '../../hooks/useReminders.js';
+import TopBar from './TopBar.jsx';
+import AppRail from './AppRail.jsx';
 import ToastRegion from '../common/ToastRegion.jsx';
 
+/** The signed-in frame: header on top, app rail on the left (bottom on phones), page content beside it. */
 export default function AppShell() {
   const { toasts, dismissToast } = useApp();
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  useReminderDigestOnOpen();
 
   return (
     <div className="app-shell">
       <a href="#main-content" className="skip-link">Skip to main content</a>
-
-      <div className="app-topbar">
-        <span className="brand"><span className="brand-mark" aria-hidden="true">CH</span> Club Hub</span>
-        <button
-          type="button"
-          className="icon-btn ghost"
-          aria-expanded={mobileNavOpen}
-          aria-controls="primary-nav"
-          onClick={() => setMobileNavOpen((v) => !v)}
-        >
-          {mobileNavOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
-          <span className="sr-only">Toggle navigation menu</span>
-        </button>
-      </div>
-
-      <Sidebar isOpen={mobileNavOpen} onNavigate={() => setMobileNavOpen(false)} />
-
+      <TopBar />
+      <AppRail />
       <main className="app-main" id="main-content" tabIndex={-1}>
         <Outlet />
       </main>
-
       <ToastRegion toasts={toasts} onDismiss={dismissToast} />
     </div>
   );

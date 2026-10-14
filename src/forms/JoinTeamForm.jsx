@@ -1,19 +1,19 @@
 import React, { useState } from 'react';
 
 /**
- * Two ways to join a club: enter the code an advisor/officer shared, or apply
- * and wait for the advisor to approve. Code correctness is checked here so we
+ * Two ways to join a team: enter the code a manager/lead shared, or apply
+ * and wait for the manager to approve. Code correctness is checked here so we
  * can show an inline error without a round-trip through the store.
  */
-export default function JoinClubForm({ club, hasPendingApplication, onJoinWithCode, onApply, onCancel }) {
+export default function JoinTeamForm({ team, hasPendingApplication, onJoinWithCode, onApply, onCancel }) {
   const [code, setCode] = useState('');
   const [codeError, setCodeError] = useState('');
   const [message, setMessage] = useState('');
 
   const handleCodeSubmit = (e) => {
     e.preventDefault();
-    if (code.trim().toUpperCase() !== (club.joinCode || '').toUpperCase()) {
-      setCodeError("That code doesn't match — check with your club officer or advisor.");
+    if (code.trim().toUpperCase() !== (team.joinCode || '').toUpperCase()) {
+      setCodeError("That code doesn't match — check with the team's manager or a lead.");
       return;
     }
     setCodeError('');
@@ -33,7 +33,7 @@ export default function JoinClubForm({ club, hasPendingApplication, onJoinWithCo
           <input
             id="join-code"
             type="text"
-            placeholder="e.g. RBTX26"
+            placeholder="e.g. ACME-ENG"
             value={code}
             onChange={(e) => setCode(e.target.value)}
             style={{ textTransform: 'uppercase' }}
@@ -51,12 +51,12 @@ export default function JoinClubForm({ club, hasPendingApplication, onJoinWithCo
 
       {hasPendingApplication ? (
         <p className="field-hint">
-          Your application to join {club.name} is waiting on the advisor's approval.
+          Your application to join {team.name} is waiting on the manager's approval.
         </p>
       ) : (
         <form onSubmit={handleApplySubmit}>
           <div className="field">
-            <label htmlFor="join-message">Apply to join (advisor approval required)</label>
+            <label htmlFor="join-message">Apply to join (manager approval required)</label>
             <textarea
               id="join-message"
               placeholder="Why do you want to join? (optional)"

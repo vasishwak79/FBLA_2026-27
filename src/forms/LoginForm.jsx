@@ -24,7 +24,7 @@ export default function LoginForm() {
   return (
     <form onSubmit={handleSubmit} noValidate>
       <div className="field">
-        <label htmlFor="login-email">School email</label>
+        <label htmlFor="login-email">Work email</label>
         <input
           id="login-email"
           type="email"

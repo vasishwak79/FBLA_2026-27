@@ -35,7 +35,7 @@ export default function EventForm({ initialValues, onSubmit, onCancel }) {
       </div>
       <div className="field">
         <label htmlFor="event-location">Location</label>
-        <input id="event-location" type="text" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="e.g. Room 214" />
+        <input id="event-location" type="text" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="e.g. Conference Room A" />
       </div>
       <div className="field">
         <label htmlFor="event-description">Description (optional)</label>

@@ -1,0 +1,157 @@
+/* The public home page (pages/LandingPage.jsx), shown to signed-out visitors. */
+
+.landing { min-height: 100%; background: var(--bg); }
+
+.landing-nav {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 1.5em;
+  padding: 0.6em clamp(1em, 4vw, 3em);
+  background: var(--header-bg);
+  color: var(--header-text);
+}
+.landing-nav-links { display: flex; gap: 1.25em; }
+.landing-nav-links a { color: var(--header-text); text-decoration: none; font-weight: 600; font-size: 0.92em; opacity: 0.9; }
+.landing-nav-links a:hover { opacity: 1; text-decoration: underline; color: var(--header-text); }
+.landing-nav-actions { display: flex; align-items: center; gap: 0.5em; margin-left: auto; }
+.landing-nav button.ghost { border-color: transparent; color: var(--header-text); }
+.landing-nav a.btn.ghost { border-color: rgba(255, 255, 255, 0.45); color: var(--header-text); }
+.landing-nav a.btn.primary { background: #ffffff; color: var(--header-bg); }
+
+.landing-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(1.5em, 4vw, 3.5em);
+  align-items: center;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(2.5em, 7vw, 5em) clamp(1em, 4vw, 3em) clamp(2em, 5vw, 3.5em);
+}
+.eyebrow {
+  margin: 0 0 0.6em;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.82em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.landing-hero h1 { font-size: clamp(1.9em, 4.2vw, 2.9em); line-height: 1.12; letter-spacing: -0.02em; margin-bottom: 0.45em; }
+.landing-lead { font-size: 1.1em; color: var(--text-muted); max-width: 52ch; }
+.landing-cta-row { display: flex; gap: 0.7em; flex-wrap: wrap; margin-top: 1.5em; }
+.landing-note { margin-top: 1em; color: var(--text-muted); font-size: 0.9em; }
+
+/* --- Hero illustration: a miniature of the app, drawn with CSS --- */
+.hero-mock {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+.mock-bar { display: flex; align-items: center; gap: 6px; padding: 10px 12px; background: var(--header-bg); }
+.mock-bar span { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, 0.55); }
+.mock-bar i { flex: 1; height: 14px; margin-left: 14px; border-radius: 4px; background: var(--header-field); }
+.mock-body { display: grid; grid-template-columns: 44px 1fr; }
+.mock-rail { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px 0; background: var(--rail-bg); }
+.mock-rail span { width: 20px; height: 20px; border-radius: 5px; background: var(--border); }
+.mock-rail span.is-active { background: var(--accent); }
+.mock-content { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 16px; }
+.mock-calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; align-content: start; }
+.mock-calendar span { position: relative; aspect-ratio: 1 / 1; border-radius: 4px; background: var(--surface-alt); }
+.mock-calendar span.is-weekend { background: transparent; border: 1px dashed var(--border); }
+.mock-calendar span.is-selected { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.mock-calendar span.has-event::after,
+.mock-calendar span.has-leave::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 18%;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.mock-calendar span.has-leave::after { background: var(--warning); border-radius: 1px; }
+.mock-list { display: flex; flex-direction: column; gap: 8px; }
+.mock-list div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-size: 0.74em;
+}
+.mock-list em { align-self: flex-start; padding: 1px 8px; border-radius: 999px; font-style: normal; font-weight: 700; }
+.mock-list em.tone-warning { background: var(--warning-soft); color: var(--warning); }
+.mock-list em.tone-info { background: var(--info-soft); color: var(--info); }
+.mock-list em.tone-success { background: var(--success-soft); color: var(--success); }
+
+/* --- Sections --- */
+.landing-section {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(2em, 5vw, 3.5em) clamp(1em, 4vw, 3em);
+  scroll-margin-top: 4em;
+}
+.landing-section > h2 { font-size: clamp(1.4em, 2.6vw, 1.8em); letter-spacing: -0.01em; }
+.landing-section-lead { color: var(--text-muted); margin-bottom: 1.5em; }
+.landing-section .grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.landing-section .card h3 { margin: 0.8em 0 0.3em; font-size: 1.05em; }
+.landing-section .card p { margin: 0; color: var(--text-muted); font-size: 0.94em; }
+
+.landing-how { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: 2em; align-items: start; }
+.landing-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1.25em; }
+.landing-steps li { display: flex; gap: 1em; }
+.landing-steps h3 { margin: 0.15em 0 0.2em; font-size: 1.05em; }
+.landing-steps p { margin: 0; color: var(--text-muted); }
+.step-number {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.chain-diagram {
+  margin: 0;
+  padding: 1.25em;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5em;
+  color: var(--text-faint);
+}
+.chain-diagram figcaption { align-self: flex-start; color: var(--text); font-weight: 700; margin-bottom: 0.3em; }
+.chain-node {
+  width: 100%;
+  padding: 0.7em 0.9em;
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+}
+.chain-node span { color: var(--text-muted); font-size: 0.88em; }
+
+.landing-final { text-align: center; }
+.landing-footer {
+  padding: 1.5em clamp(1em, 4vw, 3em) 2em;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.88em;
+}
+.landing-footer p { margin: 0.2em auto; }

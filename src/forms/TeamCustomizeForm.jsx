@@ -1,17 +1,17 @@
 import React, { useState } from 'react';
-import { CLUB_ICONS, CLUB_ICON_KEYS } from '../utils/clubIcons.js';
+import { TEAM_ICONS, TEAM_ICON_KEYS } from '../utils/teamIcons.js';
 
-export default function ClubCustomizeForm({ club, onSubmit, onCancel }) {
-  const [tagline, setTagline] = useState(club.tagline || '');
-  const [description, setDescription] = useState(club.description || '');
-  const [accent, setAccent] = useState(club.theme?.accent || '#2f4b3c');
-  const [icon, setIcon] = useState(club.theme?.icon || 'star');
+export default function TeamCustomizeForm({ team, onSubmit, onCancel }) {
+  const [tagline, setTagline] = useState(team.tagline || '');
+  const [description, setDescription] = useState(team.description || '');
+  const [accent, setAccent] = useState(team.theme?.accent || '#2f4b3c');
+  const [icon, setIcon] = useState(team.theme?.icon || 'star');
 
   const handleSubmit = (e) => {
     e.preventDefault();
     onSubmit({
       profile: { tagline: tagline.trim(), description: description.trim() },
-      theme: { accent, accentSoft: `${accent}22`, icon },
+      theme: { accent, icon },
     });
   };
 
@@ -30,15 +30,15 @@ export default function ClubCustomizeForm({ club, onSubmit, onCancel }) {
         <label htmlFor="custom-accent">Accent color</label>
         <div style={{ display: 'flex', gap: '0.6em', alignItems: 'center' }}>
           <input id="custom-accent" type="color" value={accent} onChange={(e) => setAccent(e.target.value)} style={{ width: 56, padding: 2 }} />
-          <span style={{ color: 'var(--text-muted)', fontSize: '0.85em' }}>Used for your banner, badges, and highlights on your club's pages.</span>
+          <span style={{ color: 'var(--text-muted)', fontSize: '0.85em' }}>Used for the banner, buttons, and highlights on this team's pages.</span>
         </div>
       </div>
 
       <div className="field">
-        <label htmlFor="custom-icon">Club icon</label>
+        <label htmlFor="custom-icon">Team icon</label>
         <div className="icon-picker" id="custom-icon">
-          {CLUB_ICON_KEYS.map((key) => {
-            const { Icon, label } = CLUB_ICONS[key];
+          {TEAM_ICON_KEYS.map((key) => {
+            const { label, Icon } = TEAM_ICONS[key];
             const selected = icon === key;
             return (
               <button
@@ -49,7 +49,7 @@ export default function ClubCustomizeForm({ club, onSubmit, onCancel }) {
                 aria-label={label}
                 title={label}
                 className={`icon-picker-option${selected ? ' is-selected' : ''}`}
-                style={selected ? { borderColor: accent, color: accent, background: `${accent}14` } : undefined}
+                style={selected ? { color: accent, borderColor: accent } : undefined}
               >
                 <Icon size={18} aria-hidden="true" />
               </button>

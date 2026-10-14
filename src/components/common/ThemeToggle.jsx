@@ -1,24 +1,21 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Sun, Moon } from 'lucide-react';
-import { getStoredTheme, applyTheme } from '../../utils/theme.js';
+import { useApp } from '../../context/AppContext.jsx';
+import { resolveMode } from '../../utils/theme.js';
 
-/** A small light/dark switch. Self-contained — reads/writes localStorage directly. */
+/** One-click light/dark switch. Saved to the signed-in person's account (or this browser when signed out). */
 export default function ThemeToggle({ className = '' }) {
-  const [theme, setTheme] = useState(getStoredTheme);
-
-  useEffect(() => {
-    applyTheme(theme);
-  }, [theme]);
-
-  const isDark = theme === 'dark';
+  const { appearance, setAppearance } = useApp();
+  const isDark = resolveMode(appearance.mode) === 'dark';
+  const label = isDark ? 'Switch to light mode' : 'Switch to dark mode';
 
   return (
     <button
       type="button"
       className={`icon-btn ghost theme-toggle ${className}`}
-      onClick={() => setTheme(isDark ? 'light' : 'dark')}
-      aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-      title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+      onClick={() => setAppearance({ mode: isDark ? 'light' : 'dark' })}
+      aria-label={label}
+      title={label}
     >
       {isDark ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
     </button>

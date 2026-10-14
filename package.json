@@ -1,8 +1,8 @@
 {
-  "name": "club-hub",
+  "name": "company-hub",
   "private": true,
   "version": "1.0.0",
-  "description": "Club Hub - a digital resource management platform for school clubs and CTSOs",
+  "description": "Company Hub - a digital resource management platform for organizations",
   "type": "module",
   "scripts": {
     "dev": "vite",

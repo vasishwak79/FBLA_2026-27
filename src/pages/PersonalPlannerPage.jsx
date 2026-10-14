@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { Plus, Trash2, Pencil } from 'lucide-react';
+import { Plus, Trash2, Pencil, Mail } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
+import { useSendEmail } from '../hooks/useReminders.js';
+import { plannerToReminder, buildSingleReminderEmail, describeEmailResult } from '../utils/reminders.js';
 import { todayISO, shiftMonth, formatFullDate, sortByDateThenTime } from '../utils/date.js';
 import CalendarGrid from '../components/calendar/CalendarGrid.jsx';
 import Modal from '../components/common/Modal.jsx';
@@ -9,6 +11,7 @@ import EmptyState from '../components/common/EmptyState.jsx';
 
 export default function PersonalPlannerPage() {
   const { state, dispatch, currentUser, pushToast } = useApp();
+  const sendEmail = useSendEmail();
   const today = todayISO();
   const [monthISO, setMonthISO] = useState(today);
   const [selectedISO, setSelectedISO] = useState(today);
@@ -59,13 +62,19 @@ export default function PersonalPlannerPage() {
     pushToast('Planner item deleted.');
   };
 
+  const handleEmailReminder = async (item) => {
+    const reminder = plannerToReminder(item);
+    const result = await sendEmail({ ...buildSingleReminderEmail(currentUser, reminder), refKeys: [reminder.key] });
+    pushToast(describeEmailResult(result));
+  };
+
   return (
     <div>
       <div className="page-header">
         <div>
           <h1>My Planner</h1>
           <p className="subtitle">
-            Your personal to-dos and reminders — not tied to any club, visible only to you.
+            Your personal to-dos and reminders — not tied to any team, visible only to you.
           </p>
         </div>
         <div className="page-actions">
@@ -111,6 +120,9 @@ export default function PersonalPlannerPage() {
                     {item.notes && <p style={{ margin: '0.2em 0 0', fontSize: '0.85em' }}>{item.notes}</p>}
                   </div>
                   <div style={{ display: 'flex', gap: '0.3em' }}>
+                    <button type="button" className="ghost icon-btn small" aria-label={`Email me a reminder for ${item.title}`} title="Email me a reminder" onClick={() => handleEmailReminder(item)}>
+                      <Mail size={14} aria-hidden="true" />
+                    </button>
                     <button type="button" className="ghost icon-btn small" aria-label={`Edit ${item.title}`} onClick={() => setModalMode({ mode: 'edit', item })}>
                       <Pencil size={14} aria-hidden="true" />
                     </button>

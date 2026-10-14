@@ -5,18 +5,18 @@ export default function Badge({ tone = 'neutral', children }) {
   return <span className={`badge tone-${tone}`}>{children}</span>;
 }
 
-export function equipmentStatusTone(status) {
+export function resourceStatusTone(status) {
   return {
-    pending_advisor: 'warning',
+    pending_manager: 'warning',
     pending_admin: 'info',
     approved: 'success',
     denied: 'danger',
   }[status] || 'neutral';
 }
 
-export function equipmentStatusLabel(status) {
+export function resourceStatusLabel(status) {
   return {
-    pending_advisor: 'Awaiting advisor',
+    pending_manager: 'Awaiting manager',
     pending_admin: 'Awaiting admin',
     approved: 'Approved',
     denied: 'Denied',
@@ -27,6 +27,10 @@ export function bookingStatusTone(status) {
   return { pending: 'warning', approved: 'success', denied: 'danger' }[status] || 'neutral';
 }
 
-export function clubRoleTone(role) {
-  return { advisor: 'accent', officer: 'info', member: 'neutral' }[role] || 'neutral';
+export function teamRoleTone(role) {
+  return { manager: 'accent', lead: 'info', member: 'neutral' }[role] || 'neutral';
+}
+
+export function accountRoleTone(role) {
+  return { super_admin: 'accent', company_admin: 'accent', manager: 'info', employee: 'neutral' }[role] || 'neutral';
 }

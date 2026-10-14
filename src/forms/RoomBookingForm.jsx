@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 
-export default function RoomBookingForm({ rooms, manageableClubs, onSubmit, onCancel }) {
-  const [clubId, setClubId] = useState(manageableClubs[0]?.id || '');
+export default function RoomBookingForm({ rooms, manageableTeams, onSubmit, onCancel }) {
+  const [teamId, setTeamId] = useState(manageableTeams[0]?.id || '');
   const [roomId, setRoomId] = useState(rooms[0]?.id || '');
   const [date, setDate] = useState('');
   const [startTime, setStartTime] = useState('');
@@ -16,16 +16,16 @@ export default function RoomBookingForm({ rooms, manageableClubs, onSubmit, onCa
       return;
     }
     setError('');
-    onSubmit({ clubId, roomId, date, startTime, endTime, purpose: purpose.trim() });
+    onSubmit({ teamId, roomId, date, startTime, endTime, purpose: purpose.trim() });
   };
 
   return (
     <form onSubmit={handleSubmit}>
       <div className="field">
-        <label htmlFor="booking-club">Booking for club</label>
-        <select id="booking-club" required value={clubId} onChange={(e) => setClubId(e.target.value)}>
-          {manageableClubs.map((c) => (
-            <option key={c.id} value={c.id}>{c.name}</option>
+        <label htmlFor="booking-team">Booking for team</label>
+        <select id="booking-team" required value={teamId} onChange={(e) => setTeamId(e.target.value)}>
+          {manageableTeams.map((t) => (
+            <option key={t.id} value={t.id}>{t.name}</option>
           ))}
         </select>
       </div>
@@ -53,7 +53,7 @@ export default function RoomBookingForm({ rooms, manageableClubs, onSubmit, onCa
       </div>
       <div className="field">
         <label htmlFor="booking-purpose">Purpose</label>
-        <textarea id="booking-purpose" required value={purpose} onChange={(e) => setPurpose(e.target.value)} placeholder="e.g. Weekly chapter meeting" />
+        <textarea id="booking-purpose" required value={purpose} onChange={(e) => setPurpose(e.target.value)} placeholder="e.g. Weekly team standup" />
       </div>
 
       {error && <p role="alert" style={{ color: 'var(--danger)', fontSize: '0.9em' }}>{error}</p>}

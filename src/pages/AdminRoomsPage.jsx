@@ -8,16 +8,19 @@ import Modal from '../components/common/Modal.jsx';
 import AddRoomForm from '../forms/AddRoomForm.jsx';
 
 export default function AdminRoomsPage() {
-  const { state, dispatch, clubsById, roomsById, usersById, pushToast } = useApp();
+  const { state, dispatch, teamsById, roomsById, usersById, currentUser, pushToast } = useApp();
   const [showAddRoom, setShowAddRoom] = useState(false);
+  const companyId = currentUser.companyId;
+
+  const companyRooms = useMemo(() => state.rooms.filter((r) => r.companyId === companyId), [state.rooms, companyId]);
 
   const pendingBookings = useMemo(
-    () => state.roomBookings.filter((b) => b.status === 'pending').sort((a, b) => sortByDateThenTime(a, b)),
-    [state.roomBookings]
+    () => state.roomBookings.filter((b) => b.companyId === companyId && b.status === 'pending').sort((a, b) => sortByDateThenTime(a, b)),
+    [state.roomBookings, companyId]
   );
   const decidedBookings = useMemo(
-    () => state.roomBookings.filter((b) => b.status !== 'pending').sort((a, b) => sortByDateThenTime(a, b)),
-    [state.roomBookings]
+    () => state.roomBookings.filter((b) => b.companyId === companyId && b.status !== 'pending').sort((a, b) => sortByDateThenTime(a, b)),
+    [state.roomBookings, companyId]
   );
 
   const decide = (booking, status) => {
@@ -30,7 +33,7 @@ export default function AdminRoomsPage() {
       <div className="page-header">
         <div>
           <h1>Rooms &amp; Bookings</h1>
-          <p className="subtitle">Approve room requests from club advisors and officers, and manage the room list.</p>
+          <p className="subtitle">Approve room requests from team managers and leads, and manage your company's room list.</p>
         </div>
         <div className="page-actions">
           <button type="button" className="primary" onClick={() => setShowAddRoom(true)}><Plus size={16} aria-hidden="true" /> Add room</button>
@@ -48,7 +51,7 @@ export default function AdminRoomsPage() {
                 <div>
                   <strong>{roomsById[b.roomId]?.name}</strong>
                   <p style={{ margin: '0.2em 0 0', color: 'var(--text-muted)', fontSize: '0.88em' }}>
-                    {clubsById[b.clubId]?.name} · {formatFriendlyDate(b.date)} · {formatTimeRange(b.startTime, b.endTime)}
+                    {teamsById[b.teamId]?.name} · {formatFriendlyDate(b.date)} · {formatTimeRange(b.startTime, b.endTime)}
                   </p>
                   <p style={{ margin: '0.2em 0 0', fontSize: '0.88em' }}>{b.purpose}</p>
                   <p style={{ margin: '0.3em 0 0', fontSize: '0.8em', color: 'var(--text-faint)' }}>Requested by {usersById[b.requestedBy]?.name || 'Unknown'}</p>
@@ -70,12 +73,12 @@ export default function AdminRoomsPage() {
       ) : (
         <div className="table-wrap" style={{ marginBottom: '2em' }}>
           <table>
-            <thead><tr><th>Room</th><th>Club</th><th>Date</th><th>Status</th></tr></thead>
+            <thead><tr><th>Room</th><th>Team</th><th>Date</th><th>Status</th></tr></thead>
             <tbody>
               {decidedBookings.map((b) => (
                 <tr key={b.id}>
                   <td>{roomsById[b.roomId]?.name}</td>
-                  <td>{clubsById[b.clubId]?.name}</td>
+                  <td>{teamsById[b.teamId]?.name}</td>
                   <td>{formatFriendlyDate(b.date)}</td>
                   <td><Badge tone={bookingStatusTone(b.status)}>{b.status}</Badge></td>
                 </tr>
@@ -85,23 +88,27 @@ export default function AdminRoomsPage() {
         </div>
       )}
 
-      <h2 style={{ fontSize: '1.05em' }}>All rooms</h2>
-      <div className="table-wrap">
-        <table>
-          <thead><tr><th>Room</th><th>Building</th><th>Capacity</th><th>Features</th></tr></thead>
-          <tbody>
-            {state.rooms.map((r) => (
-              <tr key={r.id}><td>{r.name}</td><td>{r.building}</td><td>{r.capacity}</td><td>{r.features}</td></tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <h2 style={{ fontSize: '1.05em' }}>Company rooms</h2>
+      {companyRooms.length === 0 ? (
+        <EmptyState title="No rooms yet" description="Add your first room above." />
+      ) : (
+        <div className="table-wrap">
+          <table>
+            <thead><tr><th>Room</th><th>Building</th><th>Capacity</th><th>Features</th></tr></thead>
+            <tbody>
+              {companyRooms.map((r) => (
+                <tr key={r.id}><td>{r.name}</td><td>{r.building}</td><td>{r.capacity}</td><td>{r.features}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       {showAddRoom && (
         <Modal title="Add a room" onClose={() => setShowAddRoom(false)}>
           <AddRoomForm
             onSubmit={(room) => {
-              dispatch({ type: 'ADD_ROOM', room });
+              dispatch({ type: 'ADD_ROOM', room: { ...room, companyId } });
               pushToast('Room added.');
               setShowAddRoom(false);
             }}
