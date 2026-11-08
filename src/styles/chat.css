@@ -1,14 +1,15 @@
-/* Group chat: the group list + a single thread (pages/ChatsPage.jsx,
-   pages/ChatThreadPage.jsx). */
+/* Group chat: the group list + a single thread (pages/ChatsPage.jsx). */
 
+/* minmax(0, ...) lets the columns shrink below their content's width, so the
+   one-line message previews get truncated instead of widening the page. */
 .chat-layout {
   display: grid;
-  grid-template-columns: 260px 1fr;
+  grid-template-columns: 260px minmax(0, 1fr);
   gap: 1.25em;
   align-items: start;
 }
 @media (max-width: 720px) {
-  .chat-layout { grid-template-columns: 1fr; }
+  .chat-layout { grid-template-columns: minmax(0, 1fr); }
 }
 
 .chat-group-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.3em; }
@@ -84,6 +85,15 @@
   padding: 0.85em 1.25em;
   border-top: 1px solid var(--border);
 }
-.chat-composer input { flex: 1; }
+.chat-composer input { flex: 1; min-width: 0; }
+.chat-draft-note {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  margin: 0;
+  padding: 0.5em 1.25em 0;
+  font-size: 0.78em;
+  color: var(--accent);
+}
 
 .chat-member-list { display: flex; flex-wrap: wrap; gap: 0.4em; margin: 0.5em 0 0; padding: 0; list-style: none; }

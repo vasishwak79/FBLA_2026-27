@@ -3,11 +3,13 @@ import { Link, Navigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext.jsx';
 import SignupForm from '../forms/SignupForm.jsx';
 import ThemeToggle from '../components/common/ThemeToggle.jsx';
+import { APP_NAME, isSchool } from '../utils/terms.js';
 
 export default function SignupPage() {
   const { state, currentUser, signup } = useApp();
-  const [submitted, setSubmitted] = useState(false);
+  const [submitted, setSubmitted] = useState(null);
 
+  // Students who join with a school code are signed in right away; first-time setup comes next.
   if (currentUser) return <Navigate to="/" replace />;
 
   if (submitted) {
@@ -17,8 +19,10 @@ export default function SignupPage() {
         <div className="auth-card card" style={{ textAlign: 'center' }}>
           <h1 style={{ fontSize: '1.3em' }}>Request submitted</h1>
           <p>
-            Your account is waiting on approval. Once it's approved, log in with the email and password
-            you just chose — we'll walk you through a short setup the first time.
+            {submitted === 'register'
+              ? `${APP_NAME}'s platform owner reviews new schools and organizations. Once it's approved, log in with the email and password you just chose.`
+              : 'Your account is waiting on approval. Once it\'s approved, log in with the email and password you just chose.'}
+            {' '}We'll walk you through a short setup the first time.
           </p>
           <Link to="/login">Back to login</Link>
         </div>
@@ -30,18 +34,17 @@ export default function SignupPage() {
     <div className="auth-shell">
       <ThemeToggle className="auth-theme-toggle" />
       <div className="auth-card">
-        <Link to="/" className="back-link">← Company Hub home</Link>
+        <Link to="/" className="back-link">← {APP_NAME} home</Link>
         <div className="card">
           <h1 style={{ fontSize: '1.4em' }}>Create your account</h1>
           <p className="subtitle" style={{ color: 'var(--text-muted)' }}>
-            Tell us who you are and where you work. Your company's admin approves your account and sets
-            your role.
+            Tell us who you are, then join your school or organization.
           </p>
           <SignupForm
-            companies={state.companies}
+            organizations={state.companies.filter((c) => !isSchool(c))}
             onSubmitted={(payload) => {
               const result = signup(payload);
-              if (result.ok) setSubmitted(true);
+              if (result.ok && !result.joined) setSubmitted(payload.proposedCompany ? 'register' : 'join');
               return result;
             }}
           />

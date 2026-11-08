@@ -2,9 +2,11 @@ import React, { useMemo } from 'react';
 import { useApp } from '../context/AppContext.jsx';
 import Badge, { resourceStatusTone, resourceStatusLabel } from '../components/common/Badge.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
+import { useTerms } from '../hooks/useTerms.js';
 
 export default function AdminResourceRequestsPage() {
   const { state, dispatch, usersById, teamsById, currentUser, pushToast } = useApp();
+  const terms = useTerms();
   const companyId = currentUser.companyId;
 
   const pending = useMemo(
@@ -19,7 +21,7 @@ export default function AdminResourceRequestsPage() {
 
   const decide = (request, decision) => {
     const note = window.prompt(
-      decision === 'approve' ? 'Note for the team (optional):' : 'Reason for denying (optional):',
+      decision === 'approve' ? `Note for the ${terms.group} (optional):` : 'Reason for denying (optional):',
       ''
     );
     if (note === null) return;
@@ -68,7 +70,7 @@ export default function AdminResourceRequestsPage() {
       ) : (
         <div className="table-wrap">
           <table>
-            <thead><tr><th>Item</th><th>Team</th><th>Status</th></tr></thead>
+            <thead><tr><th>Item</th><th>{terms.Group}</th><th>Status</th></tr></thead>
             <tbody>
               {decided.map((r) => (
                 <tr key={r.id}>

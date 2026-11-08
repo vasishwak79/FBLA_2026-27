@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { buildMonthGrid, monthLabel, WEEKDAY_LABELS } from '../../utils/date.js';
 
@@ -10,6 +10,15 @@ export default function CalendarGrid({
   monthISO, onPrevMonth, onNextMonth, itemsByDate, selectedISO, onSelectDate, renderItem,
 }) {
   const days = buildMonthGrid(monthISO);
+
+  // Which way the month moved, so the grid can slide in from that side (styles/motion.css).
+  const previousMonth = useRef(monthISO);
+  let direction = '';
+  if (monthISO > previousMonth.current) direction = ' month-next';
+  else if (monthISO < previousMonth.current) direction = ' month-prev';
+  useEffect(() => {
+    previousMonth.current = monthISO;
+  }, [monthISO]);
 
   return (
     <div className="calendar-grid-wrap">
@@ -29,7 +38,7 @@ export default function CalendarGrid({
         ))}
       </div>
 
-      <div className="calendar-grid" role="grid">
+      <div className={`calendar-grid${direction}`} role="grid" key={monthISO}>
         {days.map(({ iso, day, inCurrentMonth, isToday }, index) => {
           const isWeekend = index % 7 === 0 || index % 7 === 6;
           const dayItems = itemsByDate[iso] || [];

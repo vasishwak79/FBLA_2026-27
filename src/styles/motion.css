@@ -1,0 +1,205 @@
+/* ---------------------------------------------------------------------------
+   Motion: the animations across Commons (simple hover transitions live
+   with their components). Kept short, mostly under 400ms, and limited to
+   opacity and transform so they stay smooth on any device.
+
+   Everything here switches off when the device asks for reduced motion, or
+   when the person picks Settings > Appearance > Animations > Reduced
+   (data-motion="reduced" on <html>). See the end of this file.
+--------------------------------------------------------------------------- */
+
+:root {
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-up { from { opacity: 0; transform: translateY(10px); } }
+@keyframes slide-in-left { from { opacity: 0; transform: translateX(-10px); } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.9); } }
+@keyframes badge-pop {
+  0% { transform: scale(0.3); }
+  60% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+/* --- Lists and card grids build in, one item after another --- */
+:is(.question-list, .question-thread, .reminder-list) > li,
+.notification-card .notification-list > li,
+.page-enter .grid > *,
+.page-enter .card > ul:not([class]) > li,
+.page-enter ul[style] > li {
+  animation: fade-up 0.35s var(--ease-out) backwards;
+}
+:is(.question-list, .question-thread, .reminder-list, .notification-list, .grid, ul) > :nth-child(2) { animation-delay: 40ms; }
+:is(.question-list, .question-thread, .reminder-list, .notification-list, .grid, ul) > :nth-child(3) { animation-delay: 80ms; }
+:is(.question-list, .question-thread, .reminder-list, .notification-list, .grid, ul) > :nth-child(4) { animation-delay: 120ms; }
+:is(.question-list, .question-thread, .reminder-list, .notification-list, .grid, ul) > :nth-child(5) { animation-delay: 160ms; }
+:is(.question-list, .question-thread, .reminder-list, .notification-list, .grid, ul) > :nth-child(6) { animation-delay: 200ms; }
+:is(.question-list, .question-thread, .reminder-list, .notification-list, .grid, ul) > :nth-child(7) { animation-delay: 240ms; }
+:is(.question-list, .question-thread, .reminder-list, .notification-list, .grid, ul) > :nth-child(n + 8) { animation-delay: 280ms; }
+
+/* Chat messages and the group list ease in. */
+.chat-message { animation: fade-up 0.25s var(--ease-out) backwards; }
+.chat-group-list > li { animation: slide-in-left 0.3s var(--ease-out) backwards; }
+
+/* --- Chain of command: steps appear in order, and the person who has the question glows --- */
+.chain-step { animation: slide-in-left 0.3s var(--ease-out) backwards; }
+.chain-step:nth-child(2) { animation-delay: 90ms; }
+.chain-step:nth-child(3) { animation-delay: 180ms; }
+.chain-step:nth-child(n + 4) { animation-delay: 270ms; }
+.chain-step.is-current .chain-step-pill { animation: chain-glow 1.6s ease-out 0.45s 3; }
+@keyframes chain-glow {
+  0% { box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+  100% { box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 9px transparent; }
+}
+
+/* --- Dialogs and pop-up panels --- */
+.modal-backdrop { animation: fade-in 0.18s ease-out; }
+.modal { animation: modal-in 0.26s var(--ease-out); }
+@keyframes modal-in { from { opacity: 0; transform: translateY(14px) scale(0.97); } }
+
+.notification-panel,
+.search-results {
+  transform-origin: top right;
+  animation: drop-in 0.18s var(--ease-out);
+}
+@keyframes drop-in { from { opacity: 0; transform: translateY(-6px) scale(0.97); } }
+
+.assistant-panel {
+  transform-origin: bottom right;
+  animation: rise-in 0.24s var(--ease-out);
+}
+@keyframes rise-in { from { opacity: 0; transform: translateY(12px) scale(0.95); } }
+.assistant-launcher {
+  animation: pop-in 0.45s var(--ease-spring) 0.3s backwards;
+  transition: transform 0.2s var(--ease-spring), filter 0.15s ease;
+}
+.assistant-launcher:hover { transform: scale(1.07); }
+
+.toast { animation: toast-in 0.32s var(--ease-spring); }
+@keyframes toast-in { from { opacity: 0; transform: translateX(28px) scale(0.96); } }
+
+/* --- Notification bell and count badges --- */
+.bell-badge,
+.nav-badge,
+.tab-count,
+.filter-count { animation: badge-pop 0.4s var(--ease-spring); }
+.bell-icon { display: inline-flex; transform-origin: 50% 2px; }
+.bell-icon.is-ringing { animation: bell-ring 0.9s ease-in-out; }
+@keyframes bell-ring {
+  15% { transform: rotate(16deg); }
+  30% { transform: rotate(-13deg); }
+  45% { transform: rotate(9deg); }
+  60% { transform: rotate(-6deg); }
+  75% { transform: rotate(3deg); }
+}
+
+/* --- Sidebar and tab bar: icons nudge on hover, the current page's icon pops --- */
+.nav-link svg, .tab-link svg { transition: transform 0.2s var(--ease-spring); }
+.nav-link:hover svg { transform: translateX(2px); }
+.tab-link:hover svg { transform: translateY(-2px); }
+:is(.nav-link, .tab-link).is-active svg { animation: pop-in 0.3s var(--ease-spring); }
+.sidebar-user { animation: fade-up 0.4s var(--ease-out) 0.1s backwards; }
+.tab-bar { animation: tab-bar-in 0.45s var(--ease-spring) 0.15s backwards; }
+@keyframes tab-bar-in { from { opacity: 0; transform: translate(-50%, 24px); } }
+
+/* --- Tabs: the underline fades in under the chosen tab --- */
+.tabs button { transition: color 0.15s ease, border-color 0.2s ease, background-color 0.15s ease; }
+.tabs button:hover { color: var(--text); }
+.subnav a { transition: color 0.15s ease, border-color 0.2s ease; }
+
+/* --- Light/dark switch: the new icon spins in --- */
+.theme-toggle svg { animation: icon-spin 0.4s var(--ease-out); }
+@keyframes icon-spin { from { opacity: 0; transform: rotate(-90deg) scale(0.6); } }
+
+/* --- Buttons and checkboxes respond to a press --- */
+button:active:not(:disabled) { transform: translateY(1px) scale(0.98); }
+input[type="checkbox"]:checked { animation: badge-pop 0.3s var(--ease-spring); }
+
+/* --- Calendars slide toward the month you moved to; a picked day pops --- */
+.calendar-grid.month-next { animation: month-next 0.28s var(--ease-out); }
+.calendar-grid.month-prev { animation: month-prev 0.28s var(--ease-out); }
+@keyframes month-next { from { opacity: 0; transform: translateX(18px); } }
+@keyframes month-prev { from { opacity: 0; transform: translateX(-18px); } }
+.calendar-day.is-selected { animation: day-pick 0.28s var(--ease-spring); }
+@keyframes day-pick { from { transform: scale(0.9); } }
+
+/* --- Home page banner: text rises in, the decorative circles drift into place --- */
+.hero-banner > div > *,
+.hero-actions > * { animation: fade-up 0.45s var(--ease-out) backwards; }
+.hero-banner > div > :nth-child(2) { animation-delay: 70ms; }
+.hero-banner > div > :nth-child(3) { animation-delay: 140ms; }
+.hero-actions > :nth-child(1) { animation-delay: 180ms; }
+.hero-actions > :nth-child(2) { animation-delay: 230ms; }
+.hero-actions > :nth-child(3) { animation-delay: 280ms; }
+.hero-actions > :nth-child(4) { animation-delay: 330ms; }
+.hero-banner::before { animation: drift-in 1.1s var(--ease-out) backwards; }
+.hero-banner::after { animation: drift-in 1.1s var(--ease-out) 0.15s backwards; }
+@keyframes drift-in { from { opacity: 0; transform: translate(50px, -30px) scale(0.7); } }
+
+/* --- Log in, sign up, and first-time setup cards rise in --- */
+.auth-card { animation: fade-up 0.45s var(--ease-out) backwards; }
+
+/* --- Public home page --- */
+.landing-hero > div > * { animation: fade-up 0.55s var(--ease-out) backwards; }
+.landing-hero > div > :nth-child(2) { animation-delay: 80ms; }
+.landing-hero > div > :nth-child(3) { animation-delay: 160ms; }
+.landing-hero > div > :nth-child(4) { animation-delay: 240ms; }
+.landing-hero > div > :nth-child(5) { animation-delay: 320ms; }
+.hero-mock { animation: mock-in 0.8s var(--ease-out) 0.2s backwards; }
+@keyframes mock-in { from { opacity: 0; transform: translateY(28px) scale(0.96); } }
+/* The miniature calendar fills in day by day (--i is set per cell in LandingPage.jsx). */
+.mock-calendar span { animation: pop-in 0.3s var(--ease-out) backwards; animation-delay: calc(500ms + var(--i, 0) * 18ms); }
+.mock-list > div { animation: slide-in-left 0.4s var(--ease-out) backwards; }
+.mock-list > div:nth-child(1) { animation-delay: 0.7s; }
+.mock-list > div:nth-child(2) { animation-delay: 0.8s; }
+.mock-list > div:nth-child(3) { animation-delay: 0.9s; }
+.mock-list > div:nth-child(4) { animation-delay: 1s; }
+.landing-section .card .stat-icon { transition: transform 0.25s var(--ease-spring); }
+.landing-section .card:hover .stat-icon { transform: rotate(-8deg) scale(1.1); }
+
+/* Sections fade up as they scroll into view (hooks/useRevealOnScroll.js adds
+   .is-visible). Content is only hidden while motion is allowed, so it can never
+   get stuck invisible for someone who turned animations off. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"]) { scroll-behavior: smooth; }
+  :root:not([data-motion="reduced"]) .reveal {
+    transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out);
+    transition-delay: calc(var(--i, 0) * 90ms);
+  }
+  :root:not([data-motion="reduced"]) .reveal:not(.is-visible) {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+/* The chain-of-command diagram assembles top to bottom once it's in view. */
+.chain-diagram.is-visible > * { animation: fade-up 0.4s var(--ease-out) backwards; }
+.chain-diagram.is-visible > :nth-child(2) { animation-delay: 0.25s; }
+.chain-diagram.is-visible > :nth-child(3) { animation-delay: 0.4s; }
+.chain-diagram.is-visible > :nth-child(4) { animation-delay: 0.55s; }
+.chain-diagram.is-visible > :nth-child(5) { animation-delay: 0.7s; }
+.chain-diagram.is-visible > :nth-child(6) { animation-delay: 0.85s; }
+
+/* ---------------------------------------------------------------------------
+   Reduced motion. Animations still "finish" (so nothing is left half-faded),
+   they just finish instantly.
+--------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
+  }
+}
+:root[data-motion="reduced"] *,
+:root[data-motion="reduced"] *::before,
+:root[data-motion="reduced"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  transition-delay: 0s !important;
+}

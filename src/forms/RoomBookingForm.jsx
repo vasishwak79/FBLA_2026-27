@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-export default function RoomBookingForm({ rooms, manageableTeams, onSubmit, onCancel }) {
+export default function RoomBookingForm({ terms, rooms, manageableTeams, onSubmit, onCancel }) {
   const [teamId, setTeamId] = useState(manageableTeams[0]?.id || '');
   const [roomId, setRoomId] = useState(rooms[0]?.id || '');
   const [date, setDate] = useState('');
@@ -22,7 +22,7 @@ export default function RoomBookingForm({ rooms, manageableTeams, onSubmit, onCa
   return (
     <form onSubmit={handleSubmit}>
       <div className="field">
-        <label htmlFor="booking-team">Booking for team</label>
+        <label htmlFor="booking-team">Booking for {terms.group}</label>
         <select id="booking-team" required value={teamId} onChange={(e) => setTeamId(e.target.value)}>
           {manageableTeams.map((t) => (
             <option key={t.id} value={t.id}>{t.name}</option>
@@ -53,7 +53,7 @@ export default function RoomBookingForm({ rooms, manageableTeams, onSubmit, onCa
       </div>
       <div className="field">
         <label htmlFor="booking-purpose">Purpose</label>
-        <textarea id="booking-purpose" required value={purpose} onChange={(e) => setPurpose(e.target.value)} placeholder="e.g. Weekly team standup" />
+        <textarea id="booking-purpose" required value={purpose} onChange={(e) => setPurpose(e.target.value)} placeholder={terms.kind === 'school' ? 'e.g. Weekly club meeting' : 'e.g. Weekly team standup'} />
       </div>
 
       {error && <p role="alert" style={{ color: 'var(--danger)', fontSize: '0.9em' }}>{error}</p>}

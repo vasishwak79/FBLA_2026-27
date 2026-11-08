@@ -5,13 +5,21 @@ import { useApp } from '../context/AppContext.jsx';
 import { isValidEmail } from '../utils/emailService.js';
 import { LEAD_OPTIONS, getReminderPrefs } from '../utils/reminders.js';
 import AppearancePicker from '../components/common/AppearancePicker.jsx';
+import { useTerms } from '../hooks/useTerms.js';
+import { APP_NAME } from '../utils/terms.js';
 
 const ROLE_DESCRIPTIONS = {
-  employee: 'You can join teams, request resources, rooms, and time off, and use your planner and chats.',
-  manager: 'Everything an employee can do, plus proposing new teams and starting group chats. Leading a specific team is set per team.',
-  company_admin: 'You approve accounts, teams, rooms, resource requests, and managers’ time off for your company.',
+  organization: {
+    employee: 'You can join teams, request resources, rooms, and time off, and use your planner and chats.',
+    manager: 'Everything an employee can do, plus proposing new teams and starting group chats. Leading a specific team is set per team.',
+    company_admin: 'You approve accounts, teams, rooms, resource requests, and managers’ time off for your company.',
+  },
+  school: {
+    employee: 'Join clubs with the code an officer or advisor gives you, keep your own planner, and ask your advisor questions.',
+    manager: 'Everything a student can do, plus starting clubs and group chats. Advising a specific club is set per club.',
+    company_admin: 'You manage your school: the school code, teacher roles, new clubs, rooms, and requests.',
+  },
 };
-const ROLE_LABELS = { employee: 'Employee', manager: 'Manager', company_admin: 'Company admin' };
 
 const STEPS = ['Your profile', 'Look and feel', 'Reminders'];
 
@@ -22,6 +30,7 @@ const STEPS = ['Your profile', 'Look and feel', 'Reminders'];
 export default function OnboardingPage() {
   const { currentUser, companiesById, dispatch, pushToast } = useApp();
   const navigate = useNavigate();
+  const t = useTerms();
   const prefs = getReminderPrefs(currentUser);
 
   const [step, setStep] = useState(0);
@@ -64,7 +73,7 @@ export default function OnboardingPage() {
     <div className="auth-shell">
       <div className="auth-card onboarding-card">
         <div className="card">
-          <p className="eyebrow" style={{ marginBottom: '0.3em' }}>Welcome to {company?.name || 'Company Hub'}</p>
+          <p className="eyebrow" style={{ marginBottom: '0.3em' }}>Welcome to {company?.name || APP_NAME}</p>
           <h1 style={{ fontSize: '1.4em' }}>Let's get you set up, {firstName}</h1>
 
           <ol className="signup-steps" aria-label="Setup progress">
@@ -83,20 +92,20 @@ export default function OnboardingPage() {
             {step === 0 && (
               <>
                 <div className="role-callout">
-                  <span className="field-hint" style={{ margin: 0 }}>Your role, set by your company admin</span>
-                  <strong>{ROLE_LABELS[currentUser.role] || currentUser.role}</strong>
-                  <span>{ROLE_DESCRIPTIONS[currentUser.role]}</span>
+                  <span className="field-hint" style={{ margin: 0 }}>Your role, set by your {t.admin}</span>
+                  <strong>{t.roles[currentUser.role] || currentUser.role}</strong>
+                  <span>{ROLE_DESCRIPTIONS[t.kind][currentUser.role]}</span>
                 </div>
                 <div className="field">
-                  <label htmlFor="onboard-title">Job title (optional)</label>
+                  <label htmlFor="onboard-title">{t.titleLabel} (optional)</label>
                   <input
                     id="onboard-title"
                     type="text"
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    placeholder="e.g. Product Designer"
+                    placeholder={t.titleExample}
                   />
-                  <p className="field-hint">Shown next to your name in the company directory.</p>
+                  <p className="field-hint">Shown next to your name in the {t.workspace} directory.</p>
                 </div>
               </>
             )}

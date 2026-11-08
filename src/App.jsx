@@ -22,6 +22,9 @@ import AdminLeavePage from './pages/AdminLeavePage.jsx';
 import SuperAdminCompaniesPage from './pages/SuperAdminCompaniesPage.jsx';
 import SuperAdminCompanyRequestsPage from './pages/SuperAdminCompanyRequestsPage.jsx';
 import SettingsPage from './pages/SettingsPage.jsx';
+import QuestionsPage from './pages/QuestionsPage.jsx';
+import QuestionDetailPage from './pages/QuestionDetailPage.jsx';
+import NotificationsPage from './pages/NotificationsPage.jsx';
 import OnboardingPage from './pages/OnboardingPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 
@@ -42,6 +45,9 @@ export default function App() {
           <Route path="directory" element={<CompanyDirectoryPage />} />
           <Route path="chats" element={<ChatsPage />} />
           <Route path="chats/:groupId" element={<ChatsPage />} />
+          <Route path="questions" element={<QuestionsPage />} />
+          <Route path="questions/:questionId" element={<QuestionDetailPage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
           <Route path="settings" element={<SettingsPage />} />
 
           <Route element={<CompanyAdminRoute />}>

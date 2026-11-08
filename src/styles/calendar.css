@@ -31,22 +31,32 @@
 .calendar-day {
   aspect-ratio: 1 / 1;
   min-height: 44px;
-  background: var(--surface-alt);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  padding: 0.3em 0.2em;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 0.3em 0.35em;
   font-weight: 500;
-  gap: 0.15em;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
 }
-.calendar-day.is-weekend { background: transparent; border: 1px dashed var(--border); color: var(--text-faint); }
+.calendar-day:hover { border-color: var(--team-accent, var(--accent)); filter: none; }
+.calendar-day.is-weekend { background: var(--surface-alt); border-color: transparent; color: var(--text-faint); }
+.calendar-day.is-weekend:hover { border-color: var(--team-accent, var(--accent)); }
 .calendar-day.is-outside { opacity: 0.4; }
-.calendar-day.is-today { box-shadow: inset 0 0 0 2px var(--team-accent, var(--accent)); }
-.calendar-day.is-selected { background: var(--team-accent-soft, var(--accent-soft)); }
-.calendar-day-num { font-size: 0.85em; }
-.calendar-day-items { display: flex; gap: 2px; flex-wrap: wrap; justify-content: center; }
+.calendar-day.is-selected {
+  background: var(--team-accent-soft, var(--accent-soft));
+  border-color: var(--team-accent, var(--accent));
+}
+.calendar-day-num { font-size: 0.85em; line-height: 1.6; min-width: 1.6em; text-align: center; border-radius: 999px; }
+.calendar-day.is-today .calendar-day-num {
+  background: var(--team-accent, var(--accent));
+  color: var(--team-accent-contrast, var(--accent-contrast));
+  font-weight: 700;
+}
+.calendar-day-items { display: flex; gap: 2px; flex-wrap: wrap; justify-content: flex-start; }
 .calendar-day-dot {
   width: 6px; height: 6px; border-radius: 50%;
   background: var(--team-accent, var(--accent));

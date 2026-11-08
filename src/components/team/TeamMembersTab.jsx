@@ -4,9 +4,12 @@ import { useApp } from '../../context/AppContext.jsx';
 import { getTeamMemberships, teamRoleLabel } from '../../utils/permissions.js';
 import Badge, { teamRoleTone } from '../common/Badge.jsx';
 import EmptyState from '../common/EmptyState.jsx';
+import { useTerms } from '../../hooks/useTerms.js';
 
 export default function TeamMembersTab({ team, canManage, isManager }) {
-  const { state, dispatch, usersById, pushToast } = useApp();
+  const { state, dispatch, currentUser, usersById, pushToast } = useApp();
+  const t = useTerms();
+  const isSchool = t.kind === 'school';
 
   const members = useMemo(() => {
     return getTeamMemberships(state.memberships, team.id)
@@ -24,7 +27,7 @@ export default function TeamMembersTab({ team, canManage, isManager }) {
   );
 
   const handleRoleChange = (userId, role) => {
-    dispatch({ type: 'SET_MEMBER_ROLE', userId, teamId: team.id, role });
+    dispatch({ type: 'SET_MEMBER_ROLE', userId, teamId: team.id, role, by: currentUser.id });
     pushToast('Role updated.');
   };
 
@@ -34,14 +37,19 @@ export default function TeamMembersTab({ team, canManage, isManager }) {
     pushToast('New join code generated.');
   };
 
+  const toggleApplication = (requireApplication) => {
+    dispatch({ type: 'UPDATE_TEAM_PROFILE', teamId: team.id, patch: { requireApplication } });
+    pushToast(requireApplication ? 'Students now apply after entering the code.' : 'The code alone now lets students join.');
+  };
+
   const handleApprove = (request) => {
-    dispatch({ type: 'APPROVE_JOIN_REQUEST', requestId: request.id });
-    pushToast(`${request.user.name} added to the team.`);
+    dispatch({ type: 'APPROVE_JOIN_REQUEST', requestId: request.id, by: currentUser.id });
+    pushToast(`${request.user.name} added to the ${t.group}.`);
   };
 
   const handleDeny = (request) => {
     const note = window.prompt('Reason for denying (optional):', '') || '';
-    dispatch({ type: 'DENY_JOIN_REQUEST', requestId: request.id, note });
+    dispatch({ type: 'DENY_JOIN_REQUEST', requestId: request.id, note, by: currentUser.id });
     pushToast('Application denied.');
   };
 
@@ -53,8 +61,22 @@ export default function TeamMembersTab({ team, canManage, isManager }) {
             <strong>Join code:</strong>{' '}
             <span style={{ fontFamily: 'monospace', fontSize: '1.1em', letterSpacing: '0.05em' }}>{team.joinCode}</span>
             <p style={{ margin: '0.2em 0 0', fontSize: '0.85em', color: 'var(--text-muted)' }}>
-              Share this so teammates can join instantly instead of applying.
+              {isSchool
+                ? (team.requireApplication
+                  ? 'Share this with students who want to join. After the code, they apply and you approve them below.'
+                  : 'Share this with students who want to join. The code alone lets them in.')
+                : 'Share this so teammates can join instantly instead of applying.'}
             </p>
+            {isSchool && isManager && (
+              <label className="switch-row" style={{ margin: '0.6em 0 0' }}>
+                <input
+                  type="checkbox"
+                  checked={Boolean(team.requireApplication)}
+                  onChange={(e) => toggleApplication(e.target.checked)}
+                />
+                <span>Ask for an application after the code (you approve each one)</span>
+              </label>
+            )}
           </div>
           {isManager && (
             <button type="button" className="ghost small" onClick={handleRegenerateCode}>
@@ -102,7 +124,7 @@ export default function TeamMembersTab({ team, canManage, isManager }) {
             {members.map((m) => (
               <tr key={m.userId}>
                 <td>{m.user.name}</td>
-                <td><Badge tone={teamRoleTone(m.role)}>{teamRoleLabel(m.role)}</Badge></td>
+                <td><Badge tone={teamRoleTone(m.role)}>{teamRoleLabel(m.role, t)}</Badge></td>
                 {isManager && (
                   <td>
                     {m.role === 'manager' ? (
@@ -114,8 +136,8 @@ export default function TeamMembersTab({ team, canManage, isManager }) {
                         onChange={(e) => handleRoleChange(m.userId, e.target.value)}
                         style={{ width: 'auto' }}
                       >
-                        <option value="member">Member</option>
-                        <option value="lead">Team Lead</option>
+                        <option value="member">{t.teamRoles.member}</option>
+                        <option value="lead">{t.teamRoles.lead}</option>
                       </select>
                     )}
                   </td>
@@ -127,7 +149,9 @@ export default function TeamMembersTab({ team, canManage, isManager }) {
       </div>
       {isManager && (
         <p className="field-hint" style={{ marginTop: '0.75em' }}>
-          Leads can add calendar events and customize this team's page, but only you can decide on resource requests and join applications.
+          {isSchool
+            ? 'Officers can add calendar events and edit the club page, but only you can decide on requests and join applications.'
+            : "Leads can add calendar events and customize this team's page, but only you can decide on resource requests and join applications."}
         </p>
       )}
     </div>

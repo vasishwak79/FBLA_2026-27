@@ -11,6 +11,7 @@ import Badge from '../common/Badge.jsx';
 import EventForm from '../../forms/EventForm.jsx';
 import LeaveRequestForm, { LEAVE_TYPES } from '../../forms/LeaveRequestForm.jsx';
 import EmptyState from '../common/EmptyState.jsx';
+import { useTerms } from '../../hooks/useTerms.js';
 
 /**
  * The team's shared calendar: events (added by managers/leads) plus who is
@@ -18,6 +19,9 @@ import EmptyState from '../common/EmptyState.jsx';
  */
 export default function TeamCalendarTab({ team, canManage, isManager }) {
   const { state, dispatch, currentUser, usersById, pushToast } = useApp();
+  const terms = useTerms();
+  // Time off is a workplace feature; school clubs only have events.
+  const hasTimeOff = terms.kind !== 'school';
   const sendEmail = useSendEmail();
   const today = todayISO();
   const [monthISO, setMonthISO] = useState(today);
@@ -101,11 +105,13 @@ export default function TeamCalendarTab({ team, canManage, isManager }) {
   return (
     <div>
       <div className="page-header">
-        <h2 style={{ fontSize: '1.1em', margin: 0 }}>Team calendar</h2>
+        <h2 style={{ fontSize: '1.1em', margin: 0 }}>{terms.Group} calendar</h2>
         <div className="page-actions">
-          <button type="button" className="ghost small" onClick={() => setModalMode({ mode: 'leave', date: selectedISO })}>
-            <Plane size={15} aria-hidden="true" /> Request time off
-          </button>
+          {hasTimeOff && (
+            <button type="button" className="ghost small" onClick={() => setModalMode({ mode: 'leave', date: selectedISO })}>
+              <Plane size={15} aria-hidden="true" /> Request time off
+            </button>
+          )}
           {canManage && (
             <button type="button" className="primary small" onClick={() => setModalMode({ mode: 'add', date: selectedISO })}>
               <Plus size={15} aria-hidden="true" /> Add event
@@ -126,8 +132,8 @@ export default function TeamCalendarTab({ team, canManage, isManager }) {
           />
           <div className="calendar-legend">
             <span><span className="calendar-day-dot" /> Event</span>
-            <span><span className="calendar-day-dot is-leave" /> Time off</span>
-            <span>Dashed days are weekends</span>
+            {hasTimeOff && <span><span className="calendar-day-dot is-leave" /> Time off</span>}
+            <span>Shaded days are weekends</span>
           </div>
         </div>
 
@@ -137,7 +143,7 @@ export default function TeamCalendarTab({ team, canManage, isManager }) {
             <EmptyState
               title="Nothing scheduled"
               description="Pick any day to add to it."
-              action={!iAmOffSelectedDay && (
+              action={hasTimeOff && !iAmOffSelectedDay && (
                 <button type="button" className="ghost small" onClick={() => setModalMode({ mode: 'leave', date: selectedISO })}>
                   Request this day off
                 </button>

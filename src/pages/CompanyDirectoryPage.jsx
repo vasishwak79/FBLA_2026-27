@@ -2,12 +2,14 @@ import React, { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
 import { getUserMemberships, teamRoleLabel } from '../utils/permissions.js';
+import { useTerms } from '../hooks/useTerms.js';
 import Badge, { accountRoleTone, teamRoleTone } from '../components/common/Badge.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
 import Avatar from '../components/common/Avatar.jsx';
 
 export default function CompanyDirectoryPage() {
   const { state, currentUser, companiesById, teamsById } = useApp();
+  const terms = useTerms();
   const [query, setQuery] = useState('');
 
   const companyEmployees = useMemo(
@@ -27,7 +29,7 @@ export default function CompanyDirectoryPage() {
     <div>
       <div className="page-header">
         <div>
-          <h1>Company Directory</h1>
+          <h1>{terms.Workspace} Directory</h1>
           <p className="subtitle">Everyone at {companiesById[currentUser.companyId]?.name}.</p>
         </div>
       </div>
@@ -68,7 +70,7 @@ export default function CompanyDirectoryPage() {
                     {memberships.map((m) => (
                       <li key={m.id} style={{ fontSize: '0.85em', display: 'flex', justifyContent: 'space-between' }}>
                         <span>{teamsById[m.teamId]?.name}</span>
-                        <Badge tone={teamRoleTone(m.role)}>{teamRoleLabel(m.role)}</Badge>
+                        <Badge tone={teamRoleTone(m.role)}>{teamRoleLabel(m.role, terms)}</Badge>
                       </li>
                     ))}
                   </ul>

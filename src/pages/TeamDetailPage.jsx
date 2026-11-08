@@ -11,17 +11,28 @@ import TeamTimeOffTab from '../components/team/TeamTimeOffTab.jsx';
 import TeamCustomizeTab from '../components/team/TeamCustomizeTab.jsx';
 import Modal from '../components/common/Modal.jsx';
 import JoinTeamForm from '../forms/JoinTeamForm.jsx';
+import { useTerms } from '../hooks/useTerms.js';
 
 export default function TeamDetailPage() {
   const { teamId } = useParams();
   const { state, dispatch, currentUser, usersById, pushToast } = useApp();
   const [searchParams, setSearchParams] = useSearchParams();
   const [showJoinModal, setShowJoinModal] = useState(false);
+  const t = useTerms();
+  const isSchool = t.kind === 'school';
 
   // Company-scoped: a team from another company simply doesn't exist for you.
   const team = state.teams.find((t) => t.id === teamId && t.companyId === currentUser.companyId);
   const membership = team ? getMembership(state.memberships, currentUser.id, team.id) : null;
   const memberCount = team ? getTeamMemberships(state.memberships, team.id).length : 0;
+  // The manager/advisor first, then leads/officers, for the page's Leaders section.
+  const leaders = useMemo(() => (team
+    ? getTeamMemberships(state.memberships, team.id)
+      .filter((m) => m.role === 'manager' || m.role === 'lead')
+      .map((m) => ({ user: usersById[m.userId], role: m.role }))
+      .filter((m) => m.user)
+      .sort((a, b) => (a.role === b.role ? a.user.name.localeCompare(b.user.name) : a.role === 'manager' ? -1 : 1))
+    : []), [state.memberships, team, usersById]);
   const canManage = !!membership && canManageTeamContent(membership.role);
   const isManager = !!membership && canManageTeamGovernance(membership.role);
   const hasPendingApplication = team
@@ -29,16 +40,17 @@ export default function TeamDetailPage() {
     : false;
 
   const availableTabs = useMemo(() => {
-    const tabs = [{ key: 'about', label: 'About' }];
+    const tabs = [{ key: 'about', label: 'Home' }];
     if (membership) {
       tabs.push({ key: 'calendar', label: 'Calendar' });
-      tabs.push({ key: 'timeoff', label: 'Time Off' });
+      // Time off is a workplace feature, so school clubs don't have it.
+      if (!isSchool) tabs.push({ key: 'timeoff', label: 'Time Off' });
       tabs.push({ key: 'members', label: 'Members' });
-      tabs.push({ key: 'requests', label: 'Resource Requests' });
+      tabs.push({ key: 'requests', label: isSchool ? 'Requests' : 'Resource Requests' });
     }
-    if (canManage) tabs.push({ key: 'customize', label: 'Customize' });
+    if (canManage) tabs.push({ key: 'customize', label: 'Edit page' });
     return tabs;
-  }, [membership, canManage]);
+  }, [membership, canManage, isSchool]);
 
   const activeTab = searchParams.get('tab');
   const currentTab = availableTabs.some((t) => t.key === activeTab) ? activeTab : availableTabs[0].key;
@@ -53,12 +65,19 @@ export default function TeamDetailPage() {
 
   const handleApply = (message) => {
     dispatch({ type: 'REQUEST_JOIN_TEAM', userId: currentUser.id, teamId: team.id, message });
-    pushToast('Application sent — the manager will review it.');
+    pushToast(`Application sent. The ${t.leader} will review it.`);
     setShowJoinModal(false);
   };
 
   return (
-    <div style={{ '--team-accent': team.theme?.accent, '--team-accent-soft': team.theme?.accent ? `${team.theme.accent}22` : undefined }}>
+    <div
+      style={{
+        '--team-accent': team.theme?.accent,
+        '--team-accent-soft': team.theme?.accent ? `${team.theme.accent}22` : undefined,
+        // Team colors are picked to carry white text (banner, icons, today's date).
+        '--team-accent-contrast': team.theme?.accent ? '#ffffff' : undefined,
+      }}
+    >
       <TeamHeader
         team={team}
         membership={membership}
@@ -81,16 +100,18 @@ export default function TeamDetailPage() {
         ))}
       </div>
 
-      {currentTab === 'about' && <TeamAboutTab team={team} memberCount={memberCount} />}
+      {currentTab === 'about' && <TeamAboutTab team={team} leaders={leaders} memberCount={memberCount} />}
       {currentTab === 'calendar' && membership && <TeamCalendarTab team={team} canManage={canManage} isManager={isManager} />}
       {currentTab === 'timeoff' && membership && <TeamTimeOffTab team={team} isManager={isManager} />}
       {currentTab === 'members' && membership && <TeamMembersTab team={team} canManage={canManage} isManager={isManager} />}
       {currentTab === 'requests' && membership && <TeamRequestsTab team={team} membership={membership} isManager={isManager} />}
-      {currentTab === 'customize' && canManage && <TeamCustomizeTab team={team} />}
+      {currentTab === 'customize' && canManage && <TeamCustomizeTab team={team} leaders={leaders} memberCount={memberCount} />}
 
       {!membership && (
         <p className="field-hint" style={{ marginTop: '1em' }}>
-          Join {team.name} to see its calendar, time off, members, and resource requests.
+          {isSchool
+            ? `Join ${team.name} to see its calendar, members, and requests.`
+            : `Join ${team.name} to see its calendar, time off, members, and resource requests.`}
         </p>
       )}
 
@@ -98,6 +119,7 @@ export default function TeamDetailPage() {
         <Modal title={`Join ${team.name}`} onClose={() => setShowJoinModal(false)}>
           <JoinTeamForm
             team={team}
+            isSchool={isSchool}
             hasPendingApplication={hasPendingApplication}
             onJoinWithCode={handleJoinWithCode}
             onApply={handleApply}

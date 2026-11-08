@@ -2,9 +2,11 @@ import React, { useMemo } from 'react';
 import { useApp } from '../context/AppContext.jsx';
 import Badge from '../components/common/Badge.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
+import { useTerms } from '../hooks/useTerms.js';
 
 export default function AdminTeamApprovalsPage() {
   const { state, dispatch, currentUser, usersById, pushToast } = useApp();
+  const terms = useTerms();
   const companyId = currentUser.companyId;
 
   const pending = useMemo(
@@ -17,12 +19,12 @@ export default function AdminTeamApprovalsPage() {
   );
 
   const approve = (request) => {
-    dispatch({ type: 'APPROVE_TEAM_REQUEST', requestId: request.id });
+    dispatch({ type: 'APPROVE_TEAM_REQUEST', requestId: request.id, by: currentUser.id });
     pushToast(`${request.name} approved and created.`);
   };
   const deny = (request) => {
     const note = window.prompt('Reason for denying (optional):', '') || '';
-    dispatch({ type: 'DENY_TEAM_REQUEST', requestId: request.id, note });
+    dispatch({ type: 'DENY_TEAM_REQUEST', requestId: request.id, note, by: currentUser.id });
     pushToast(`${request.name} denied.`);
   };
 
@@ -30,14 +32,14 @@ export default function AdminTeamApprovalsPage() {
     <div>
       <div className="page-header">
         <div>
-          <h1>Team Approvals</h1>
+          <h1>{terms.Group} Approvals</h1>
           <p className="subtitle">Managers propose new teams here; approving creates the team.</p>
         </div>
       </div>
 
       <h2 style={{ fontSize: '1.05em' }}>Pending ({pending.length})</h2>
       {pending.length === 0 ? (
-        <EmptyState title="Nothing to review" description="No new team requests right now." />
+        <EmptyState title="Nothing to review" description={`No new ${terms.group} requests right now.`} />
       ) : (
         <ul style={{ listStyle: 'none', margin: '0 0 2em', padding: 0, display: 'flex', flexDirection: 'column', gap: '0.6em' }}>
           {pending.map((r) => (
@@ -66,7 +68,7 @@ export default function AdminTeamApprovalsPage() {
           <h2 style={{ fontSize: '1.05em' }}>Decided</h2>
           <div className="table-wrap">
             <table>
-              <thead><tr><th>Team</th><th>Proposed by</th><th>Status</th></tr></thead>
+              <thead><tr><th>{terms.Group}</th><th>Proposed by</th><th>Status</th></tr></thead>
               <tbody>
                 {decided.map((r) => (
                   <tr key={r.id}>

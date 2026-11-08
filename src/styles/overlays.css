@@ -50,3 +50,37 @@
   align-items: flex-start;
   margin-bottom: 1em;
 }
+
+/* The "are you still there?" warning before an automatic sign-out
+   (components/layout/SessionTimeout.jsx). Sits above everything else. */
+.session-backdrop { z-index: 600; align-items: center; }
+.modal.session-warning { max-width: 420px; text-align: center; }
+.session-warning h2 { margin: 0.5em 0 0.4em; font-size: 1.2em; }
+.session-warning p { margin: 0 0 1em; color: var(--text-muted); }
+.session-warning p strong { color: var(--text); font-variant-numeric: tabular-nums; }
+.session-warning .page-actions { justify-content: center; }
+.session-warning-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+/* A bar that empties as the countdown runs out. */
+.session-meter {
+  height: 6px;
+  margin: 0 0 1.25em;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  overflow: hidden;
+}
+.session-meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--warning);
+  transition: width 1s linear;
+}

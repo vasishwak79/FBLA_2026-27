@@ -6,6 +6,7 @@
 import {
   Code2, Briefcase, Palette, Megaphone, DollarSign, Headset, Settings2,
   Users, Scale, Package, FlaskConical, Building2, TrendingUp, Truck, Star,
+  Bot, BookOpen, Music, Trophy, Globe, HeartHandshake, Gamepad2, Drama, Camera, Leaf, Mic, GraduationCap,
 } from 'lucide-react';
 
 export const TEAM_ICONS = {
@@ -24,6 +25,19 @@ export const TEAM_ICONS = {
   trending: { label: 'Growth', Icon: TrendingUp },
   truck: { label: 'Logistics', Icon: Truck },
   star: { label: 'General', Icon: Star },
+  // Mostly for school clubs.
+  robot: { label: 'Robotics', Icon: Bot },
+  book: { label: 'Reading / academics', Icon: BookOpen },
+  music: { label: 'Music', Icon: Music },
+  trophy: { label: 'Competition', Icon: Trophy },
+  globe: { label: 'Languages / world', Icon: Globe },
+  service: { label: 'Service / volunteering', Icon: HeartHandshake },
+  games: { label: 'Games', Icon: Gamepad2 },
+  theater: { label: 'Theater', Icon: Drama },
+  camera: { label: 'Photo / media', Icon: Camera },
+  nature: { label: 'Environment', Icon: Leaf },
+  debate: { label: 'Debate / speech', Icon: Mic },
+  school: { label: 'School', Icon: GraduationCap },
 };
 
 export const TEAM_ICON_KEYS = Object.keys(TEAM_ICONS);

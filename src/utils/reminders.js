@@ -101,13 +101,13 @@ function describeItem(item) {
   return `${when} — ${item.title}${where}`;
 }
 
-const SIGN_OFF = '— Company Hub\nYou are getting this because email reminders are turned on in your Company Hub settings.';
+const SIGN_OFF = '— Commons\nYou are getting this because email reminders are turned on in your Commons settings.';
 
 export function buildDigestEmail(user, items) {
   const firstName = user.name.split(' ')[0];
   const count = items.length === 1 ? '1 thing' : `${items.length} things`;
   return {
-    subject: `Company Hub reminder: ${count} coming up`,
+    subject: `Commons reminder: ${count} coming up`,
     body: [
       `Hi ${firstName},`,
       '',
@@ -132,15 +132,15 @@ export function buildSingleReminderEmail(user, item) {
       `• ${describeItem(item)}`,
       ...(item.detail ? ['', item.detail] : []),
       '',
-      '— Company Hub',
+      '— Commons',
     ].join('\n'),
   };
 }
 
 export function buildTestEmail(user) {
   return {
-    subject: 'Company Hub test email',
-    body: `Hi ${user.name.split(' ')[0]},\n\nThis is a test from your Company Hub settings. If you can read it, email reminders are working.\n\n— Company Hub`,
+    subject: 'Commons test email',
+    body: `Hi ${user.name.split(' ')[0]},\n\nThis is a test from your Commons settings. If you can read it, email reminders are working.\n\n— Commons`,
   };
 }
 

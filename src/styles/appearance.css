@@ -1,0 +1,143 @@
+/* ---------------------------------------------------------------------------
+   Personal appearance options (Settings > Appearance). Each one is a data-*
+   attribute on <html>, set by applyAppearance() in utils/theme.js. Defaults
+   set no attribute, so with nothing chosen none of these rules apply.
+
+   Imported after the component stylesheets (and before responsive.css) so
+   these overrides win where they need to.
+--------------------------------------------------------------------------- */
+
+/* --- Corners --- */
+:root[data-radius="sharp"] { --radius-sm: 2px; --radius-md: 4px; --radius-lg: 6px; }
+:root[data-radius="round"] { --radius-sm: 12px; --radius-md: 20px; --radius-lg: 28px; }
+
+/* --- Text size (most sizes in the app are in em, so everything scales) --- */
+:root[data-text-size="small"] body { font-size: 14px; }
+:root[data-text-size="large"] body { font-size: 17px; }
+:root[data-text-size="xlarge"] body { font-size: 19px; }
+
+/* --- Compact density --- */
+:root[data-density="compact"] .card { padding: 0.8em 0.95em; }
+:root[data-density="compact"] .grid { gap: 0.8em; }
+:root[data-density="compact"] .app-main { padding-top: 1em; }
+:root[data-density="compact"] .page-header { margin-bottom: 1em; }
+:root[data-density="compact"] .field { margin-bottom: 0.7em; }
+:root[data-density="compact"] :is(th, td) { padding: 0.4em 0.6em; }
+:root[data-density="compact"] .calendar-day { min-height: 36px; }
+:root[data-density="compact"] .chat-messages { gap: 0.5em; }
+
+/* ---------------------------------------------------------------------------
+   Crystal glass: panels become frosted and see-through, floating over a soft
+   wash of color built from the current color theme.
+
+   Panels keep a high enough opacity that text contrast stays readable on
+   every theme. If the device asks for reduced transparency, panels turn
+   almost solid and the blur is dropped.
+--------------------------------------------------------------------------- */
+
+:root[data-surface="glass"] {
+  --glass-alpha: 0.55;
+  --surface: rgb(255 255 255 / var(--glass-alpha));
+  --surface-alt: rgb(255 255 255 / 0.5);
+  --border: rgb(255 255 255 / 0.75);
+  --sidebar-bg: rgb(255 255 255 / 0.4);
+  --sidebar-active: rgb(255 255 255 / 0.8);
+  --toolbar-bg: rgb(255 255 255 / 0.35);
+  --glass-edge: rgb(255 255 255 / 0.7);
+  --glass-shadow: 0 8px 32px rgb(30 35 90 / 0.12);
+  --glass-field-border: rgb(0 0 0 / 0.16);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-surface="glass"]:not([data-theme="light"]) {
+    --surface: rgb(38 38 46 / var(--glass-alpha));
+    --surface-alt: rgb(255 255 255 / 0.07);
+    --border: rgb(255 255 255 / 0.12);
+    --sidebar-bg: rgb(12 14 16 / 0.5);
+    --sidebar-active: rgb(255 255 255 / 0.1);
+    --toolbar-bg: rgb(12 14 16 / 0.35);
+    --glass-edge: rgb(255 255 255 / 0.1);
+    --glass-shadow: 0 8px 32px rgb(0 0 0 / 0.45);
+    --glass-field-border: rgb(255 255 255 / 0.22);
+  }
+}
+:root[data-theme="dark"][data-surface="glass"] {
+  --surface: rgb(38 38 46 / var(--glass-alpha));
+  --surface-alt: rgb(255 255 255 / 0.07);
+  --border: rgb(255 255 255 / 0.12);
+  --sidebar-bg: rgb(12 14 16 / 0.5);
+  --sidebar-active: rgb(255 255 255 / 0.1);
+  --toolbar-bg: rgb(12 14 16 / 0.35);
+  --glass-edge: rgb(255 255 255 / 0.1);
+  --glass-shadow: 0 8px 32px rgb(0 0 0 / 0.45);
+  --glass-field-border: rgb(255 255 255 / 0.22);
+}
+
+/* The colorful backdrop the glass sits on. Fixed, so it stays put while the
+   page scrolls. Browsers without color-mix() keep the plain background. */
+:root[data-surface="glass"] body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(55vmax 55vmax at 0% 0%, color-mix(in srgb, var(--accent) 48%, transparent), transparent 62%),
+    radial-gradient(45vmax 45vmax at 100% 15%, color-mix(in srgb, var(--accent) 38%, #ff8fc7 52%), transparent 60%),
+    radial-gradient(50vmax 50vmax at 60% 100%, color-mix(in srgb, var(--accent) 36%, #6fe0d2 52%), transparent 60%);
+  background-attachment: fixed;
+}
+
+/* Every panel-like surface gets the frosted treatment. */
+:root[data-surface="glass"] :is(
+  .card, .app-sidebar, .modal, .assistant-panel, .table-wrap, .calendar-grid-wrap,
+  .chat-thread, .team-banner, .empty-state, .search-results, .hero-mock, .chain-diagram
+) {
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border-color: var(--glass-edge);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-edge);
+}
+/* Cards inside glass panels don't need a second shadow. */
+:root[data-surface="glass"] :is(.card, .calendar-grid-wrap, .table-wrap) :is(.card, .empty-state) {
+  box-shadow: inset 0 1px 0 var(--glass-edge);
+}
+
+/* The toolbar and the home page nav turn into clear glass too. */
+:root[data-surface="glass"] :is(.app-topbar, .landing-nav) {
+  background: var(--toolbar-bg);
+  border-bottom-color: var(--glass-edge);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+}
+:root[data-surface="glass"] .app-sidebar { border-right-color: var(--glass-edge); }
+
+/* Form fields stay clearly outlined so they remain easy to find. */
+:root[data-surface="glass"] :is(input[type="text"], input[type="email"], input[type="password"], input[type="date"],
+  input[type="time"], input[type="number"], input[type="search"], select, textarea) {
+  background: rgb(255 255 255 / 0.75);
+  border-color: var(--glass-field-border);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-surface="glass"]:not([data-theme="light"]) :is(input[type="text"], input[type="email"], input[type="password"],
+    input[type="date"], input[type="time"], input[type="number"], input[type="search"], select, textarea) {
+    background: rgb(20 20 26 / 0.6);
+  }
+}
+:root[data-theme="dark"][data-surface="glass"] :is(input[type="text"], input[type="email"], input[type="password"],
+  input[type="date"], input[type="time"], input[type="number"], input[type="search"], select, textarea) {
+  background: rgb(20 20 26 / 0.6);
+}
+/* The notification panel opens inside the frosted header, where its own blur
+   would have nothing behind it to work with, so it stays nearly solid. */
+:root[data-surface="glass"] :is(.notification-panel, .tab-bar) {
+  background: color-mix(in srgb, var(--bg) 96%, transparent);
+  border-color: var(--glass-edge);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-surface="glass"] { --glass-alpha: 0.96; }
+  :root[data-surface="glass"] :is(
+    .card, .app-sidebar, .modal, .assistant-panel, .table-wrap, .calendar-grid-wrap,
+    .chat-thread, .team-banner, .empty-state, .search-results, .hero-mock, .chain-diagram,
+    .app-topbar, .landing-nav
+  ) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

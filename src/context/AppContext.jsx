@@ -1,21 +1,25 @@
 import React, { createContext, useContext, useEffect, useMemo, useReducer, useState, useCallback } from 'react';
 import { nextId, generateJoinCode } from '../utils/id.js';
 import { todayISO } from '../utils/date.js';
-import { readStoredAppearance, normalizeAppearance, applyAppearance } from '../utils/theme.js';
+import { readStoredAppearance, normalizeAppearance, applyAppearance, sameAppearance } from '../utils/theme.js';
+import { buildNotifications, addNotifications } from '../utils/notifications.js';
+import {
+  restoreSession, startSession, endSession, parseSession, sessionDeadline, idleMinutesFor, SESSION_STORAGE_KEY,
+} from '../utils/session.js';
 import {
   seedCompanies, seedUsers, seedTeams, seedMemberships, seedEvents, seedRooms,
   seedRoomBookings, seedResourceRequests, seedTeamRequests, seedTeamJoinRequests,
-  seedPlannerItems, seedChatGroups, seedChatMessages, seedLeaveRequests,
+  seedPlannerItems, seedChatGroups, seedChatMessages, seedLeaveRequests, seedQuestions, seedNotifications,
 } from '../data/seedData.js';
 
-const STORAGE_KEY = 'companyhub:data:v3';
-const SESSION_KEY = 'companyhub:session:v2';
+// v4 added schools (workspace types), club pages, and the Lincoln High demo data.
+const STORAGE_KEY = 'companyhub:data:v4';
 
 // Data saved by earlier versions (including the older school "Club Hub"
 // build). Their accounts were retired, so the saved copies are deleted
 // rather than left sitting in the browser.
 const RETIRED_KEYS = [
-  'companyhub:data:v1', 'companyhub:data:v2', 'companyhub:session:v1',
+  'companyhub:data:v1', 'companyhub:data:v2', 'companyhub:data:v3', 'companyhub:session:v1',
   'clubhub:data:v1', 'clubhub:data:v2', 'clubhub:session:v1',
 ];
 
@@ -43,6 +47,8 @@ function freshState() {
     chatGroups: seedChatGroups,
     chatMessages: seedChatMessages,
     leaveRequests: seedLeaveRequests,
+    questions: seedQuestions,
+    notifications: seedNotifications,
     emailLog: [],
   };
 }
@@ -52,20 +58,26 @@ function loadInitialState() {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     // Spread over a fresh state so a collection added in a later version
-    // (e.g. emailLog) exists even in data saved before it was introduced.
+    // (e.g. questions) exists even in data saved before it was introduced.
     if (raw) return { ...freshState(), ...JSON.parse(raw) };
   } catch (err) {
-    console.warn('Could not read saved Company Hub data, starting fresh.', err);
+    console.warn('Could not read saved Commons data, starting fresh.', err);
   }
   return freshState();
 }
 
-function loadSession() {
-  try {
-    return window.localStorage.getItem(SESSION_KEY) || null;
-  } catch {
-    return null;
-  }
+/** A new company or school record. Schools get a code students use to sign up. */
+function newWorkspace(id, details) {
+  const type = details.type === 'school' ? 'school' : 'organization';
+  return {
+    id,
+    type,
+    name: details.name,
+    tagline: details.tagline || '',
+    description: details.description || '',
+    ...(type === 'school' ? { joinCode: generateJoinCode(8) } : {}),
+    createdAt: todayISO(),
+  };
 }
 
 function reducer(state, action) {
@@ -105,13 +117,7 @@ function reducer(state, action) {
       const user = state.users.find((u) => u.id === action.userId);
       if (!user || !user.proposedCompany) return state;
       const companyId = nextId('company');
-      const newCompany = {
-        id: companyId,
-        name: user.proposedCompany.name,
-        tagline: user.proposedCompany.tagline,
-        description: user.proposedCompany.description,
-        createdAt: todayISO(),
-      };
+      const newCompany = newWorkspace(companyId, user.proposedCompany);
       return {
         ...state,
         companies: [...state.companies, newCompany],
@@ -130,13 +136,7 @@ function reducer(state, action) {
 
     case 'ADD_COMPANY': {
       const companyId = nextId('company');
-      const newCompany = {
-        id: companyId,
-        name: action.company.name,
-        tagline: action.company.tagline,
-        description: action.company.description,
-        createdAt: todayISO(),
-      };
+      const newCompany = newWorkspace(companyId, action.company);
       const adminUser = {
         id: nextId('user'),
         name: action.admin.name,
@@ -155,11 +155,20 @@ function reducer(state, action) {
       };
     }
 
+    case 'REGENERATE_SCHOOL_CODE': {
+      return {
+        ...state,
+        companies: state.companies.map((c) => (c.id === action.companyId ? { ...c, joinCode: generateJoinCode(8) } : c)),
+      };
+    }
+
     case 'JOIN_TEAM_WITH_CODE': {
       // Callers are expected to have already validated the code client-side (see
       // JoinTeamForm) so they can show an inline error; this is the write step.
       const team = state.teams.find((t) => t.id === action.teamId);
       if (!team || !team.joinCode || team.joinCode.toUpperCase() !== action.code.trim().toUpperCase()) return state;
+      // Clubs that ask for an application can't be joined with the code alone (see REQUEST_JOIN_TEAM).
+      if (team.requireApplication) return state;
       const alreadyMember = state.memberships.some((m) => m.userId === action.userId && m.teamId === action.teamId);
       if (alreadyMember) return state;
       const membership = { id: nextId('mem'), userId: action.userId, teamId: action.teamId, role: 'member' };
@@ -273,7 +282,8 @@ function reducer(state, action) {
         description: request.description,
         advisorId: request.proposedBy,
         joinCode: generateJoinCode(),
-        theme: { accent: '#5b5fc7', icon: 'star' },
+        requireApplication: false,
+        theme: { accent: '#0f766e', icon: 'star' },
         createdAt: todayISO(),
       };
       const newMembership = { id: nextId('mem'), userId: request.proposedBy, teamId, role: 'manager' };
@@ -474,6 +484,56 @@ function reducer(state, action) {
       };
     }
 
+    // --- Questions up the chain of command (rules in utils/questions.js) ---
+    case 'ASK_QUESTION': {
+      const now = new Date().toISOString();
+      const { question } = action;
+      const record = {
+        id: question.id || nextId('question'),
+        companyId: question.companyId,
+        teamId: question.teamId || null,
+        askedBy: question.askedBy,
+        subject: question.subject,
+        status: 'open',
+        level: question.level,
+        assignedTo: question.assignedTo,
+        createdAt: now,
+        updatedAt: now,
+        thread: [{ id: nextId('qe'), kind: 'asked', by: question.askedBy, to: question.assignedTo, at: now, text: question.text }],
+      };
+      return { ...state, questions: [record, ...state.questions] };
+    }
+
+    case 'ANSWER_QUESTION':
+    case 'REFER_QUESTION':
+    case 'FOLLOW_UP_QUESTION':
+    case 'RESOLVE_QUESTION': {
+      const now = new Date().toISOString();
+      return {
+        ...state,
+        questions: state.questions.map((q) => (q.id === action.questionId ? updateQuestion(q, action, now) : q)),
+      };
+    }
+
+    // --- Notifications ---
+    case 'MARK_NOTIFICATIONS_READ': {
+      // With no ids, marks everything for that person.
+      const ids = action.ids ? new Set(action.ids) : null;
+      return {
+        ...state,
+        notifications: state.notifications.map((n) => (
+          n.userId === action.userId && !n.read && (!ids || ids.has(n.id)) ? { ...n, read: true } : n
+        )),
+      };
+    }
+
+    case 'CLEAR_READ_NOTIFICATIONS': {
+      return {
+        ...state,
+        notifications: state.notifications.filter((n) => !(n.userId === action.userId && n.read)),
+      };
+    }
+
     case 'LOG_EMAIL': {
       const entry = { ...action.entry, id: nextId('email'), createdAt: new Date().toISOString() };
       return { ...state, emailLog: [entry, ...state.emailLog] };
@@ -484,18 +544,74 @@ function reducer(state, action) {
   }
 }
 
+/** One step in a question's life: the thread grows and the holder or status changes. */
+function updateQuestion(question, action, now) {
+  const entry = { id: nextId('qe'), by: action.by, at: now };
+  switch (action.type) {
+    case 'ANSWER_QUESTION':
+      return {
+        ...question,
+        status: 'answered',
+        assignedTo: action.by,
+        updatedAt: now,
+        thread: [...question.thread, { ...entry, kind: 'answer', text: action.text }],
+      };
+    case 'REFER_QUESTION':
+      return {
+        ...question,
+        status: 'open',
+        level: 'admin',
+        assignedTo: action.to,
+        updatedAt: now,
+        thread: [...question.thread, { ...entry, kind: 'referred', to: action.to, text: action.note || '' }],
+      };
+    case 'FOLLOW_UP_QUESTION':
+      return {
+        ...question,
+        status: 'open',
+        updatedAt: now,
+        thread: [...question.thread, { ...entry, kind: 'followup', text: action.text }],
+      };
+    case 'RESOLVE_QUESTION':
+      return {
+        ...question,
+        status: 'resolved',
+        updatedAt: now,
+        thread: [...question.thread, { ...entry, kind: 'resolved', text: '' }],
+      };
+    default:
+      return question;
+  }
+}
+
+/** Runs an action, then adds whatever notifications it creates (rules in utils/notifications.js). */
+function rootReducer(state, action) {
+  const next = reducer(state, action);
+  if (next === state) return state;
+  const created = buildNotifications(action, state, next);
+  return created.length ? addNotifications(next, created) : next;
+}
+
 const AppStateContext = createContext(null);
 
 export function AppProvider({ children }) {
-  const [state, dispatch] = useReducer(reducer, undefined, loadInitialState);
-  const [currentUserId, setCurrentUserIdState] = useState(loadSession);
+  const [state, dispatch] = useReducer(rootReducer, undefined, loadInitialState);
+  // Resume the saved session unless it ran out while the app was closed (utils/session.js).
+  const [restored] = useState(() => restoreSession(state.users));
+  const [currentUserId, setCurrentUserId] = useState(restored.userId);
+  // Why the person was signed out automatically, for the log-in page; null otherwise.
+  const [sessionNotice, setSessionNotice] = useState(restored.notice);
   const [toasts, setToasts] = useState([]);
+
+  useEffect(() => {
+    if (restored.stale) endSession();
+  }, [restored]);
 
   useEffect(() => {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (err) {
-      console.warn('Could not persist Company Hub data.', err);
+      console.warn('Could not persist Commons data.', err);
     }
   }, [state]);
 
@@ -511,29 +627,55 @@ export function AppProvider({ children }) {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  const setCurrentUserId = useCallback((id) => {
-    setCurrentUserIdState(id);
-    try {
-      if (id) window.localStorage.setItem(SESSION_KEY, id);
-      else window.localStorage.removeItem(SESSION_KEY);
-    } catch {
-      /* ignore */
-    }
-  }, []);
-
   const login = useCallback((email, password) => {
     const user = state.users.find((u) => u.email.toLowerCase() === email.trim().toLowerCase());
     if (!user) return { ok: false, error: 'No account found with that email.' };
     if (user.password !== password) return { ok: false, error: 'Incorrect password.' };
     if (user.status === 'pending') return { ok: false, error: 'Your account is still awaiting approval.' };
     if (user.status === 'denied') return { ok: false, error: 'This account request was denied. Contact your company admin.' };
+    startSession(user.id);
     setCurrentUserId(user.id);
+    setSessionNotice(null);
     return { ok: true, user };
-  }, [state.users, setCurrentUserId]);
+  }, [state.users]);
 
-  const logout = useCallback(() => {
+  /** Signs out. `notice` ({ reason, minutes }) is set when the session timed out, to explain why on the log-in page. */
+  const logout = useCallback((notice = null) => {
+    endSession();
     setCurrentUserId(null);
-  }, [setCurrentUserId]);
+    setSessionNotice(notice);
+  }, []);
+
+  /** The log-in page has shown the sign-out notice, so stop sending people there for it. */
+  const acknowledgeSessionNotice = useCallback(() => {
+    setSessionNotice((notice) => (notice?.redirect ? { ...notice, redirect: false } : notice));
+  }, []);
+
+  // Keep every open tab on the same session: signing in or out in one tab
+  // applies to the others too.
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key !== SESSION_STORAGE_KEY) return;
+      const next = e.newValue ? parseSession(e.newValue) : null;
+      if (next) {
+        setCurrentUserId(next.userId);
+        return;
+      }
+      // Signed out elsewhere. If it was because time ran out, say so here too.
+      const previous = e.oldValue ? parseSession(e.oldValue) : null;
+      const user = previous && state.users.find((u) => u.id === previous.userId);
+      let notice = null;
+      if (user) {
+        const minutes = idleMinutesFor(user);
+        const { endsAt, reason } = sessionDeadline(previous, minutes);
+        if (Date.now() >= endsAt - 2000) notice = { reason, minutes };
+      }
+      setCurrentUserId(null);
+      setSessionNotice(notice);
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [state.users]);
 
   /**
    * Two ways to sign up, neither of which lets a person choose their own role:
@@ -545,6 +687,29 @@ export function AppProvider({ children }) {
   const signup = useCallback((payload) => {
     const emailTaken = state.users.some((u) => u.email.toLowerCase() === payload.email.trim().toLowerCase());
     if (emailTaken) return { ok: false, error: 'An account with that email already exists.' };
+
+    // Students join their school with its code: no approval needed, and they're signed in right away.
+    if (payload.schoolCode) {
+      const code = payload.schoolCode.trim().toUpperCase();
+      const school = state.companies.find((c) => c.type === 'school' && c.joinCode?.toUpperCase() === code);
+      if (!school) return { ok: false, error: "That school code doesn't match. Check with your school." };
+      const student = {
+        id: nextId('user'),
+        name: payload.name.trim(),
+        email: payload.email.trim(),
+        password: payload.password,
+        role: 'employee',
+        status: 'approved',
+        title: '',
+        companyId: school.id,
+        needsOnboarding: true,
+      };
+      dispatch({ type: 'SIGNUP_USER', user: student });
+      startSession(student.id);
+      setCurrentUserId(student.id);
+      setSessionNotice(null);
+      return { ok: true, user: student, joined: true };
+    }
 
     const registeringCompany = Boolean(payload.proposedCompany);
     const user = {
@@ -561,7 +726,7 @@ export function AppProvider({ children }) {
     if (registeringCompany) user.proposedCompany = payload.proposedCompany;
     dispatch({ type: 'SIGNUP_USER', user });
     return { ok: true, user };
-  }, [state.users]);
+  }, [state.users, state.companies]);
 
   const currentUser = useMemo(
     () => state.users.find((u) => u.id === currentUserId) || null,
@@ -585,7 +750,7 @@ export function AppProvider({ children }) {
     applyAppearance(appearance);
     // Keep the browser's copy in step, so signing out leaves the look you were using.
     setBrowserAppearance((prev) => (
-      prev.mode === appearance.mode && prev.accent === appearance.accent ? prev : appearance
+      sameAppearance(prev, appearance) ? prev : appearance
     ));
   }, [appearance]);
 
@@ -607,13 +772,15 @@ export function AppProvider({ children }) {
     roomsById,
     login,
     logout,
+    sessionNotice,
+    acknowledgeSessionNotice,
     signup,
     toasts,
     pushToast,
     dismissToast,
     appearance,
     setAppearance,
-  }), [state, currentUser, usersById, companiesById, teamsById, roomsById, login, logout, signup, toasts, pushToast, dismissToast, appearance, setAppearance]);
+  }), [state, currentUser, usersById, companiesById, teamsById, roomsById, login, logout, sessionNotice, acknowledgeSessionNotice, signup, toasts, pushToast, dismissToast, appearance, setAppearance]);
 
   return <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>;
 }

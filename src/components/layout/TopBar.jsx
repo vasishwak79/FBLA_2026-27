@@ -1,45 +1,39 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { LogOut, Settings } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Menu } from 'lucide-react';
 import { useApp } from '../../context/AppContext.jsx';
 import { isSuperAdmin } from '../../utils/permissions.js';
 import GlobalSearch from './GlobalSearch.jsx';
+import NotificationBell from './NotificationBell.jsx';
 import ThemeToggle from '../common/ThemeToggle.jsx';
-import Avatar from '../common/Avatar.jsx';
+import BrandMark from '../common/BrandMark.jsx';
 
-export default function TopBar() {
-  const { currentUser, companiesById, logout } = useApp();
-  const navigate = useNavigate();
-  const company = companiesById[currentUser.companyId];
-
-  const handleLogout = () => {
-    logout();
-    navigate('/'); // back to the public home page
-  };
+/** The toolbar above every page: search, light/dark, and notifications (plus a menu button on phones). */
+export default function TopBar({ menuOpen, onOpenMenu }) {
+  const { currentUser } = useApp();
 
   return (
-    <header className="app-header">
-      <span className="brand">
-        <span className="brand-mark" aria-hidden="true">CH</span>
-        <span className="brand-name">Company Hub</span>
-      </span>
+    <header className="app-topbar">
+      <button
+        type="button"
+        className="ghost icon-btn topbar-menu"
+        aria-label="Open menu"
+        aria-controls="app-sidebar"
+        aria-expanded={menuOpen}
+        onClick={onOpenMenu}
+      >
+        <Menu size={18} aria-hidden="true" />
+      </button>
+      <Link to="/" className="topbar-brand" aria-label="Commons home">
+        <BrandMark withName={false} />
+      </Link>
 
       {/* The super admin has no company, so there is nothing for them to search. */}
-      {isSuperAdmin(currentUser) ? <span style={{ flex: 1 }} /> : <GlobalSearch />}
+      {isSuperAdmin(currentUser) ? <span className="topbar-spacer" /> : <GlobalSearch />}
 
-      <div className="header-account">
+      <div className="topbar-actions">
         <ThemeToggle />
-        <Link to="/settings" className="header-icon-link" aria-label="Settings" title="Settings">
-          <Settings size={16} aria-hidden="true" />
-        </Link>
-        <div className="header-account-text">
-          <div className="header-account-name">{currentUser.name}</div>
-          <div className="header-account-role">{company ? company.name : 'Platform owner'}</div>
-        </div>
-        <Avatar name={currentUser.name} />
-        <button type="button" className="ghost icon-btn" onClick={handleLogout} aria-label="Log out" title="Log out">
-          <LogOut size={16} aria-hidden="true" />
-        </button>
+        <NotificationBell />
       </div>
     </header>
   );

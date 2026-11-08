@@ -1,22 +1,30 @@
-// Appearance: a color theme (accent) plus a light/dark mode.
+// Appearance: everything a person can change about how Commons looks.
+//
+//   mode      light / dark / match the device
+//   accent    one of the color themes (styles/themes.css)
+//   surface   solid panels, or "crystal glass" frosted panels (styles/appearance.css)
+//   radius    how rounded corners are
+//   density   comfortable or compact spacing
+//   textSize  base text size
+//   motion    animations on, or reduced (styles/motion.css)
 //
 // Each signed-in person keeps their own choice on their account; it is also
 // mirrored to localStorage so the inline script in index.html can apply it
-// before React loads (no flash of the wrong colors) and so the public pages
+// before React loads (no flash of the wrong look) and so the public pages
 // keep the last look used in this browser.
-//
-// See styles/themes.css for the palettes behind each accent.
 
-const MODE_KEY = 'companyhub:theme';
-const ACCENT_KEY = 'companyhub:accent';
+const APPEARANCE_KEY = 'companyhub:appearance';
+// Written by earlier versions; still read so nobody's choice is lost.
+const LEGACY_MODE_KEY = 'companyhub:theme';
+const LEGACY_ACCENT_KEY = 'companyhub:accent';
 
 export const ACCENTS = [
-  { key: 'indigo', label: 'Indigo', swatch: '#5b5fc7' },
-  { key: 'teal', label: 'Teal', swatch: '#03787c' },
-  { key: 'forest', label: 'Forest', swatch: '#107c10' },
-  { key: 'berry', label: 'Berry', swatch: '#b4009e' },
-  { key: 'sunset', label: 'Sunset', swatch: '#b04500' },
-  { key: 'graphite', label: 'Graphite', swatch: '#3b4a5a' },
+  { key: 'teal', label: 'Teal', swatch: '#0f766e' },
+  { key: 'indigo', label: 'Indigo', swatch: '#4f52c4' },
+  { key: 'forest', label: 'Forest', swatch: '#2f7a1f' },
+  { key: 'berry', label: 'Berry', swatch: '#a3247f' },
+  { key: 'sunset', label: 'Sunset', swatch: '#b14a12' },
+  { key: 'graphite', label: 'Graphite', swatch: '#3d4b59' },
 ];
 
 export const MODES = [
@@ -25,16 +33,67 @@ export const MODES = [
   { key: 'system', label: 'Match my device' },
 ];
 
-export const DEFAULT_APPEARANCE = { mode: 'system', accent: 'indigo' };
+export const SURFACES = [
+  { key: 'solid', label: 'Solid', hint: 'Clean, opaque panels' },
+  { key: 'glass', label: 'Crystal glass', hint: 'Frosted, see-through panels over soft color' },
+];
 
-const ACCENT_KEYS = ACCENTS.map((a) => a.key);
-const MODE_KEYS = MODES.map((m) => m.key);
+export const RADII = [
+  { key: 'sharp', label: 'Sharp' },
+  { key: 'rounded', label: 'Rounded' },
+  { key: 'round', label: 'Extra round' },
+];
+
+export const DENSITIES = [
+  { key: 'comfortable', label: 'Comfortable' },
+  { key: 'compact', label: 'Compact' },
+];
+
+export const TEXT_SIZES = [
+  { key: 'small', label: 'Small' },
+  { key: 'default', label: 'Default' },
+  { key: 'large', label: 'Large' },
+  { key: 'xlarge', label: 'Extra large' },
+];
+
+export const MOTIONS = [
+  { key: 'full', label: 'On' },
+  { key: 'reduced', label: 'Reduced' },
+];
+
+export const DEFAULT_APPEARANCE = {
+  mode: 'system',
+  accent: 'teal',
+  surface: 'solid',
+  radius: 'rounded',
+  density: 'comfortable',
+  textSize: 'default',
+  motion: 'full',
+};
+
+// field -> [allowed values, the data-* attribute it sets on <html>]
+const FIELDS = {
+  mode: [MODES, 'data-theme'],
+  accent: [ACCENTS, 'data-accent'],
+  surface: [SURFACES, 'data-surface'],
+  radius: [RADII, 'data-radius'],
+  density: [DENSITIES, 'data-density'],
+  textSize: [TEXT_SIZES, 'data-text-size'],
+  motion: [MOTIONS, 'data-motion'],
+};
 
 /** Fill in anything missing or unrecognized with the defaults. */
 export function normalizeAppearance(appearance) {
-  const mode = MODE_KEYS.includes(appearance?.mode) ? appearance.mode : DEFAULT_APPEARANCE.mode;
-  const accent = ACCENT_KEYS.includes(appearance?.accent) ? appearance.accent : DEFAULT_APPEARANCE.accent;
-  return { mode, accent };
+  const result = {};
+  for (const [field, [options]] of Object.entries(FIELDS)) {
+    const value = appearance?.[field];
+    result[field] = options.some((o) => o.key === value) ? value : DEFAULT_APPEARANCE[field];
+  }
+  return result;
+}
+
+export function sameAppearance(a, b) {
+  return Object.keys(FIELDS).every((field) => a[field] === b[field]);
 }
 
 export function getSystemMode() {
@@ -50,9 +109,11 @@ export function resolveMode(mode) {
 /** The look last used in this browser (what signed-out pages show). */
 export function readStoredAppearance() {
   try {
+    const saved = window.localStorage.getItem(APPEARANCE_KEY);
+    if (saved) return normalizeAppearance(JSON.parse(saved));
     return normalizeAppearance({
-      mode: window.localStorage.getItem(MODE_KEY),
-      accent: window.localStorage.getItem(ACCENT_KEY),
+      mode: window.localStorage.getItem(LEGACY_MODE_KEY),
+      accent: window.localStorage.getItem(LEGACY_ACCENT_KEY),
     });
   } catch {
     return DEFAULT_APPEARANCE;
@@ -61,17 +122,18 @@ export function readStoredAppearance() {
 
 /** Paint the page with an appearance and remember it in this browser. */
 export function applyAppearance(appearance) {
-  const { mode, accent } = normalizeAppearance(appearance);
+  const normalized = normalizeAppearance(appearance);
   const root = document.documentElement;
-  // With no data-theme attribute the CSS falls back to the device's setting.
-  if (mode === 'system') root.removeAttribute('data-theme');
-  else root.setAttribute('data-theme', mode);
-  if (accent === DEFAULT_APPEARANCE.accent) root.removeAttribute('data-accent');
-  else root.setAttribute('data-accent', accent);
-
+  for (const [field, [, attribute]] of Object.entries(FIELDS)) {
+    const value = normalized[field];
+    // Defaults need no attribute. For mode, no data-theme means "follow the device".
+    if (value === DEFAULT_APPEARANCE[field]) root.removeAttribute(attribute);
+    else root.setAttribute(attribute, value);
+  }
   try {
-    window.localStorage.setItem(MODE_KEY, mode);
-    window.localStorage.setItem(ACCENT_KEY, accent);
+    window.localStorage.setItem(APPEARANCE_KEY, JSON.stringify(normalized));
+    window.localStorage.removeItem(LEGACY_MODE_KEY);
+    window.localStorage.removeItem(LEGACY_ACCENT_KEY);
   } catch {
     /* ignore */
   }

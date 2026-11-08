@@ -1,0 +1,176 @@
+// The assistant's knowledge of how Commons works.
+//
+// Used two ways:
+//  - The AI assistant (server/assistantApi.js) gets the whole guide as
+//    background, so its answers match what the app actually does.
+//  - The offline helper (utils/offlineAssistant.js) matches questions to
+//    these articles by keyword when the AI service can't be reached.
+//
+// Keep this in step with the app: if a feature changes, change its article.
+// `link` is the page where the task is done; the offline helper offers it
+// as a button.
+
+export const HELP_ARTICLES = [
+  {
+    id: 'time-off',
+    link: { to: '/teams', label: 'Open Teams' },
+    title: 'Requesting time off',
+    keywords: ['time off', 'leave', 'vacation', 'sick', 'day off', 'days off', 'pto', 'holiday', 'out of office'],
+    answer:
+      'Open Teams, choose your team, and go to its Calendar tab. Pick the day you want off and press "Request time off", then set the first and last day, the type (vacation, sick, or personal), and an optional note. Your team manager approves it; if you are the manager, it goes to your company admin instead. You can follow it, or cancel it while it is pending, on the team\'s Time Off tab. Approved time off shows on the team calendar for everyone.',
+  },
+  {
+    id: 'resource-request',
+    link: { to: '/teams', label: 'Open Teams' },
+    title: 'Requesting equipment or other resources',
+    keywords: ['resource', 'equipment', 'request', 'monitor', 'laptop', 'supplies', 'order', 'buy', 'purchase'],
+    answer:
+      'Open your team and go to the Resource Requests tab, then press "New request" and say what you need, how many, and why. Your team manager reviews it first and either denies it or approves and forwards it to the company admin, who makes the final decision. Each request shows its status and a History list of every step.',
+  },
+  {
+    id: 'rooms',
+    link: { to: '/rooms', label: 'Open Rooms' },
+    title: 'Booking a room',
+    keywords: ['room', 'book', 'booking', 'meeting room', 'conference', 'reserve', 'space'],
+    answer:
+      'Go to Rooms in the left rail to see your company\'s rooms. Team managers and team leads can press "Request a room", pick the team, room, date, and times, and add a purpose. The company admin approves or denies the booking. Everyone can see their teams\' bookings and their status on the same page.',
+  },
+  {
+    id: 'join-team',
+    link: { to: '/teams', label: 'Open Teams' },
+    title: 'Joining a team',
+    keywords: ['join', 'join code', 'club code', 'apply', 'application', 'become a member', 'add me', 'team code', 'join a club'],
+    answer:
+      'Go to Teams (called Clubs at a school) and press the join button. At a company, enter the join code someone on the team gave you to join right away, or write a short note and apply; the team\'s manager approves it. At a school, you need the club\'s code from its advisor or an officer. Some clubs also ask for an application after the code; the advisor approves it, and you can see "Application pending" until they do.',
+  },
+  {
+    id: 'new-team',
+    link: { to: '/teams', label: 'Open Teams' },
+    title: 'Creating a new team',
+    keywords: ['create team', 'new team', 'start a team', 'propose', 'make a team'],
+    answer:
+      'Managers and company admins can go to Teams and press "Propose a new team". The company admin approves it, and the person who proposed it becomes the new team\'s manager.',
+  },
+  {
+    id: 'events',
+    link: { to: '/teams', label: 'Open Teams' },
+    title: 'Adding events to a team calendar',
+    keywords: ['event', 'calendar', 'meeting', 'schedule', 'add event'],
+    answer:
+      'On a team\'s Calendar tab, the team manager and team leads can press "Add event" (or pick a day first). Everyone on the team sees events on the calendar and in "Coming up". Any member can use the mail icon on an event to email themselves a reminder.',
+  },
+  {
+    id: 'schools',
+    link: { to: '/teams', label: 'Open Clubs' },
+    title: 'Schools and clubs',
+    keywords: ['school', 'club', 'clubs', 'student', 'teacher', 'advisor', 'officer', 'school admin', 'school code'],
+    answer:
+      'Commons works for schools as well as companies. At a school, teams are called clubs: teachers advise them, students can be officers, and the school admin runs the school. Students join the school with its school code, which the school admin finds on Admin > Accounts and can replace with a new one. Students join clubs with each club\'s code; an advisor can also turn on "Ask for an application after the code" on the club\'s Members tab. Teachers can start new clubs from Clubs, and the school admin approves them.',
+  },
+  {
+    id: 'team-page',
+    link: { to: '/teams', label: 'Open Teams' },
+    title: 'Editing a club or team page',
+    keywords: ['page', 'template', 'edit page', 'customize', 'announcement', 'announcements', 'meeting time', 'links', 'section', 'sections'],
+    answer:
+      'Managers and leads (advisors and officers at a school) can open the team or club and go to the Edit page tab. Change the name, tagline, color, and icon; pick a template (Classic, Spotlight, Bulletin board, or Document); then add sections such as Text, Announcements, Meeting info, Links, and Leaders. Each section can be edited, moved up or down, or removed, and the preview beside the form updates as you type. Press Save page to publish it to the Home tab, or Discard changes to start over.',
+  },
+  {
+    id: 'chat',
+    link: { to: '/chats', label: 'Open Chat' },
+    title: 'Group chats',
+    keywords: ['chat', 'message', 'group', 'conversation', 'reply', 'draft'],
+    answer:
+      'Open Chat in the left rail to see the groups you belong to. Managers and company admins can start a group and choose who is in it; anyone can leave a group. In any chat, "Draft reply" writes a suggested reply into your message box — read it and edit it, then press Send yourself.',
+  },
+  {
+    id: 'questions',
+    link: { to: '/questions', label: 'Open Questions' },
+    title: 'Asking a question up the chain of command',
+    keywords: ['question', 'ask', 'ask my manager', 'refer', 'escalate', 'chain of command', 'who do i ask', 'answer'],
+    answer:
+      'Open Questions in the left rail and press "Ask a question". Choose what it is about (one of your teams, or something company-wide) and the form shows where it goes: a question about your team goes to that team\'s manager first, and anything company-wide, or anything from a manager, goes to the company admin. The person who gets it can answer it, or refer it up to the next level with a note; you are told each time it moves. After it is answered you can ask a follow-up or mark it resolved. Questions sent to you are on the "Sent to me" tab, and the Questions button shows how many are waiting on you.',
+  },
+  {
+    id: 'assistant',
+    title: 'What the assistant can do for you',
+    keywords: ['assistant', 'ai', 'chatbot', 'bot', 'do it for me', 'for me', 'what can you do'],
+    answer:
+      'Besides answering questions, the assistant can fill in requests for you: booking a room (for team managers and leads), requesting time off, adding a planner item, requesting equipment, asking your manager a question, and adding a team event (managers and leads). Just say what you need, like "book Conference Room A tomorrow 2 to 3 for a client demo". It shows a card with the details and who it goes to; nothing is sent until you press the confirm button. It cannot approve requests, send chat messages, or change settings.',
+  },
+  {
+    id: 'planner',
+    link: { to: '/planner', label: 'Open Planner' },
+    title: 'Your personal planner',
+    keywords: ['planner', 'to do', 'todo', 'task', 'personal', 'reminder for me'],
+    answer:
+      'Planner in the left rail is private to you and not tied to any team. Pick a day and press "Add item" for a to-do or reminder, tick items off when done, and use the mail icon to email yourself a reminder.',
+  },
+  {
+    id: 'reminders',
+    link: { to: '/settings', label: 'Open Settings' },
+    title: 'Email reminders',
+    keywords: ['email', 'reminder', 'digest', 'mail', 'outbox'],
+    answer:
+      'Open Settings (the gear in the top bar) and go to Email reminders. Choose the address, turn on the digest, and pick how far ahead to be reminded. The digest is sent when you open Commons, and each item is only emailed once. If no email service is connected, reminders are saved in the Settings outbox as previews instead of being sent.',
+  },
+  {
+    id: 'notifications',
+    link: { to: '/notifications', label: 'Open Notifications' },
+    title: 'Notifications',
+    keywords: ['notification', 'notifications', 'notify', 'bell', 'alert', 'unread', 'updates'],
+    answer:
+      'The bell in the top bar shows how many unread notifications you have. You get one when something is waiting for you (a time-off request, a resource request, a team application, a question), when someone decides on something you asked for, and when you are added to a chat. Open the bell to see the latest ones and click one to go straight to it; "See all notifications" opens the full list, where you can show only unread ones, mark everything read, or clear the ones you have read. Opening the page a notification points to also marks it read.',
+  },
+  {
+    id: 'appearance',
+    link: { to: '/settings', label: 'Open Settings' },
+    title: 'Themes, crystal glass, and dark mode',
+    keywords: ['theme', 'color', 'colour', 'dark', 'light', 'appearance', 'look', 'glass', 'crystal', 'text size', 'font', 'bigger', 'corners', 'spacing', 'compact', 'animation', 'animations', 'motion'],
+    answer:
+      'Open Settings and use the Appearance section. Pick one of six color themes, a style (Solid, or Crystal glass for frosted see-through panels), and Light, Dark, or Match my device. Below those you can change the text size, how rounded the corners are, the spacing (Comfortable or Compact), and Animations (On or Reduced; Reduced stops sliding, fading, and counting effects, and is also used automatically when your device asks for less motion). Changes apply right away and are saved to your account, and "Reset to default look" undoes them all. The sun/moon button in the top bar switches between light and dark quickly.',
+  },
+  {
+    id: 'roles',
+    title: 'Roles and permissions',
+    keywords: ['role', 'permission', 'manager', 'admin', 'lead', 'promote', 'who can', 'access'],
+    answer:
+      'At a company, account roles are employee, manager, and company admin. At a school they are student, teacher, and school admin. The admin assigns them on Admin > Accounts and can change them later. Inside each team or club there are separate roles: member, team lead (officer at a school), and manager (advisor at a school). The manager or advisor promotes members on the Members tab. Leads and officers can add events and edit the page; only the manager or advisor decides requests and join applications.',
+  },
+  {
+    id: 'session',
+    link: { to: '/settings', label: 'Open Settings' },
+    title: 'Automatic sign-out',
+    keywords: ['signed out', 'sign out', 'logged out', 'log out', 'session', 'timeout', 'time out', 'inactive', 'stay signed in', 'kicked out', 'still there'],
+    answer:
+      'For security, Commons signs you out after 30 minutes without activity, and every session ends 12 hours after you log in. A minute before an inactivity sign-out, an "Are you still there?" message appears; press "Stay signed in" to keep going. You can change the inactivity limit to 5, 15, 30, or 60 minutes in Settings under Sign-in and security. Your work is saved, so after being signed out just log in again.',
+  },
+  {
+    id: 'sign-up',
+    title: 'Signing up and approval',
+    keywords: ['sign up', 'signup', 'account', 'register', 'approval', 'approved', 'pending', 'log in', 'login', 'school code', 'join my school'],
+    answer:
+      'To sign up, enter your name, email, and password, then choose where you belong. Students: pick "Join my school" and enter the school code from your school; you are in right away as a student. Employees: pick "Join my organization", choose it, and its admin approves you and chooses your role. To put a new school or organization on Commons, pick "Register a new one" and choose School or Organization; the platform owner approves it and you become its admin. The first time you sign in, a short setup asks for your title, a theme, and reminder settings.',
+  },
+  {
+    id: 'admin',
+    link: { to: '/admin/accounts', label: 'Open Admin' },
+    title: 'Company admin approvals',
+    keywords: ['approve', 'approvals', 'deny', 'pending', 'admin', 'review'],
+    answer:
+      'Company admins use Admin in the left rail. Its tabs are Accounts (approve people and set roles), Teams (approve new teams), Resource requests (final decision after the manager forwards them), Rooms (approve bookings and add rooms), and Time off (managers\' own requests). Each tab shows how many items are waiting.',
+  },
+  {
+    id: 'find-people',
+    link: { to: '/directory', label: 'Open People' },
+    title: 'Finding people, teams, and rooms',
+    keywords: ['find', 'search', 'people', 'directory', 'who is', 'contact', 'coworker'],
+    answer:
+      'Use the search box in the top bar to find people, teams, and rooms in your company. People in the left rail is the company directory, showing everyone\'s job title, role, and teams.',
+  },
+];
+
+/** The whole guide as plain text, for the AI's background instructions. */
+export function buildGuideText() {
+  return HELP_ARTICLES.map((a) => `## ${a.title}\n${a.answer}`).join('\n\n');
+}

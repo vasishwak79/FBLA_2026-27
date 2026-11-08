@@ -1,8 +1,10 @@
 /* ---------------------------------------------------------------------------
    Design tokens (CSS custom properties): colors, type, radii, shadows.
-   A neutral-gray workspace with a single indigo brand accent, in the spirit
-   of modern collaboration tools. Individual teams override --team-accent /
-   --team-accent-soft locally (see pages/TeamDetailPage.jsx).
+
+   The look: a warm "paper" canvas, white cards with soft shadows, a deep teal
+   brand color, and geometric headings. Individual teams override
+   --team-accent / --team-accent-soft locally (see pages/TeamDetailPage.jsx),
+   and the other color themes live in themes.css.
 
    Theming: light tokens live on bare :root. The dark palette is defined
    under the system media query AND under :root[data-theme] so the manual
@@ -10,107 +12,111 @@
 --------------------------------------------------------------------------- */
 
 :root {
-  --bg: #f5f5f5;
+  --bg: #f4f2ed;
   --surface: #ffffff;
-  --surface-alt: #f0f0f0;
-  --border: #e0e0e0;
-  --text: #242424;
-  --text-muted: #616161;
-  --text-faint: #8a8a8a;
+  --surface-alt: #f0eee8;
+  --border: #e2dfd6;
+  --text: #1b2220;
+  --text-muted: #59615d;
+  --text-faint: #7f8682;
 
-  --accent: #5b5fc7;
-  --accent-soft: #e8ebfa;
+  /* Brand: the accent for buttons and links, and a deep shade for the logo,
+     banners, and other large color areas. */
+  --accent: #0f766e;
+  --accent-soft: #d9efea;
   --accent-contrast: #ffffff;
+  --brand-deep: #134e4a;
 
-  --header-bg: #444791;
-  --header-text: #ffffff;
-  --header-field: rgba(255, 255, 255, 0.16);
-  --rail-bg: #ebebeb;
+  /* App frame: the sidebar, and the toolbar above each page. */
+  --sidebar-bg: #ebe8e1;
+  --sidebar-active: #ffffff;
+  --toolbar-bg: color-mix(in srgb, var(--bg) 88%, transparent);
 
-  --success: #0e700e;
-  --success-soft: #dff6dd;
+  --success: #17713a;
+  --success-soft: #dcf3e3;
   --warning: #8a5a00;
-  --warning-soft: #fff4ce;
-  --danger: #c4314b;
-  --danger-soft: #fde7e9;
-  --info: #424242;
-  --info-soft: #ebebeb;
+  --warning-soft: #fdf0cc;
+  --danger: #c0343f;
+  --danger-soft: #fbe5e6;
+  --info: #3d4a52;
+  --info-soft: #e7ebee;
 
-  --font-sans: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  /* System fonts only, so nothing is downloaded: Bahnschrift ships with
+     Windows 10 and 11; other devices fall back to their own clean sans. */
+  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  --font-display: Bahnschrift, 'DIN Alternate', 'Avenir Next', 'Segoe UI Variable Display', system-ui, sans-serif;
 
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.08);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.16);
+  --radius-sm: 7px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --shadow-sm: 0 1px 2px rgb(27 34 32 / 0.06), 0 1px 1px rgb(27 34 32 / 0.04);
+  --shadow-md: 0 18px 40px -12px rgb(27 34 32 / 0.22), 0 4px 10px -4px rgb(27 34 32 / 0.08);
   --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #1f1f1f;
-    --surface: #292929;
-    --surface-alt: #333333;
-    --border: #3d3d3d;
-    --text: #f5f5f5;
-    --text-muted: #adadad;
-    --text-faint: #8a8a8a;
+    --bg: #0e1113;
+    --surface: #161b1e;
+    --surface-alt: #1e2427;
+    --border: #2a3136;
+    --text: #edf1ef;
+    --text-muted: #a4aca8;
+    --text-faint: #7f8884;
 
-    --accent: #9299f7;
-    --accent-soft: #2f2f4a;
-    --accent-contrast: #14142b;
+    --accent: #5ed0bf;
+    --accent-soft: #13302c;
+    --accent-contrast: #04201c;
+    --brand-deep: #134e4a;
 
-    --header-bg: #141414;
-    --header-text: #f5f5f5;
-    --header-field: rgba(255, 255, 255, 0.08);
-    --rail-bg: #141414;
+    --sidebar-bg: #0a0d0f;
+    --sidebar-active: #1c2225;
 
-    --success: #6ccb6c;
-    --success-soft: #1c3320;
+    --success: #6fd394;
+    --success-soft: #15301f;
     --warning: #f2c661;
-    --warning-soft: #3a2f12;
-    --danger: #f1707b;
-    --danger-soft: #3f1d24;
-    --info: #d6d6d6;
-    --info-soft: #3a3a3a;
+    --warning-soft: #362c12;
+    --danger: #f27c86;
+    --danger-soft: #3b1c21;
+    --info: #c9d3d9;
+    --info-soft: #253036;
 
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
-    --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.6);
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5);
+    --shadow-md: 0 18px 44px -12px rgb(0 0 0 / 0.7), 0 4px 10px -4px rgb(0 0 0 / 0.4);
     --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --bg: #1f1f1f;
-  --surface: #292929;
-  --surface-alt: #333333;
-  --border: #3d3d3d;
-  --text: #f5f5f5;
-  --text-muted: #adadad;
-  --text-faint: #8a8a8a;
+  --bg: #0e1113;
+  --surface: #161b1e;
+  --surface-alt: #1e2427;
+  --border: #2a3136;
+  --text: #edf1ef;
+  --text-muted: #a4aca8;
+  --text-faint: #7f8884;
 
-  --accent: #9299f7;
-  --accent-soft: #2f2f4a;
-  --accent-contrast: #14142b;
+  --accent: #5ed0bf;
+  --accent-soft: #13302c;
+  --accent-contrast: #04201c;
+  --brand-deep: #134e4a;
 
-  --header-bg: #141414;
-  --header-text: #f5f5f5;
-  --header-field: rgba(255, 255, 255, 0.08);
-  --rail-bg: #141414;
+  --sidebar-bg: #0a0d0f;
+  --sidebar-active: #1c2225;
 
-  --success: #6ccb6c;
-  --success-soft: #1c3320;
+  --success: #6fd394;
+  --success-soft: #15301f;
   --warning: #f2c661;
-  --warning-soft: #3a2f12;
-  --danger: #f1707b;
-  --danger-soft: #3f1d24;
-  --info: #d6d6d6;
-  --info-soft: #3a3a3a;
+  --warning-soft: #362c12;
+  --danger: #f27c86;
+  --danger-soft: #3b1c21;
+  --info: #c9d3d9;
+  --info-soft: #253036;
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
-  --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.6);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5);
+  --shadow-md: 0 18px 44px -12px rgb(0 0 0 / 0.7), 0 4px 10px -4px rgb(0 0 0 / 0.4);
   --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
   color-scheme: dark;
 }

@@ -16,4 +16,11 @@
 @import './styles/chat.css';
 @import './styles/settings.css';
 @import './styles/landing.css';
+@import './styles/assistant.css';
+@import './styles/notifications.css';
+@import './styles/questions.css';
+@import './styles/team-page.css';
+@import './styles/polish.css';
+@import './styles/motion.css';
+@import './styles/appearance.css';
 @import './styles/responsive.css';

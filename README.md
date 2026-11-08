@@ -1,13 +1,53 @@
-# Company Hub
+# Commons
 
-A digital resource management platform for organizations — built for FBLA's
-**Website Coding & Development** competitive event (2026–2027 topic: *Digital
-Resource Management Website*).
+A digital resource management platform for **schools and organizations**,
+built for FBLA's **Website Coding & Development** competitive event
+(2026–2027 topic: *Digital Resource Management Website*).
 
-Company Hub lets a company's employees organize into teams, see each team's
-events on a calendar, and request equipment/rooms through a clear approval
-chain — all scoped per company, with a single platform-level super admin who
-approves new companies. Coded from scratch in React, no templates.
+Commons gives each school or company its own private workspace. At a
+**school**, students join clubs with a code, and advisors and officers run
+each club and design its page. At a **company**, employees join teams and
+managers run them. Both share calendars, rooms, and requests that move
+through a clear approval chain, with a single platform owner who approves
+new schools and companies. Coded from scratch in React, no templates.
+
+## Two kinds of workspace
+
+When someone registers (or the platform owner adds one), they choose
+**School** or **Organization**. The features are shared, but each one uses
+its own words and a few rules differ:
+
+| | School | Organization |
+| --- | --- | --- |
+| Groups are called | Clubs | Teams |
+| Account roles | Student, Teacher, School admin | Employee, Manager, Company admin |
+| Group roles | Member, Officer, Advisor | Member, Team lead, Manager |
+| Joining the workspace | Enter the **school code** at sign-up; you're in right away as a student | Pick the company; its admin approves you and sets your role |
+| Joining a group | The **club code** is required. A club can also ask for an **application** after the code, which the advisor approves | Enter the team's code, or apply and wait for the manager |
+| Time off | Not used | Request leave on the team calendar |
+
+The words live in one place, `src/utils/terms.js`, and screens ask for them
+with `useTerms()`. The school admin finds the school code on Admin >
+Accounts and can replace it with a new one.
+
+## Club and team pages
+
+Every club and team has a page that its advisor/manager and
+officers/leads design on the **Edit page** tab, a bit like a Canvas page:
+
+- **Pick a template:** Classic (a column of cards), Spotlight (a bold welcome
+  and a side column), Bulletin board (announcements first, then tiles), or
+  Document (plain, readable text).
+- **Edit the basics:** name, tagline, color, and icon.
+- **Build it from sections:** Text, Announcements, Meeting info, Links, and
+  Leaders (filled in automatically). Add, edit, move up or down, or remove
+  each one; "Use this template's suggested sections" starts a page for you.
+- **Live preview** beside the form; nothing changes for visitors until
+  **Save page**.
+
+Everyone sees the result on the club's **Home** tab, and at a school the
+newest announcements from your clubs also appear on your home page. Pages
+are stored on the team (`team.page`); see `src/utils/teamPage.js`.
 
 ## Roles
 
@@ -59,19 +99,76 @@ approves new companies. Coded from scratch in React, no templates.
 - **Personal planner** — private to each employee, unrelated to any team.
 - **Chats/Groups** — managers create group chats and add company members to
   them.
+- **Questions up the chain of command** — ask a question about one of your
+  teams (it goes to that team's manager) or about something company-wide (it
+  goes to the company admin). The person who gets it answers it or refers it
+  up one level with a note. The question page shows the path it has taken,
+  who has it now, and who is next, plus the whole conversation. The asker can
+  follow up or mark it resolved.
+- **Notifications** — a bell in the top bar with an unread count. Everyone is
+  told when something is waiting for them (requests, applications, time off,
+  questions), when something they asked for is decided, when a question
+  moves, and when they're added to a chat. Clicking one goes straight to it;
+  the Notifications page lists them all with an unread filter. Who gets told
+  about what is defined in one place: `src/utils/notifications.js`.
 - **Company directory** — a simple people-and-teams lookup per company.
-- **Per-team customization** — accent color and icon, so each team's pages
-  feel distinct.
-- **Themes** — six color themes (Indigo, Teal, Forest, Berry, Sunset,
-  Graphite), each with light, dark, and match-my-device modes. Saved per
-  account; quick light/dark toggle in the top bar.
+- **Club and team pages** — templates and sections, described above.
+- **Appearance** — in Settings, each person picks:
+  - a color theme (Indigo, Teal, Forest, Berry, Sunset, Graphite)
+  - a style: Solid, or **Crystal glass** (frosted see-through panels over a
+    soft wash of the theme color)
+  - light, dark, or match-my-device mode
+  - text size (small to extra large), corner roundness, and spacing
+  - animations on or reduced
+
+  Choices are saved per account and apply instantly; "Reset to default look"
+  undoes them. Crystal glass turns almost solid on devices that ask for
+  reduced transparency.
+- **Automatic sign-out** — nobody stays signed in forever. A session ends
+  after 30 minutes without activity (each person can choose 5, 15, 30, or 60
+  minutes in Settings > Sign-in and security), and every session ends 12
+  hours after logging in no matter what. A minute before an inactivity
+  sign-out, an "Are you still there?" dialog counts down with a "Stay signed
+  in" button (WCAG 2.2.1, Timing Adjustable). The limits still apply after
+  the browser is closed and reopened, and every open tab shares one session.
+  After a sign-out, the log-in page explains why. Rules are in
+  `src/utils/session.js`; the countdown is
+  `src/components/layout/SessionTimeout.jsx`.
+- **Animations** — pages, lists, and cards build in one after another;
+  dialogs, panels, and toasts glide in; calendars slide toward the month you
+  pick; the notification bell rings when something new arrives; home page
+  numbers count up; and the public home page reveals each section as you
+  scroll. They're short and use only fades and movement (no flashing). All of
+  it turns off when the device asks for reduced motion, or when someone picks
+  Animations: Reduced in Settings. Styles are in `src/styles/motion.css`.
+- **AI assistant** — a round button in the bottom-right corner of every
+  signed-in page. Ask how to do anything in Commons, or, in a chat, have
+  it draft a reply. Chats also have a "Draft reply" button. Drafts only fill
+  the message box; the person always reviews and sends. See *AI assistant*
+  below for setup.
+- **The assistant can do things for you** — say "book Conference Room A
+  tomorrow 2 to 3 for a client demo", "request next Thursday and Friday off",
+  "remind me to send the budget on Monday at 9", or "ask my manager if I can
+  get a standing desk". Gemini picks the action and fills in the details
+  (working out real dates), and the app shows a card with everything it will
+  send and who it goes to. The app checks it first: you can only do what
+  your role allows (only managers and leads book rooms), and it warns about
+  problems like a room already booked at that time. **Nothing is saved until
+  you press Confirm**, and confirmed requests go through the same approvals
+  and notifications as the regular forms. It can request rooms, time off,
+  planner items, equipment, questions up the chain, and team events. It
+  can't approve anything, send chat messages, or change settings. The
+  actions are defined in `src/data/assistantTools.js` and checked and carried
+  out in `src/utils/assistantActions.js`.
 
 ## Tech stack
 
-React 18 + Vite + React Router, no backend — app state lives in a
-`useReducer` store and is persisted to the browser's `localStorage`, seeded
-with demo data on first load. This keeps the app fully working even with
-unreliable conference wifi.
+React 18 + Vite + React Router. App state lives in a `useReducer` store and
+is persisted to the browser's `localStorage`, seeded with demo data on first
+load. The only server code is a small handler for the AI assistant
+(`server/assistantApi.js`), which runs inside the Vite dev server so the AI
+key never reaches the browser. Everything works without internet; the AI
+assistant and real email delivery simply fall back to built-in versions.
 
 ## Running it locally
 
@@ -98,6 +195,22 @@ Every demo account uses the password **`Welcome2026`**.
 | Manager, Nova Marketing | ryan.foster@novamarketing.example |
 | Employee, Nova Marketing | chloe.adams@novamarketing.example |
 
+**Lincoln High School** (a school; school code **LIONS-26**):
+
+| Role | Email |
+| --- | --- |
+| School Admin | angela.ruiz@lincolnhs.example |
+| Teacher, FBLA and Art Club advisor | marcus.lee@lincolnhs.example |
+| Teacher, Robotics Club advisor | priya.shah@lincolnhs.example |
+| Student, FBLA officer | ava.johnson@lincolnhs.example |
+| Student, FBLA member (applied to Robotics) | liam.chen@lincolnhs.example |
+| Student, Robotics officer and Art Club member | zoe.martinez@lincolnhs.example |
+
+Club codes: FBLA **FBLA-LHS**, Robotics Club **BOTS-26** (also asks for an
+application), Art Club **ARTS-26**. The three clubs use different page
+templates (Spotlight, Bulletin board, and Document). To show a student
+joining, sign up with "Join my school" and the code LIONS-26.
+
 Two accounts are waiting for approval so the approval steps can be shown:
 
 - **Noah Patel** (noah.patel@acmerobotics.example) asked to join Acme
@@ -105,6 +218,17 @@ Two accounts are waiting for approval so the approval steps can be shown:
   Noah to see first-time setup.
 - **Jamal Carter** (jamal.carter@brightpath.example) registered BrightPath
   Consulting. Log in as the Super Admin to approve the company.
+
+To show questions moving up the chain of command:
+
+- **Daniel Kim** has a question from Ethan waiting on him (the CAD license
+  one). He can answer it or refer it up to Maya.
+- **Maya Thompson** has a question Daniel already referred up to her (the
+  RoboCon ticket), with his note.
+- **Sofia Ramirez** has an answered question she can follow up on or mark
+  resolved.
+
+Every demo account also starts with a few notifications that match this data.
 
 Saved data from earlier versions of the app is cleared automatically on the
 first load, so any accounts created by signing up before this change are gone.
@@ -119,24 +243,36 @@ src/
   styles/                 One CSS file per concern (variables, base, buttons,
                           forms, cards, layout, sidebar, overlays,
                           tables-tabs, calendar, auth, chat, settings, landing,
-                          shell, responsive)
+                          shell, assistant, notifications, questions, polish,
+                          appearance, responsive)
   context/AppContext.jsx  State store, actions, localStorage persistence
   data/seedData.js         Seed/demo data
-  utils/                  Date, permission, theme, id, icon, email, and reminder helpers
-  hooks/                  useReminders — sending email and the on-open digest
+  utils/                  terms.js (school vs. company words), teamPage.js (page templates
+                          and sections), plus date, permission, theme, id, icon, email,
+                          and reminder helpers;
+                          chainOfCommand.js (who is above whom), questions.js,
+                          notifications.js (who gets notified about what)
+  hooks/                  useReminders (email + on-open digest), useAssistant (assistant context),
+                          useNotifications (the signed-in person's notifications)
+  data/helpGuide.js       The assistant's help articles (used by the AI and the offline helper)
+server/
+  assistantApi.js         POST /api/assistant — calls Google Gemini with the key from .env.local
   routes/                 Route guards (ProtectedRoute, CompanyAdminRoute, SuperAdminRoute)
   components/
     layout/                App shell, top bar, app rail, global search, admin tabs
     common/                Modal, Badge, Avatar, EmptyState, ToastRegion, ThemeToggle
     calendar/              Shared month-view calendar grid
-    team/                  Team detail page tabs (About, Calendar, Members, Requests, Customize)
+    team/                  Team/club tabs (Home, Calendar, Members, Requests, Edit page);
+                           team/page/ renders page templates and edits sections
+    questions/             Chain-of-command path and question conversation timeline
+    notifications/         Notification list shared by the bell panel and the page
   forms/                  One file per input form
   pages/                  One file per route/page
 ```
 
 ## Email reminders
 
-Company Hub has no server of its own, so reminder emails are delivered
+Commons has no server of its own, so reminder emails are delivered
 through [EmailJS](https://www.emailjs.com), a service made for sending mail
 from a browser.
 
@@ -159,11 +295,44 @@ Two things to know:
 
 - **Reminders go out when someone has the site open.** With no server there
   is nothing to send mail at a set time while every browser is closed. The
-  digest is checked each time a signed-in person opens Company Hub, and each
+  digest is checked each time a signed-in person opens Commons, and each
   item is only emailed once.
 - **Real delivery needs an internet connection** at the moment of sending. If
   the service cannot be reached, the email is marked "Failed" in the outbox
   with the reason.
+
+## AI assistant
+
+The assistant uses Google Gemini's free tier.
+
+**Without setup, it uses the built-in help guide** (`src/data/helpGuide.js`):
+it answers common how-to questions by keyword, and "Draft reply" offers a
+simple suggested reply. This also kicks in automatically if the free daily
+limit is reached or there is no internet.
+
+**To turn the AI on:**
+
+1. Go to [Google AI Studio](https://aistudio.google.com/apikey), sign in with
+   a Google account, and create an API key. Do **not** add a payment method;
+   without billing the key stays on the free tier, and requests over the limit
+   are refused instead of charged.
+2. Put the key in `.env.local` (copy `.env.example` if you don't have one):
+   `GEMINI_API_KEY=your-key-here`
+3. Restart `npm run dev`. Ask the assistant something — answers no longer end
+   with the "built-in help guide" note.
+
+By default the assistant uses `gemini-flash-lite-latest` (fast) and, if that
+model is busy, over its free limit, or renamed, automatically retries with
+`gemini-flash-latest`. Override either with `GEMINI_MODEL` /
+`GEMINI_FALLBACK_MODEL`. Google renames models from time to time; if the
+assistant stops answering, check the model list in Google AI Studio.
+
+What gets sent to Google: the question and recent conversation in the
+assistant panel, plus a short list of your teams, your company's rooms, and
+the next two weeks of room bookings (so it can fill in requests), or, for
+"Draft reply", the last 15 messages of that chat.
+Free-tier requests may be used by Google to improve its products, so keep
+real private information out of demo data.
 
 ## Note on authentication
 

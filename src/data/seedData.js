@@ -1,4 +1,4 @@
-// Seed/demo data for Company Hub.
+// Seed/demo data for Commons.
 //
 // NOTE ON AUTH: this is a client-side prototype with no server, so "passwords"
 // here are plain demo strings compared in the browser (see context/AppContext.jsx).
@@ -6,9 +6,12 @@
 // production login should ever work — a real deployment would hash passwords
 // server-side and never ship them to the client.
 
+import { formatDateRange, formatFriendlyDate } from '../utils/date.js';
+
 export const seedCompanies = [
   {
     id: 'company-acme',
+    type: 'organization',
     name: 'Acme Robotics',
     tagline: 'Industrial robotics, built to last.',
     description: 'Acme Robotics designs and manufactures robotic arms and automation systems for manufacturing plants.',
@@ -16,10 +19,21 @@ export const seedCompanies = [
   },
   {
     id: 'company-nova',
+    type: 'organization',
     name: 'Nova Marketing Group',
     tagline: 'Campaigns that actually move the needle.',
     description: 'A full-service marketing agency running paid, content, and brand campaigns for mid-size clients.',
     createdAt: '2026-06-10',
+  },
+  {
+    // A school: students join with the school code, and teams are clubs.
+    id: 'company-lincoln',
+    type: 'school',
+    name: 'Lincoln High School',
+    tagline: 'Home of the Lions.',
+    description: 'A public high school with more than 30 student clubs and organizations.',
+    joinCode: 'LIONS-26',
+    createdAt: '2026-08-15',
   },
 ];
 
@@ -136,6 +150,68 @@ export const seedUsers = [
     title: 'Content Strategist',
   },
 
+  // --- Lincoln High School (a school: teachers are "manager", students "employee") ---
+  {
+    id: 'user-admin-lincoln',
+    name: 'Angela Ruiz',
+    email: 'angela.ruiz@lincolnhs.example',
+    password: DEMO_PASSWORD,
+    role: 'company_admin',
+    companyId: 'company-lincoln',
+    status: 'approved',
+    title: 'Assistant Principal',
+  },
+  {
+    id: 'user-teacher-lincoln-1',
+    name: 'Marcus Lee',
+    email: 'marcus.lee@lincolnhs.example',
+    password: DEMO_PASSWORD,
+    role: 'manager',
+    companyId: 'company-lincoln',
+    status: 'approved',
+    title: 'Business teacher',
+  },
+  {
+    id: 'user-teacher-lincoln-2',
+    name: 'Priya Shah',
+    email: 'priya.shah@lincolnhs.example',
+    password: DEMO_PASSWORD,
+    role: 'manager',
+    companyId: 'company-lincoln',
+    status: 'approved',
+    title: 'Physics teacher',
+  },
+  {
+    id: 'user-student-lincoln-1',
+    name: 'Ava Johnson',
+    email: 'ava.johnson@lincolnhs.example',
+    password: DEMO_PASSWORD,
+    role: 'employee',
+    companyId: 'company-lincoln',
+    status: 'approved',
+    title: 'Grade 12',
+  },
+  {
+    id: 'user-student-lincoln-2',
+    name: 'Liam Chen',
+    email: 'liam.chen@lincolnhs.example',
+    password: DEMO_PASSWORD,
+    role: 'employee',
+    companyId: 'company-lincoln',
+    status: 'approved',
+    title: 'Grade 10',
+  },
+  {
+    id: 'user-student-lincoln-3',
+    name: 'Zoe Martinez',
+    email: 'zoe.martinez@lincolnhs.example',
+    password: DEMO_PASSWORD,
+    role: 'employee',
+    companyId: 'company-lincoln',
+    status: 'approved',
+    title: 'Grade 11',
+  },
+
   // --- Pending company registration, awaiting the Super Admin ---
   {
     id: 'user-admin-pending',
@@ -148,6 +224,7 @@ export const seedUsers = [
     title: '',
     needsOnboarding: true,
     proposedCompany: {
+      type: 'organization',
       name: 'BrightPath Consulting',
       tagline: 'Strategy consulting for growing nonprofits.',
       description: 'BrightPath helps nonprofit organizations plan programs, raise funds, and measure impact.',
@@ -164,7 +241,15 @@ export const seedTeams = [
     description: 'Firmware, mechanical design, and controls for every Acme product line.',
     advisorId: 'user-manager-acme-eng',
     joinCode: 'ACME-ENG',
-    theme: { accent: '#5b5fc7', icon: 'code' },
+    theme: { accent: '#2b67c9', icon: 'code' },
+    page: {
+      template: 'classic',
+      sections: [
+        { id: 'sec-eng-1', type: 'text', title: 'About Engineering', body: 'Firmware, mechanical design, and controls for every Acme product line.\n\nWe ship in two-week sprints and demo to the leadership team at the end of each one.' },
+        { id: 'sec-eng-2', type: 'meeting', title: 'Team rhythm', when: 'Daily stand-up at 9:30 AM; sprint planning every other Monday', where: 'Conference Room A', notes: 'Stand-ups are 15 minutes. Join on video if you are remote.' },
+        { id: 'sec-eng-3', type: 'people', title: 'Who leads us' },
+      ],
+    },
     createdAt: '2026-06-02',
   },
   {
@@ -178,6 +263,78 @@ export const seedTeams = [
     theme: { accent: '#c4314b', icon: 'megaphone' },
     createdAt: '2026-06-11',
   },
+  {
+    id: 'team-lincoln-fbla',
+    companyId: 'company-lincoln',
+    name: 'FBLA',
+    tagline: 'Future Business Leaders of America',
+    description: 'Lincoln\'s chapter of FBLA: we compete in business events, run fundraisers, and practice leadership.',
+    advisorId: 'user-teacher-lincoln-1',
+    joinCode: 'FBLA-LHS',
+    requireApplication: false,
+    theme: { accent: '#1d4ed8', icon: 'briefcase' },
+    page: {
+      template: 'spotlight',
+      sections: [
+        { id: 'sec-fbla-1', type: 'text', title: 'Welcome to Lincoln FBLA', body: 'Lincoln\'s chapter of FBLA: we compete in business events, run fundraisers, and practice leadership.\n\nNew members are welcome all year. Ask an officer for the join code.' },
+        { id: 'sec-fbla-2', type: 'announcements', title: 'Announcements', items: [
+          { id: 'item-fbla-1', date: '2026-11-06', text: 'Regional Leadership Conference sign-ups close Friday, Nov 13. Pick your competitive event with Mr. Lee.' },
+          { id: 'item-fbla-2', date: '2026-10-28', text: 'Thanks to everyone who helped at the fall fundraiser. We raised $640!' },
+        ] },
+        { id: 'sec-fbla-3', type: 'meeting', title: 'When we meet', when: 'Tuesdays, 3:15 – 4:15 PM', where: 'Room 204 (Business Lab)', notes: 'Bring a laptop on practice weeks.' },
+        { id: 'sec-fbla-4', type: 'people', title: 'Advisor and officers' },
+        { id: 'sec-fbla-5', type: 'links', title: 'Links', items: [
+          { id: 'item-fbla-3', label: 'FBLA national website', url: 'https://www.fbla.org' },
+        ] },
+      ],
+    },
+    createdAt: '2026-08-20',
+  },
+  {
+    id: 'team-lincoln-robotics',
+    companyId: 'company-lincoln',
+    name: 'Robotics Club',
+    tagline: 'Build. Code. Compete.',
+    description: 'We design, build, and program a competition robot every season.',
+    advisorId: 'user-teacher-lincoln-2',
+    joinCode: 'BOTS-26',
+    // After entering the code, students apply and the advisor approves.
+    requireApplication: true,
+    theme: { accent: '#c2410c', icon: 'robot' },
+    page: {
+      template: 'bulletin',
+      sections: [
+        { id: 'sec-bot-1', type: 'announcements', title: 'Announcements', items: [
+          { id: 'item-bot-1', date: '2026-11-05', text: 'Scrimmage against Westfield on Saturday, Nov 14. Drive team practice is Thursday.' },
+          { id: 'item-bot-2', date: '2026-11-01', text: 'New this season: a programming sub-team. Talk to Zoe if you want to write code.' },
+        ] },
+        { id: 'sec-bot-2', type: 'text', title: 'About us', body: 'We design, build, and program a competition robot every season.\n- Mechanical: build the drivetrain and arm\n- Programming: autonomous routines and driver controls\n- Outreach: demos for middle schools' },
+        { id: 'sec-bot-3', type: 'meeting', title: 'Build sessions', when: 'Mondays and Thursdays, 3:30 – 5:30 PM', where: 'Engineering Lab, STEM Wing', notes: 'Closed-toe shoes required in the lab.' },
+        { id: 'sec-bot-4', type: 'people', title: 'Advisor and officers' },
+      ],
+    },
+    createdAt: '2026-08-22',
+  },
+  {
+    id: 'team-lincoln-art',
+    companyId: 'company-lincoln',
+    name: 'Art Club',
+    tagline: 'Make something every week.',
+    description: 'A relaxed place to draw, paint, and try new materials, whatever your skill level.',
+    advisorId: 'user-teacher-lincoln-1',
+    joinCode: 'ARTS-26',
+    requireApplication: false,
+    theme: { accent: '#9333ea', icon: 'palette' },
+    page: {
+      template: 'document',
+      sections: [
+        { id: 'sec-art-1', type: 'text', title: 'About Art Club', body: 'A relaxed place to draw, paint, and try new materials, whatever your skill level. Supplies are provided.' },
+        { id: 'sec-art-2', type: 'text', title: 'How to get involved', body: '- Come to open studio any Thursday\n- Bring a sketchbook if you have one\n- Submit work for the spring gallery night' },
+        { id: 'sec-art-3', type: 'meeting', title: 'Open studio', when: 'Thursdays, 3:15 – 4:30 PM', where: 'Art Room 110', notes: '' },
+      ],
+    },
+    createdAt: '2026-08-25',
+  },
 ];
 
 export const seedMemberships = [
@@ -186,6 +343,13 @@ export const seedMemberships = [
   { id: 'mem-3', userId: 'user-emp-acme-2', teamId: 'team-acme-eng', role: 'member' },
   { id: 'mem-4', userId: 'user-manager-nova-mkt', teamId: 'team-nova-mkt', role: 'manager' },
   { id: 'mem-5', userId: 'user-emp-nova-1', teamId: 'team-nova-mkt', role: 'member' },
+  { id: 'mem-l1', userId: 'user-teacher-lincoln-1', teamId: 'team-lincoln-fbla', role: 'manager' },
+  { id: 'mem-l2', userId: 'user-student-lincoln-1', teamId: 'team-lincoln-fbla', role: 'lead' },
+  { id: 'mem-l3', userId: 'user-student-lincoln-2', teamId: 'team-lincoln-fbla', role: 'member' },
+  { id: 'mem-l4', userId: 'user-teacher-lincoln-2', teamId: 'team-lincoln-robotics', role: 'manager' },
+  { id: 'mem-l5', userId: 'user-student-lincoln-3', teamId: 'team-lincoln-robotics', role: 'lead' },
+  { id: 'mem-l6', userId: 'user-teacher-lincoln-1', teamId: 'team-lincoln-art', role: 'manager' },
+  { id: 'mem-l7', userId: 'user-student-lincoln-3', teamId: 'team-lincoln-art', role: 'member' },
 ];
 
 export const seedEvents = [
@@ -233,6 +397,11 @@ export const seedEvents = [
     description: '',
     createdBy: 'user-emp-nova-1',
   },
+  { id: 'event-l1', teamId: 'team-lincoln-fbla', title: 'Chapter meeting', date: '2026-11-10', startTime: '15:15', endTime: '16:15', location: 'Room 204', description: 'Event sign-ups and practice tests.', createdBy: 'user-teacher-lincoln-1' },
+  { id: 'event-l2', teamId: 'team-lincoln-fbla', title: 'Regional Leadership Conference', date: '2026-11-21', startTime: '08:00', endTime: '15:00', location: 'Lincoln Convention Center', description: '', createdBy: 'user-student-lincoln-1' },
+  { id: 'event-l3', teamId: 'team-lincoln-robotics', title: 'Build session', date: '2026-11-09', startTime: '15:30', endTime: '17:30', location: 'Engineering Lab', description: '', createdBy: 'user-teacher-lincoln-2' },
+  { id: 'event-l4', teamId: 'team-lincoln-robotics', title: 'Scrimmage vs. Westfield', date: '2026-11-14', startTime: '10:00', endTime: '14:00', location: 'Westfield High gym', description: '', createdBy: 'user-student-lincoln-3' },
+  { id: 'event-l5', teamId: 'team-lincoln-art', title: 'Open studio', date: '2026-11-12', startTime: '15:15', endTime: '16:30', location: 'Art Room 110', description: '', createdBy: 'user-teacher-lincoln-1' },
 ];
 
 export const seedRooms = [
@@ -240,6 +409,9 @@ export const seedRooms = [
   { id: 'room-acme-2', companyId: 'company-acme', name: 'Conference Room A', building: 'Building A', capacity: 12, features: 'Projector, video conferencing' },
   { id: 'room-nova-1', companyId: 'company-nova', name: 'Brainstorm Room', building: 'Main Office', capacity: 8, features: 'Whiteboards, sticky notes wall' },
   { id: 'room-nova-2', companyId: 'company-nova', name: 'Main Conference Room', building: 'Main Office', capacity: 20, features: 'Projector, video conferencing' },
+  { id: 'room-lincoln-1', companyId: 'company-lincoln', name: 'Room 204 (Business Lab)', building: 'Main Building', capacity: 30, features: 'Projector, 30 laptops' },
+  { id: 'room-lincoln-2', companyId: 'company-lincoln', name: 'Library Media Center', building: 'Main Building', capacity: 60, features: 'Presentation screen, quiet study rooms' },
+  { id: 'room-lincoln-3', companyId: 'company-lincoln', name: 'Engineering Lab', building: 'STEM Wing', capacity: 24, features: 'Workbenches, 3D printers' },
 ];
 
 export const seedRoomBookings = [
@@ -281,6 +453,32 @@ export const seedRoomBookings = [
     purpose: 'Client kickoff call',
     status: 'pending',
     createdAt: '2026-09-15',
+  },
+  {
+    id: 'booking-l1',
+    companyId: 'company-lincoln',
+    roomId: 'room-lincoln-1',
+    teamId: 'team-lincoln-fbla',
+    requestedBy: 'user-teacher-lincoln-1',
+    date: '2026-11-10',
+    startTime: '15:15',
+    endTime: '16:15',
+    purpose: 'Chapter meeting',
+    status: 'approved',
+    createdAt: '2026-11-02',
+  },
+  {
+    id: 'booking-l2',
+    companyId: 'company-lincoln',
+    roomId: 'room-lincoln-2',
+    teamId: 'team-lincoln-robotics',
+    requestedBy: 'user-student-lincoln-3',
+    date: '2026-11-19',
+    startTime: '18:00',
+    endTime: '19:30',
+    purpose: 'Robot demo night for families',
+    status: 'pending',
+    createdAt: '2026-11-04',
   },
 ];
 
@@ -343,6 +541,18 @@ export const seedResourceRequests = [
       { status: 'denied', by: 'user-manager-nova-mkt', at: '2026-08-16', note: 'We already have one in the equipment closet — check with the studio calendar.' },
     ],
   },
+  {
+    id: 'req-l1',
+    companyId: 'company-lincoln',
+    teamId: 'team-lincoln-fbla',
+    requestedBy: 'user-student-lincoln-1',
+    item: 'Tri-fold presentation boards',
+    quantity: 4,
+    reason: 'For our presentation events at the Regional Leadership Conference.',
+    status: 'pending_manager',
+    createdAt: '2026-11-05',
+    history: [{ status: 'pending_manager', by: 'user-student-lincoln-1', at: '2026-11-05', note: 'Submitted request.' }],
+  },
 ];
 
 export const seedTeamRequests = [
@@ -366,6 +576,14 @@ export const seedTeamJoinRequests = [
     message: 'I write all our internal engineering docs already — would love formal access to the team calendar.',
     status: 'pending',
     createdAt: '2026-09-13',
+  },
+  {
+    id: 'joinreq-l1',
+    teamId: 'team-lincoln-robotics',
+    userId: 'user-student-lincoln-2',
+    message: "I've been learning Python and want to help program the robot.",
+    status: 'pending',
+    createdAt: '2026-11-05',
   },
 ];
 
@@ -439,6 +657,15 @@ export const seedPlannerItems = [
     notes: '',
     done: false,
   },
+  {
+    id: 'plan-l1',
+    userId: 'user-student-lincoln-1',
+    title: 'Finish FBLA conference registration',
+    date: '2026-11-13',
+    time: '',
+    notes: 'Need the parent permission form signed.',
+    done: false,
+  },
 ];
 
 export const seedChatGroups = [
@@ -466,6 +693,14 @@ export const seedChatGroups = [
     memberIds: ['user-manager-nova-mkt', 'user-emp-nova-1'],
     createdAt: '2026-06-12',
   },
+  {
+    id: 'chat-l1',
+    companyId: 'company-lincoln',
+    name: 'FBLA Officers',
+    createdBy: 'user-teacher-lincoln-1',
+    memberIds: ['user-teacher-lincoln-1', 'user-student-lincoln-1'],
+    createdAt: '2026-08-21',
+  },
 ];
 
 export const seedChatMessages = [
@@ -476,4 +711,211 @@ export const seedChatMessages = [
   { id: 'msg-5', groupId: 'chat-2', senderId: 'user-emp-acme-1', text: "Perfect, I'll have the gripper demo script ready before then.", createdAt: '2026-10-11T17:32:00-04:00' },
   { id: 'msg-6', groupId: 'chat-3', senderId: 'user-manager-nova-mkt', text: 'Client wants to push the kickoff call to 9:30 instead of 9.', createdAt: '2026-10-12T11:10:00-04:00' },
   { id: 'msg-7', groupId: 'chat-3', senderId: 'user-emp-nova-1', text: 'Works for me, updating the invite now.', createdAt: '2026-10-12T11:14:00-04:00' },
+  { id: 'msg-l1', groupId: 'chat-l1', senderId: 'user-teacher-lincoln-1', text: 'Officer meeting moved to Wednesday lunch this week.', createdAt: '2026-11-04T12:05:00-05:00' },
+  { id: 'msg-l2', groupId: 'chat-l1', senderId: 'user-student-lincoln-1', text: "Got it. I'll bring the conference sign-up sheet.", createdAt: '2026-11-04T12:20:00-05:00' },
+];
+
+// Questions sent up the chain of command, one at each stage so every step
+// can be shown: waiting on a manager, referred up to the company admin,
+// answered, and resolved.
+export const seedQuestions = [
+  {
+    id: 'question-1',
+    companyId: 'company-acme',
+    teamId: 'team-acme-eng',
+    askedBy: 'user-emp-acme-2',
+    subject: 'Can the company cover a ticket to RoboCon in November?',
+    status: 'open',
+    level: 'admin',
+    assignedTo: 'user-admin-acme',
+    createdAt: '2026-10-14T10:12:00-04:00',
+    updatedAt: '2026-10-14T15:40:00-04:00',
+    thread: [
+      {
+        id: 'qe-1', kind: 'asked', by: 'user-emp-acme-2', to: 'user-manager-acme-eng', at: '2026-10-14T10:12:00-04:00',
+        text: 'The early-bird price ends Friday. It is $450, and the talks on gripper control would help with the demo work.',
+      },
+      {
+        id: 'qe-2', kind: 'referred', by: 'user-manager-acme-eng', to: 'user-admin-acme', at: '2026-10-14T15:40:00-04:00',
+        text: "Training budget is Maya's call, but I'm in favor.",
+      },
+    ],
+  },
+  {
+    id: 'question-2',
+    companyId: 'company-acme',
+    teamId: 'team-acme-eng',
+    askedBy: 'user-emp-acme-1',
+    subject: 'Can I use the Innovation Lab after hours for testing?',
+    status: 'answered',
+    level: 'manager',
+    assignedTo: 'user-manager-acme-eng',
+    createdAt: '2026-10-15T09:05:00-04:00',
+    updatedAt: '2026-10-15T11:30:00-04:00',
+    thread: [
+      {
+        id: 'qe-3', kind: 'asked', by: 'user-emp-acme-1', to: 'user-manager-acme-eng', at: '2026-10-15T09:05:00-04:00',
+        text: "I'd like to run the gripper endurance test overnight on the 26th.",
+      },
+      {
+        id: 'qe-4', kind: 'answer', by: 'user-manager-acme-eng', at: '2026-10-15T11:30:00-04:00',
+        text: 'Yes, overnight tests are fine as long as the safety cage stays closed. Leave a note on the lab door with your phone number.',
+      },
+    ],
+  },
+  {
+    id: 'question-3',
+    companyId: 'company-acme',
+    teamId: 'team-acme-eng',
+    askedBy: 'user-emp-acme-2',
+    subject: 'Which CAD license should I request for the new gripper?',
+    status: 'open',
+    level: 'manager',
+    assignedTo: 'user-manager-acme-eng',
+    createdAt: '2026-10-16T14:20:00-04:00',
+    updatedAt: '2026-10-16T14:20:00-04:00',
+    thread: [
+      {
+        id: 'qe-5', kind: 'asked', by: 'user-emp-acme-2', to: 'user-manager-acme-eng', at: '2026-10-16T14:20:00-04:00',
+        text: 'Standard or Professional? Professional has the simulation add-on but costs more per seat.',
+      },
+    ],
+  },
+  {
+    // Grace isn't on a team yet, so her question went straight to the company admin.
+    id: 'question-4',
+    companyId: 'company-acme',
+    teamId: null,
+    askedBy: 'user-emp-acme-4',
+    subject: 'How do I get access to the engineering team calendar?',
+    status: 'resolved',
+    level: 'admin',
+    assignedTo: 'user-admin-acme',
+    createdAt: '2026-10-13T08:45:00-04:00',
+    updatedAt: '2026-10-13T13:10:00-04:00',
+    thread: [
+      {
+        id: 'qe-6', kind: 'asked', by: 'user-emp-acme-4', to: 'user-admin-acme', at: '2026-10-13T08:45:00-04:00',
+        text: 'I write the engineering docs and need to see their release dates.',
+      },
+      {
+        id: 'qe-7', kind: 'answer', by: 'user-admin-acme', at: '2026-10-13T11:02:00-04:00',
+        text: 'The calendar comes with team membership. Your application to Engineering is in, and I asked Daniel to review it this week.',
+      },
+      { id: 'qe-8', kind: 'resolved', by: 'user-emp-acme-4', at: '2026-10-13T13:10:00-04:00', text: '' },
+    ],
+  },
+  {
+    id: 'question-5',
+    companyId: 'company-nova',
+    teamId: 'team-nova-mkt',
+    askedBy: 'user-emp-nova-1',
+    subject: 'Can I work from home on Fridays during the Fall Launch?',
+    status: 'open',
+    level: 'manager',
+    assignedTo: 'user-manager-nova-mkt',
+    createdAt: '2026-10-16T16:05:00-04:00',
+    updatedAt: '2026-10-16T16:05:00-04:00',
+    thread: [
+      {
+        id: 'qe-9', kind: 'asked', by: 'user-emp-nova-1', to: 'user-manager-nova-mkt', at: '2026-10-16T16:05:00-04:00',
+        text: 'Most of my Friday work is writing, and the office is loud during client calls.',
+      },
+    ],
+  },
+  {
+    id: 'question-l1',
+    companyId: 'company-lincoln',
+    teamId: 'team-lincoln-fbla',
+    askedBy: 'user-student-lincoln-1',
+    subject: 'Can we hold a bake sale to raise money for the regional conference?',
+    status: 'open',
+    level: 'manager',
+    assignedTo: 'user-teacher-lincoln-1',
+    createdAt: '2026-11-06T14:10:00-05:00',
+    updatedAt: '2026-11-06T14:10:00-05:00',
+    thread: [
+      {
+        id: 'qe-l1', kind: 'asked', by: 'user-student-lincoln-1', to: 'user-teacher-lincoln-1', at: '2026-11-06T14:10:00-05:00',
+        text: 'We would sell during lunch on Nov 17 and 18. Do we need approval from the front office too?',
+      },
+    ],
+  },
+];
+
+// Notifications that match the seed data above, so each demo account has a
+// few to show (some already read).
+const seedNote = (id, userId, kind, title, body, link, createdAt, read = false) => ({
+  id, userId, kind, title, body, link, createdAt, read, actorId: null,
+});
+
+export const seedNotifications = [
+  // Maya Thompson, Acme company admin
+  seedNote('note-seed-1', 'user-admin-acme', 'referral', 'Daniel Kim referred a question to you',
+    "“Can the company cover a ticket to RoboCon in November?”: Training budget is Maya's call, but I'm in favor.",
+    '/questions/question-1', '2026-10-14T15:40:00-04:00'),
+  seedNote('note-seed-2', 'user-admin-acme', 'request', 'Daniel Kim requested time off',
+    formatDateRange('2026-10-29', '2026-10-30'), '/admin/timeoff', '2026-10-12T09:15:00-04:00'),
+  seedNote('note-seed-3', 'user-admin-acme', 'request', 'Noah Patel wants to join your company',
+    'Approve the account and choose their role.', '/admin/accounts', '2026-10-11T12:00:00-04:00'),
+  seedNote('note-seed-4', 'user-admin-acme', 'request', 'Daniel Kim proposed a new team: Product',
+    'Roadmap, specs, and customer research.', '/admin/teams', '2026-09-11T10:00:00-04:00', true),
+  seedNote('note-seed-5', 'user-admin-acme', 'request', 'Daniel Kim forwarded a request: Laptop docking station',
+    'Requested by Sofia Ramirez.', '/admin/requests', '2026-09-09T14:00:00-04:00', true),
+
+  // Daniel Kim, Acme Engineering manager
+  seedNote('note-seed-6', 'user-manager-acme-eng', 'question', 'Ethan Brooks asked you a question',
+    '“Which CAD license should I request for the new gripper?”', '/questions/question-3', '2026-10-16T14:20:00-04:00'),
+  seedNote('note-seed-7', 'user-manager-acme-eng', 'request', 'Sofia Ramirez requested time off',
+    formatDateRange('2026-10-22', '2026-10-22'), '/teams/team-acme-eng?tab=timeoff', '2026-10-12T16:30:00-04:00'),
+  seedNote('note-seed-8', 'user-manager-acme-eng', 'question', 'Ethan Brooks asked you a question',
+    '“Can the company cover a ticket to RoboCon in November?”', '/questions/question-1', '2026-10-14T10:12:00-04:00', true),
+  seedNote('note-seed-9', 'user-manager-acme-eng', 'request', 'Grace Liu applied to join Engineering',
+    '“I write all our internal engineering docs already — would love formal access to the team calendar.”',
+    '/teams/team-acme-eng?tab=members', '2026-09-13T11:00:00-04:00'),
+  seedNote('note-seed-10', 'user-manager-acme-eng', 'request', 'Ethan Brooks requested Extra monitor',
+    'Debugging firmware alongside the oscilloscope feed needs a second screen.',
+    '/teams/team-acme-eng?tab=requests', '2026-09-12T10:00:00-04:00', true),
+
+  // Sofia Ramirez, Acme employee and Engineering lead
+  seedNote('note-seed-11', 'user-emp-acme-1', 'answer', 'Daniel Kim answered your question',
+    '“Can I use the Innovation Lab after hours for testing?”', '/questions/question-2', '2026-10-15T11:30:00-04:00'),
+  seedNote('note-seed-12', 'user-emp-acme-1', 'approved', 'Daniel Kim approved your Laptop docking station request',
+    'It has gone to the company admin for the final decision.', '/teams/team-acme-eng?tab=requests',
+    '2026-09-09T14:00:00-04:00', true),
+
+  // Ethan Brooks, Acme employee
+  seedNote('note-seed-13', 'user-emp-acme-2', 'referral', 'Daniel Kim sent your question up to Maya Thompson',
+    '“Can the company cover a ticket to RoboCon in November?”', '/questions/question-1', '2026-10-14T15:40:00-04:00'),
+  seedNote('note-seed-14', 'user-emp-acme-2', 'approved', 'Your time off was approved',
+    formatDateRange('2026-10-15', '2026-10-16'), '/teams/team-acme-eng?tab=timeoff', '2026-10-06T09:00:00-04:00', true),
+  seedNote('note-seed-15', 'user-emp-acme-2', 'approved', 'Your Replacement mechanical keyboard request was approved',
+    'Approved. Ordered through IT.', '/teams/team-acme-eng?tab=requests', '2026-08-22T15:00:00-04:00', true),
+
+  // Grace Liu, Acme employee
+  seedNote('note-seed-16', 'user-emp-acme-4', 'answer', 'Maya Thompson answered your question',
+    '“How do I get access to the engineering team calendar?”', '/questions/question-4', '2026-10-13T11:02:00-04:00', true),
+
+  // Platform owner (super admin)
+  seedNote('note-seed-17', 'user-super-1', 'request', 'Jamal Carter registered BrightPath Consulting',
+    'A new company is waiting for your approval.', '/super/requests', '2026-10-10T09:30:00-04:00'),
+
+  // Nova Marketing Group
+  seedNote('note-seed-18', 'user-manager-nova-mkt', 'question', 'Chloe Adams asked you a question',
+    '“Can I work from home on Fridays during the Fall Launch?”', '/questions/question-5', '2026-10-16T16:05:00-04:00'),
+  seedNote('note-seed-19', 'user-admin-nova', 'request', 'Ryan Foster requested Brainstorm Room',
+    `${formatFriendlyDate('2026-10-16')}, 09:30–10:30`, '/admin/rooms', '2026-09-15T10:00:00-04:00'),
+  seedNote('note-seed-20', 'user-emp-nova-1', 'denied', 'Ryan Foster denied your Ring light for video shoots request',
+    'We already have one in the equipment closet — check with the studio calendar.',
+    '/teams/team-nova-mkt?tab=requests', '2026-08-16T10:00:00-04:00', true),
+
+  // Lincoln High School
+  seedNote('note-seed-l1', 'user-teacher-lincoln-1', 'question', 'Ava Johnson asked you a question',
+    '“Can we hold a bake sale to raise money for the regional conference?”', '/questions/question-l1', '2026-11-06T14:10:00-05:00'),
+  seedNote('note-seed-l2', 'user-teacher-lincoln-1', 'request', 'Ava Johnson requested Tri-fold presentation boards × 4',
+    'For our presentation events at the Regional Leadership Conference.', '/teams/team-lincoln-fbla?tab=requests', '2026-11-05T10:00:00-05:00'),
+  seedNote('note-seed-l3', 'user-teacher-lincoln-2', 'request', 'Liam Chen applied to join Robotics Club',
+    "“I've been learning Python and want to help program the robot.”", '/teams/team-lincoln-robotics?tab=members', '2026-11-05T15:00:00-05:00'),
+  seedNote('note-seed-l4', 'user-admin-lincoln', 'request', 'Zoe Martinez requested Library Media Center',
+    `${formatFriendlyDate('2026-11-19')}, 18:00–19:30`, '/admin/rooms', '2026-11-04T16:00:00-05:00'),
 ];

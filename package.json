@@ -2,7 +2,7 @@
   "name": "company-hub",
   "private": true,
   "version": "1.0.0",
-  "description": "Company Hub - a digital resource management platform for organizations",
+  "description": "Commons - a digital resource management platform for schools and organizations",
   "type": "module",
   "scripts": {
     "dev": "vite",

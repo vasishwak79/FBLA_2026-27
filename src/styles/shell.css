@@ -1,95 +1,176 @@
-/* The app chrome: top header bar (brand, global search, account), the
-   vertical app rail, and the avatar used across the UI.
-   See components/layout/{AppShell,TopBar,AppRail,GlobalSearch}.jsx. */
+/* The app frame: the sidebar (logo, grouped navigation, your profile card),
+   the toolbar above each page (search, light/dark, notifications), the phone
+   tab bar, and the avatar used across the UI.
+   See components/layout/{AppShell,Sidebar,TopBar,MobileTabBar,GlobalSearch}.jsx.
+   The phone layout (slide-out menu, floating tab bar) is in responsive.css. */
 
 .app-shell {
   display: grid;
-  grid-template-columns: 72px 1fr;
-  grid-template-rows: 48px 1fr;
+  grid-template-columns: 256px minmax(0, 1fr);
+  height: 100vh;
+}
+.app-content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   height: 100vh;
 }
 
-/* --- Header --- */
-.app-header {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  gap: 1em;
-  padding: 0 0.9em;
-  background: var(--header-bg);
-  color: var(--header-text);
-  z-index: 30;
-}
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 0.6em;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.brand-mark {
+/* --- Logo --- */
+.brand { display: flex; align-items: center; gap: 0.65em; min-width: 0; }
+.brand-logo {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-sm);
-  background: #ffffff;
-  color: var(--header-bg);
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(140deg, var(--brand-deep), color-mix(in srgb, var(--brand-deep) 50%, var(--accent)));
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 2px 6px -2px rgb(0 0 0 / 0.35);
+}
+.brand-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.brand-name { font-family: var(--font-display); font-weight: 700; font-size: 1.05em; letter-spacing: -0.01em; color: var(--text); }
+.brand-subtitle {
   font-size: 0.75em;
-  font-weight: 800;
-  letter-spacing: 0.02em;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.app-header button.ghost {
-  border-color: transparent;
-  color: var(--header-text);
+
+/* --- Sidebar --- */
+.app-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1em;
+  min-height: 0;
+  padding: 1em 0.8em 0.8em;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
 }
-.app-header button.ghost:hover { background: var(--header-field); filter: none; }
-.header-icon-link {
+.sidebar-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5em; padding: 0.15em 0.35em; }
+.sidebar-brand { min-width: 0; text-decoration: none; border-radius: var(--radius-sm); }
+.sidebar-close { display: none; }
+
+.sidebar-nav { display: flex; flex-direction: column; gap: 1em; flex: 1; }
+.nav-section ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.nav-section-label {
+  margin: 0 0 0.35em;
+  padding: 0 0.75em;
+  font-size: 0.7em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  padding: 0.55em 0.75em;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.93em;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+.nav-link:hover { background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text); }
+.nav-link.is-active {
+  background: var(--sidebar-active);
+  color: var(--text);
+  box-shadow: var(--shadow-sm), 0 0 0 1px color-mix(in srgb, var(--border) 70%, transparent);
+}
+.nav-link svg { flex-shrink: 0; }
+.nav-link.is-active svg { color: var(--accent); }
+.nav-badge {
+  margin-left: auto;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: 0.72em;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+
+/* Your profile card at the bottom of the sidebar. */
+.sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.6em;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.sidebar-user-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.sidebar-user-text strong { font-size: 0.88em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidebar-user-text span { font-size: 0.75em; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidebar-icon-link {
   display: inline-flex;
   padding: 0.45em;
   border-radius: var(--radius-sm);
-  color: var(--header-text);
+  color: var(--text-muted);
   line-height: 0;
 }
-.header-icon-link:hover { background: var(--header-field); color: var(--header-text); }
-.header-account {
+.sidebar-icon-link:hover { background: var(--surface-alt); color: var(--text); }
+.sidebar-user button.ghost { border-color: transparent; color: var(--text-muted); }
+.sidebar-user button.ghost:hover { color: var(--text); }
+
+/* --- Toolbar above each page --- */
+.app-topbar {
+  position: relative;
+  z-index: 30;
   display: flex;
   align-items: center;
-  gap: 0.5em;
-  margin-left: auto;
+  gap: 0.75em;
+  padding: 0.7em clamp(1em, 3vw, 2.25em);
+  border-bottom: 1px solid var(--border);
+  background: var(--toolbar-bg);
 }
-.header-account-text { line-height: 1.2; text-align: right; }
-.header-account-name { font-weight: 600; font-size: 0.88em; }
-.header-account-role { font-size: 0.72em; opacity: 0.8; text-transform: capitalize; }
+.topbar-menu, .topbar-brand { display: none; }
+.topbar-brand { text-decoration: none; border-radius: var(--radius-sm); }
+.topbar-spacer { flex: 1; }
+.topbar-actions { display: flex; align-items: center; gap: 0.25em; margin-left: auto; }
+.app-topbar button.ghost.icon-btn {
+  border-color: transparent;
+  border-radius: 999px;
+  padding: 0.55em;
+  color: var(--text-muted);
+}
+.app-topbar button.ghost.icon-btn:hover { background: var(--surface-alt); color: var(--text); }
 
 /* --- Global search --- */
 .global-search {
   position: relative;
   flex: 1;
-  max-width: 520px;
-  margin: 0 auto;
+  max-width: 460px;
 }
-.global-search svg {
+.global-search > svg {
   position: absolute;
-  left: 10px;
+  left: 12px;
   top: 50%;
   transform: translateY(-50%);
-  opacity: 0.8;
+  color: var(--text-faint);
   pointer-events: none;
 }
 .global-search input {
   width: 100%;
-  height: 32px;
-  padding: 0 0.75em 0 2.1em;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  background: var(--header-field);
-  color: var(--header-text);
+  height: 38px;
+  padding: 0 0.9em 0 2.3em;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
 }
-.global-search input::placeholder { color: var(--header-text); opacity: 0.75; }
-.global-search input:focus { background: var(--surface); color: var(--text); }
-.global-search input:focus::placeholder { color: var(--text-faint); }
+.global-search input::placeholder { color: var(--text-faint); }
 .search-results {
   position: absolute;
   top: calc(100% + 6px);
@@ -111,7 +192,7 @@
   align-items: center;
   gap: 0.6em;
   width: 100%;
-  padding: 0.45em 0.6em;
+  padding: 0.5em 0.6em;
   background: transparent;
   border-radius: var(--radius-sm);
   text-align: left;
@@ -121,64 +202,17 @@
 .search-result-kind { margin-left: auto; font-size: 0.75em; color: var(--text-faint); }
 .search-empty { padding: 0.6em; color: var(--text-muted); font-size: 0.9em; }
 
-/* --- App rail --- */
-.app-rail {
-  background: var(--rail-bg);
-  border-right: 1px solid var(--border);
-  overflow-y: auto;
-}
-.app-rail ul {
-  list-style: none;
-  margin: 0;
-  padding: 0.4em 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.15em;
-}
-.rail-link {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.2em;
-  padding: 0.6em 0.2em;
-  color: var(--text-muted);
-  font-size: 0.68em;
-  font-weight: 600;
-  text-decoration: none;
-}
-.rail-link:hover { color: var(--accent); }
-.rail-link.is-active { color: var(--accent); }
-.rail-link.is-active::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 22%;
-  bottom: 22%;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--accent);
-}
-.rail-badge {
-  position: absolute;
-  top: 4px;
-  right: 14px;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
-  border-radius: 999px;
-  background: var(--danger);
-  color: #ffffff;
-  font-size: 0.95em;
-  line-height: 16px;
-  text-align: center;
-}
-
+/* --- Page area --- */
 .app-main {
+  flex: 1;
   overflow-y: auto;
-  padding: 1.5em clamp(1em, 3vw, 2.25em) 2.5em;
+  padding: 1.75em clamp(1em, 3vw, 2.25em) 2.5em;
   min-width: 0;
 }
+
+/* --- Phone tab bar (only shown on small screens; see responsive.css) --- */
+.tab-bar { display: none; }
+.sidebar-backdrop { display: none; }
 
 /* --- Avatar --- */
 .avatar {
@@ -197,24 +231,32 @@
 .avatar.is-large { width: 44px; height: 44px; font-size: 0.95em; }
 .avatar.is-small { width: 24px; height: 24px; font-size: 0.62em; }
 
-/* --- Section sub-navigation (admin area) --- */
+/* --- Section sub-navigation (admin area): a row of pills --- */
 .subnav {
   display: flex;
-  gap: 0.25em;
+  gap: 0.35em;
   margin-bottom: 1.5em;
-  border-bottom: 1px solid var(--border);
   overflow-x: auto;
+  padding-bottom: 2px;
 }
 .subnav a {
   display: flex;
   align-items: center;
-  gap: 0.4em;
-  padding: 0.6em 0.9em;
+  gap: 0.45em;
+  padding: 0.5em 0.95em;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
   color: var(--text-muted);
   font-weight: 600;
+  font-size: 0.9em;
   text-decoration: none;
   white-space: nowrap;
-  border-bottom: 2px solid transparent;
 }
-.subnav a:hover { color: var(--text); }
-.subnav a.is-active { color: var(--accent); border-bottom-color: var(--accent); }
+.subnav a:hover { color: var(--text); border-color: var(--text-faint); }
+.subnav a.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+.subnav a.is-active .badge { background: rgb(255 255 255 / 0.22); color: inherit; }

@@ -114,3 +114,9 @@ export function formatDateRange(startISO, endISO) {
   if (!endISO || startISO === endISO) return formatFriendlyDate(startISO);
   return `${formatFriendlyDate(startISO)} – ${formatFriendlyDate(endISO)}`;
 }
+
+/** "Oct 14, 3:40 PM": a date with a time of day, for message threads. */
+export function formatDateTime(isoDateTime) {
+  if (!isoDateTime) return '';
+  return new Date(isoDateTime).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+}

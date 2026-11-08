@@ -1,21 +1,27 @@
 import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarClock, Users, ClipboardList, Globe } from 'lucide-react';
+import { CalendarClock, Users, ClipboardList, Globe, DoorOpen, MessageCircleQuestion } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
 import { getUserMemberships, isSuperAdmin, isCompanyAdmin } from '../utils/permissions.js';
-import { todayISO, formatFriendlyDate, formatTimeRange, sortByDateThenTime } from '../utils/date.js';
+import { todayISO, formatFriendlyDate, formatFullDate, formatTimeRange, sortByDateThenTime } from '../utils/date.js';
 import EmptyState from '../components/common/EmptyState.jsx';
 import Badge from '../components/common/Badge.jsx';
 import Avatar from '../components/common/Avatar.jsx';
+import CountUp from '../components/common/CountUp.jsx';
 import { getTeamIcon } from '../utils/teamIcons.js';
+import { isWaitingOn } from '../utils/questions.js';
+import { useTerms } from '../hooks/useTerms.js';
+import { getTeamPage } from '../utils/teamPage.js';
 
 export default function DashboardPage() {
+  const { currentUser } = useApp();
+  return isSuperAdmin(currentUser) ? <SuperAdminOverview /> : <MemberDashboard />;
+}
+
+function MemberDashboard() {
   const { state, currentUser, companiesById, usersById } = useApp();
-
-  if (isSuperAdmin(currentUser)) {
-    return <SuperAdminOverview />;
-  }
-
+  const terms = useTerms();
+  const isSchool = terms.kind === 'school';
   const isAdmin = isCompanyAdmin(currentUser);
   const companyId = currentUser.companyId;
 
@@ -50,43 +56,60 @@ export default function DashboardPage() {
     resource: state.resourceRequests.filter((r) => r.companyId === companyId && r.status === 'pending_admin').length,
     rooms: state.roomBookings.filter((b) => b.companyId === companyId && b.status === 'pending').length,
     timeoff: state.leaveRequests.filter((l) => l.companyId === companyId && l.status === 'pending' && l.approverRole === 'admin').length,
+    questions: state.questions.filter((q) => isWaitingOn(q, currentUser)).length,
   };
 
   const myTeams = state.teams.filter((t) => myTeamIds.includes(t.id));
+  // Schools: the latest announcements from the pages of your clubs.
+  const clubNews = myTeams
+    .flatMap((team) => getTeamPage(team, terms).sections
+      .filter((s) => s.type === 'announcements')
+      .flatMap((s) => s.items.filter((item) => item.text?.trim()).map((item) => ({ ...item, team }))))
+    .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+    .slice(0, 4);
+
   const outToday = state.leaveRequests.filter((l) => (
     l.companyId === companyId && l.status === 'approved' && l.startDate <= todayISO() && l.endDate >= todayISO()
   ));
 
   return (
     <div>
-      <div className="page-header">
+      <section className="hero-banner" aria-labelledby="welcome-heading">
         <div>
-          <h1>Welcome back, {currentUser.name.split(' ')[0]}</h1>
-          <p className="subtitle">
-            {companiesById[companyId]?.name} · here's what's happening across your teams.
-          </p>
+          <p className="hero-date">{formatFullDate(todayISO())}</p>
+          <h1 id="welcome-heading">Welcome back, {currentUser.name.split(' ')[0]}</h1>
+          <p>{companiesById[companyId]?.name} · here's what's happening across your teams.</p>
         </div>
-      </div>
+        <nav className="hero-actions" aria-label="Quick links">
+          <Link to="/planner" className="btn"><CalendarClock size={16} aria-hidden="true" /> My planner</Link>
+          <Link to="/teams" className="btn"><Users size={16} aria-hidden="true" /> {terms.Groups}</Link>
+          <Link to="/rooms" className="btn"><DoorOpen size={16} aria-hidden="true" /> Rooms</Link>
+          {/* The company admin is the top of the chain, so they have nobody to ask. */}
+          <Link to={isAdmin ? '/questions' : '/questions?ask=1'} className="btn">
+            <MessageCircleQuestion size={16} aria-hidden="true" /> {isAdmin ? 'Questions' : 'Ask a question'}
+          </Link>
+        </nav>
+      </section>
 
       <div className="grid cols-3" style={{ marginBottom: '1.75em' }}>
         <div className="card stat-card">
           <span className="stat-icon"><Users size={20} aria-hidden="true" /></span>
           <div>
-            <div className="stat-value">{myTeamIds.length}</div>
-            <div className="stat-label">Teams joined</div>
+            <div className="stat-value"><CountUp value={myTeamIds.length} /></div>
+            <div className="stat-label">{terms.Groups} joined</div>
           </div>
         </div>
         <div className="card stat-card">
           <span className="stat-icon"><ClipboardList size={20} aria-hidden="true" /></span>
           <div>
-            <div className="stat-value">{myPendingResource}</div>
+            <div className="stat-value"><CountUp value={myPendingResource} /></div>
             <div className="stat-label">My requests in progress</div>
           </div>
         </div>
         <div className="card stat-card">
           <span className="stat-icon"><CalendarClock size={20} aria-hidden="true" /></span>
           <div>
-            <div className="stat-value">{upcomingPlannerItems.length}</div>
+            <div className="stat-value"><CountUp value={upcomingPlannerItems.length} /></div>
             <div className="stat-label">Upcoming planner items</div>
           </div>
         </div>
@@ -98,23 +121,29 @@ export default function DashboardPage() {
           <div className="grid cols-3">
             <Link to="/admin/accounts" className="card" style={{ textDecoration: 'none' }}>
               <p style={{ margin: 0, color: 'var(--text-muted)' }}>Account approvals</p>
-              <h3 style={{ margin: '0.2em 0 0' }}>{adminCounts.accounts}</h3>
+              <h3 style={{ margin: '0.2em 0 0' }}><CountUp value={adminCounts.accounts} /></h3>
             </Link>
             <Link to="/admin/teams" className="card" style={{ textDecoration: 'none' }}>
-              <p style={{ margin: 0, color: 'var(--text-muted)' }}>New team requests</p>
-              <h3 style={{ margin: '0.2em 0 0' }}>{adminCounts.teams}</h3>
+              <p style={{ margin: 0, color: 'var(--text-muted)' }}>New {terms.group} requests</p>
+              <h3 style={{ margin: '0.2em 0 0' }}><CountUp value={adminCounts.teams} /></h3>
             </Link>
             <Link to="/admin/requests" className="card" style={{ textDecoration: 'none' }}>
               <p style={{ margin: 0, color: 'var(--text-muted)' }}>Resource requests</p>
-              <h3 style={{ margin: '0.2em 0 0' }}>{adminCounts.resource}</h3>
+              <h3 style={{ margin: '0.2em 0 0' }}><CountUp value={adminCounts.resource} /></h3>
             </Link>
             <Link to="/admin/rooms" className="card" style={{ textDecoration: 'none' }}>
               <p style={{ margin: 0, color: 'var(--text-muted)' }}>Room bookings</p>
-              <h3 style={{ margin: '0.2em 0 0' }}>{adminCounts.rooms}</h3>
+              <h3 style={{ margin: '0.2em 0 0' }}><CountUp value={adminCounts.rooms} /></h3>
             </Link>
-            <Link to="/admin/timeoff" className="card" style={{ textDecoration: 'none' }}>
-              <p style={{ margin: 0, color: 'var(--text-muted)' }}>Manager time off</p>
-              <h3 style={{ margin: '0.2em 0 0' }}>{adminCounts.timeoff}</h3>
+            {!isSchool && (
+              <Link to="/admin/timeoff" className="card" style={{ textDecoration: 'none' }}>
+                <p style={{ margin: 0, color: 'var(--text-muted)' }}>Manager time off</p>
+                <h3 style={{ margin: '0.2em 0 0' }}><CountUp value={adminCounts.timeoff} /></h3>
+              </Link>
+            )}
+            <Link to="/questions" className="card" style={{ textDecoration: 'none' }}>
+              <p style={{ margin: 0, color: 'var(--text-muted)' }}>Questions referred to you</p>
+              <h3 style={{ margin: '0.2em 0 0' }}><CountUp value={adminCounts.questions} /></h3>
             </Link>
           </div>
         </div>
@@ -122,9 +151,9 @@ export default function DashboardPage() {
 
       <div className="grid cols-2" style={{ marginBottom: '1.75em' }}>
         <div>
-          <h2 style={{ fontSize: '1.1em' }}>My teams</h2>
+          <h2 style={{ fontSize: '1.1em' }}>My {terms.groups}</h2>
           {myTeams.length === 0 ? (
-            <EmptyState title="No teams yet" action={<Link to="/teams">Browse teams</Link>} />
+            <EmptyState title={`No ${terms.groups} yet`} action={<Link to="/teams">Browse {terms.groups}</Link>} />
           ) : (
             <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '0.6em' }}>
               {myTeams.map((team) => {
@@ -146,6 +175,24 @@ export default function DashboardPage() {
             </ul>
           )}
         </div>
+        {isSchool ? (
+          <div>
+            <h2 style={{ fontSize: '1.1em' }}>Club announcements</h2>
+            {clubNews.length === 0 ? (
+              <EmptyState title="No announcements" description="News your clubs post on their pages shows up here." />
+            ) : (
+              <ul className="card club-news" style={{ listStyle: 'none', margin: 0 }}>
+                {clubNews.map((item) => (
+                  <li key={`${item.team.id}-${item.id}`}>
+                    <Link to={`/teams/${item.team.id}`} className="club-news-team">{item.team.name}</Link>
+                    {item.date && <span className="club-news-date"> · {formatFriendlyDate(item.date)}</span>}
+                    <p>{item.text}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ) : (
         <div>
           <h2 style={{ fontSize: '1.1em' }}>Out of office today</h2>
           {outToday.length === 0 ? (
@@ -162,11 +209,12 @@ export default function DashboardPage() {
             </ul>
           )}
         </div>
+        )}
       </div>
 
       <div className="grid cols-2">
         <div>
-          <h2 style={{ fontSize: '1.1em' }}>Upcoming team events</h2>
+          <h2 style={{ fontSize: '1.1em' }}>Upcoming {terms.group} events</h2>
           {upcomingTeamEvents.length === 0 ? (
             <EmptyState
               title="No upcoming events"
@@ -230,7 +278,7 @@ function SuperAdminOverview() {
       <div className="page-header">
         <div>
           <h1>Platform overview</h1>
-          <p className="subtitle">You oversee which companies exist on Company Hub — not their internal data.</p>
+          <p className="subtitle">You oversee which schools and organizations are on Commons, not their internal data.</p>
         </div>
       </div>
 
@@ -238,19 +286,19 @@ function SuperAdminOverview() {
         <div className="card stat-card">
           <span className="stat-icon"><Globe size={20} aria-hidden="true" /></span>
           <div>
-            <div className="stat-value">{state.companies.length}</div>
-            <div className="stat-label">Active companies</div>
+            <div className="stat-value"><CountUp value={state.companies.length} /></div>
+            <div className="stat-label">Schools &amp; organizations</div>
           </div>
         </div>
         <Link to="/super/requests" className="card" style={{ textDecoration: 'none' }}>
           <ClipboardList size={20} aria-hidden="true" style={{ color: 'var(--accent)' }} />
-          <h3 style={{ marginTop: '0.5em' }}>{pendingSignups}</h3>
-          <p style={{ margin: 0, color: 'var(--text-muted)' }}>Pending company requests</p>
+          <h3 style={{ marginTop: '0.5em' }}><CountUp value={pendingSignups} /></h3>
+          <p style={{ margin: 0, color: 'var(--text-muted)' }}>Pending registrations</p>
         </Link>
         <div className="card stat-card">
           <span className="stat-icon"><Users size={20} aria-hidden="true" /></span>
           <div>
-            <div className="stat-value">{state.users.filter((u) => u.status === 'approved').length}</div>
+            <div className="stat-value"><CountUp value={state.users.filter((u) => u.status === 'approved').length} /></div>
             <div className="stat-label">Total approved users</div>
           </div>
         </div>
@@ -258,8 +306,8 @@ function SuperAdminOverview() {
 
       <EmptyState
         title="That's the whole picture, by design"
-        description="Each company's teams, resource requests, and chats stay private to that company — you approve companies and accounts, not their day-to-day work."
-        action={<Link to="/super/companies">View companies</Link>}
+        description="Each school's clubs and each company's teams, requests, and chats stay private to them. You approve schools and organizations, not their day-to-day work."
+        action={<Link to="/super/companies">View all</Link>}
       />
     </div>
   );

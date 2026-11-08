@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { Mail, Send, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Mail, Send, CheckCircle2, AlertTriangle, LogOut } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext.jsx';
 import { isEmailConfigured, isValidEmail, buildMailtoLink } from '../utils/emailService.js';
 import {
@@ -10,6 +11,9 @@ import { formatFriendlyDate, formatRelativeTime } from '../utils/date.js';
 import Badge from '../components/common/Badge.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
 import AppearancePicker from '../components/common/AppearancePicker.jsx';
+import {
+  IDLE_LIMIT_OPTIONS, DEFAULT_IDLE_MINUTES, MAX_SESSION_HOURS, idleMinutesFor, readSession,
+} from '../utils/session.js';
 
 const STATUS_BADGES = {
   sent: { tone: 'success', label: 'Sent' },
@@ -18,7 +22,8 @@ const STATUS_BADGES = {
 };
 
 export default function SettingsPage() {
-  const { state, dispatch, currentUser, pushToast } = useApp();
+  const { state, dispatch, currentUser, pushToast, logout } = useApp();
+  const navigate = useNavigate();
   const prefs = getReminderPrefs(currentUser);
   const sendEmail = useSendEmail();
   const runDigest = useRunDigest();
@@ -60,6 +65,16 @@ export default function SettingsPage() {
     pushToast('Reminder settings saved.');
   };
 
+  const session = readSession();
+  const timeOf = (ms) => new Date(ms).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  const dayAndTimeOf = (ms) => new Date(ms).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+  const idleLabel = (minutes) => (minutes === 60 ? '1 hour' : `${minutes} minutes`);
+
+  const changeIdleLimit = (minutes) => {
+    dispatch({ type: 'UPDATE_USER_PREFS', userId: currentUser.id, prefs: { sessionIdleMinutes: minutes } });
+    pushToast(`You'll be signed out after ${idleLabel(minutes)} without activity.`);
+  };
+
   const run = async (task) => {
     setBusy(true);
     const result = await task();
@@ -72,7 +87,7 @@ export default function SettingsPage() {
       <div className="page-header">
         <div>
           <h1>Settings</h1>
-          <p className="subtitle">Change how Company Hub looks for you, and when it emails you about what's coming up.</p>
+          <p className="subtitle">Change how Commons looks for you, and when it emails you about what's coming up.</p>
         </div>
       </div>
 
@@ -81,7 +96,45 @@ export default function SettingsPage() {
         <p className="field-hint" style={{ marginTop: 0, marginBottom: '1em' }}>
           Saved to your account and applied right away.
         </p>
-        <AppearancePicker />
+        <AppearancePicker showAdvanced />
+      </section>
+
+      <section className="card" aria-labelledby="session-heading" style={{ marginBottom: '1.75em' }}>
+        <h2 id="session-heading" style={{ fontSize: '1.1em' }}>Sign-in and security</h2>
+        <p className="field-hint" style={{ marginTop: 0, marginBottom: '1em' }}>
+          {session ? `Signed in since ${timeOf(session.startedAt)}. ` : ''}
+          Commons signs you out on its own, so an unattended computer doesn't stay signed in.
+        </p>
+        <div className="field" style={{ maxWidth: '22em' }}>
+          <label htmlFor="session-idle">Sign me out after this long without activity</label>
+          <select
+            id="session-idle"
+            value={idleMinutesFor(currentUser)}
+            onChange={(e) => changeIdleLimit(Number(e.target.value))}
+          >
+            {IDLE_LIMIT_OPTIONS.map((minutes) => (
+              <option key={minutes} value={minutes}>
+                {idleLabel(minutes)}{minutes === DEFAULT_IDLE_MINUTES ? ' (default)' : ''}
+              </option>
+            ))}
+          </select>
+          <p className="field-hint">You get a one-minute warning first, with a button to stay signed in.</p>
+        </div>
+        <p style={{ margin: '0 0 1em', fontSize: '0.9em' }}>
+          Every session also ends {MAX_SESSION_HOURS} hours after you log in, even if you're busy
+          {session ? ` (yours ends ${dayAndTimeOf(session.startedAt + MAX_SESSION_HOURS * 60 * 60 * 1000)})` : ''}.
+          Your work is always saved, so nothing is lost.
+        </p>
+        <button
+          type="button"
+          className="ghost"
+          onClick={() => {
+            logout();
+            navigate('/');
+          }}
+        >
+          <LogOut size={15} aria-hidden="true" /> Log out now
+        </button>
       </section>
 
       <h2 style={{ fontSize: '1.1em' }}>Email reminders</h2>
@@ -92,7 +145,7 @@ export default function SettingsPage() {
           <p style={{ margin: '0.2em 0 0', fontSize: '0.9em' }}>
             {connected
               ? 'Reminders are delivered to your inbox through EmailJS.'
-              : 'No email service is connected to this copy of Company Hub, so each reminder is saved in the outbox below instead of being sent. Setup steps are in the project README.'}
+              : 'No email service is connected to this copy of Commons, so each reminder is saved in the outbox below instead of being sent. Setup steps are in the project README.'}
           </p>
         </div>
       </div>
@@ -119,7 +172,7 @@ export default function SettingsPage() {
             <span>
               <strong>Email me a reminder digest</strong>
               <span className="field-hint" style={{ display: 'block', marginTop: 0 }}>
-                Sent when you open Company Hub and something new has come within your lead time. Each item is only emailed once.
+                Sent when you open Commons and something new has come within your lead time. Each item is only emailed once.
               </span>
             </span>
           </label>

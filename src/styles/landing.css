@@ -1,6 +1,12 @@
 /* The public home page (pages/LandingPage.jsx), shown to signed-out visitors. */
 
-.landing { min-height: 100%; background: var(--bg); }
+.landing {
+  min-height: 100%;
+  background:
+    radial-gradient(70vw 42vw at 88% -8%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+    radial-gradient(50vw 30vw at -10% 20%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 70%),
+    var(--bg);
+}
 
 .landing-nav {
   position: sticky;
@@ -9,17 +15,18 @@
   display: flex;
   align-items: center;
   gap: 1.5em;
-  padding: 0.6em clamp(1em, 4vw, 3em);
-  background: var(--header-bg);
-  color: var(--header-text);
+  padding: 0.7em clamp(1em, 4vw, 3em);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  background: var(--toolbar-bg);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
 }
-.landing-nav-links { display: flex; gap: 1.25em; }
-.landing-nav-links a { color: var(--header-text); text-decoration: none; font-weight: 600; font-size: 0.92em; opacity: 0.9; }
-.landing-nav-links a:hover { opacity: 1; text-decoration: underline; color: var(--header-text); }
+.landing-nav-links { display: flex; gap: 1.5em; }
+.landing-nav-links a { color: var(--text-muted); text-decoration: none; font-weight: 600; font-size: 0.92em; }
+.landing-nav-links a:hover { color: var(--text); }
 .landing-nav-actions { display: flex; align-items: center; gap: 0.5em; margin-left: auto; }
-.landing-nav button.ghost { border-color: transparent; color: var(--header-text); }
-.landing-nav a.btn.ghost { border-color: rgba(255, 255, 255, 0.45); color: var(--header-text); }
-.landing-nav a.btn.primary { background: #ffffff; color: var(--header-bg); }
+.landing-nav button.ghost { border-color: transparent; border-radius: 999px; color: var(--text-muted); }
+.landing-nav a.btn { border-radius: 999px; }
 
 .landing-hero {
   display: grid;
@@ -51,13 +58,19 @@
   box-shadow: var(--shadow-md);
   overflow: hidden;
 }
-.mock-bar { display: flex; align-items: center; gap: 6px; padding: 10px 12px; background: var(--header-bg); }
-.mock-bar span { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, 0.55); }
-.mock-bar i { flex: 1; height: 14px; margin-left: 14px; border-radius: 4px; background: var(--header-field); }
-.mock-body { display: grid; grid-template-columns: 44px 1fr; }
-.mock-rail { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px 0; background: var(--rail-bg); }
-.mock-rail span { width: 20px; height: 20px; border-radius: 5px; background: var(--border); }
-.mock-rail span.is-active { background: var(--accent); }
+.mock-bar { display: flex; align-items: center; gap: 6px; padding: 10px 12px; background: var(--surface-alt); border-bottom: 1px solid var(--border); }
+.mock-bar span { width: 9px; height: 9px; border-radius: 50%; background: var(--border); }
+.mock-bar span:nth-child(1) { background: #ef6b5e; }
+.mock-bar span:nth-child(2) { background: #f2bd4a; }
+.mock-bar span:nth-child(3) { background: #5cc06b; }
+.mock-bar i { flex: 1; max-width: 55%; height: 14px; margin-left: 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); }
+.mock-body { display: grid; grid-template-columns: 92px 1fr; }
+.mock-rail { display: flex; flex-direction: column; gap: 9px; padding: 14px 10px; background: var(--sidebar-bg); }
+.mock-rail span { height: 9px; border-radius: 999px; background: var(--border); }
+.mock-rail span:first-child { width: 22px; height: 22px; border-radius: 7px; margin-bottom: 6px; background: linear-gradient(140deg, var(--brand-deep), var(--accent)); }
+.mock-rail span.is-active { background: var(--accent); width: 80%; }
+.mock-rail span:nth-child(4) { width: 70%; }
+.mock-rail span:nth-child(5) { width: 85%; }
 .mock-content { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 16px; }
 .mock-calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; align-content: start; }
 .mock-calendar span { position: relative; aspect-ratio: 1 / 1; border-radius: 4px; background: var(--surface-alt); }
@@ -155,3 +168,6 @@
   font-size: 0.88em;
 }
 .landing-footer p { margin: 0.2em auto; }
+
+/* Rounded call-to-action buttons, matching the nav. */
+.landing a.btn.large { border-radius: 999px; }

@@ -6,9 +6,11 @@ import Badge, { bookingStatusTone } from '../components/common/Badge.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
 import Modal from '../components/common/Modal.jsx';
 import AddRoomForm from '../forms/AddRoomForm.jsx';
+import { useTerms } from '../hooks/useTerms.js';
 
 export default function AdminRoomsPage() {
   const { state, dispatch, teamsById, roomsById, usersById, currentUser, pushToast } = useApp();
+  const terms = useTerms();
   const [showAddRoom, setShowAddRoom] = useState(false);
   const companyId = currentUser.companyId;
 
@@ -24,7 +26,7 @@ export default function AdminRoomsPage() {
   );
 
   const decide = (booking, status) => {
-    dispatch({ type: 'DECIDE_ROOM_BOOKING', bookingId: booking.id, status });
+    dispatch({ type: 'DECIDE_ROOM_BOOKING', bookingId: booking.id, status, by: currentUser.id });
     pushToast(status === 'approved' ? 'Booking approved.' : 'Booking denied.');
   };
 
@@ -73,7 +75,7 @@ export default function AdminRoomsPage() {
       ) : (
         <div className="table-wrap" style={{ marginBottom: '2em' }}>
           <table>
-            <thead><tr><th>Room</th><th>Team</th><th>Date</th><th>Status</th></tr></thead>
+            <thead><tr><th>Room</th><th>{terms.Group}</th><th>Date</th><th>Status</th></tr></thead>
             <tbody>
               {decidedBookings.map((b) => (
                 <tr key={b.id}>
@@ -88,7 +90,7 @@ export default function AdminRoomsPage() {
         </div>
       )}
 
-      <h2 style={{ fontSize: '1.05em' }}>Company rooms</h2>
+      <h2 style={{ fontSize: '1.05em' }}>{terms.Workspace} rooms</h2>
       {companyRooms.length === 0 ? (
         <EmptyState title="No rooms yet" description="Add your first room above." />
       ) : (

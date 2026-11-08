@@ -9,9 +9,12 @@ import CreateTeamForm from '../forms/CreateTeamForm.jsx';
 import JoinTeamForm from '../forms/JoinTeamForm.jsx';
 import Badge, { teamRoleTone } from '../components/common/Badge.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
+import { useTerms } from '../hooks/useTerms.js';
 
 export default function TeamsListPage() {
   const { state, dispatch, currentUser, pushToast } = useApp();
+  const t = useTerms();
+  const isSchool = t.kind === 'school';
   const [showCreate, setShowCreate] = useState(false);
   const [joinTarget, setJoinTarget] = useState(null); // the team currently being joined, or null
 
@@ -36,14 +39,14 @@ export default function TeamsListPage() {
   );
 
   const handleLeave = (teamId) => {
-    if (!window.confirm('Leave this team?')) return;
+    if (!window.confirm(`Leave this ${t.group}?`)) return;
     dispatch({ type: 'LEAVE_TEAM', userId: currentUser.id, teamId });
-    pushToast('Left team.');
+    pushToast(`You left the ${t.group}.`);
   };
 
   const handleCreate = (values) => {
     dispatch({ type: 'REQUEST_NEW_TEAM', ...values, companyId: currentUser.companyId, proposedBy: currentUser.id });
-    pushToast('Team request sent to your company admin.');
+    pushToast(`${t.Group} request sent to your ${t.admin}.`);
     setShowCreate(false);
   };
 
@@ -55,7 +58,7 @@ export default function TeamsListPage() {
 
   const handleApply = (message) => {
     dispatch({ type: 'REQUEST_JOIN_TEAM', userId: currentUser.id, teamId: joinTarget.id, message });
-    pushToast('Application sent — the manager will review it.');
+    pushToast(`Application sent. The ${t.leader} will review it.`);
     setJoinTarget(null);
   };
 
@@ -63,13 +66,17 @@ export default function TeamsListPage() {
     <div>
       <div className="page-header">
         <div>
-          <h1>Browse Teams</h1>
-          <p className="subtitle">Join with a code from your team, or apply and wait for the manager to approve.</p>
+          <h1>Browse {t.Groups}</h1>
+          <p className="subtitle">
+            {isSchool
+              ? "Join a club with the code from its advisor or an officer. Some clubs also ask you to apply."
+              : 'Join with a code from your team, or apply and wait for the manager to approve.'}
+          </p>
         </div>
         {canProposeTeam(currentUser) && (
           <div className="page-actions">
             <button type="button" className="primary" onClick={() => setShowCreate(true)}>
-              <Plus size={16} aria-hidden="true" /> Propose a new team
+              <Plus size={16} aria-hidden="true" /> {isSchool ? 'Start a new club' : 'Propose a new team'}
             </button>
           </div>
         )}
@@ -77,7 +84,7 @@ export default function TeamsListPage() {
 
       {myRequests.length > 0 && (
         <div className="card" style={{ marginBottom: '1.5em' }}>
-          <h2 style={{ fontSize: '1em' }}>Your team proposals</h2>
+          <h2 style={{ fontSize: '1em' }}>Your {t.group} proposals</h2>
           <ul style={{ margin: 0, paddingLeft: '1.1em' }}>
             {myRequests.map((r) => (
               <li key={r.id} style={{ marginBottom: '0.3em' }}>
@@ -89,7 +96,7 @@ export default function TeamsListPage() {
       )}
 
       {companyTeams.length === 0 ? (
-        <EmptyState title="No teams yet" description="Once your company admin approves a team, it will show up here." />
+        <EmptyState title={`No ${t.groups} yet`} description={`Once your ${t.admin} approves a ${t.group}, it will show up here.`} />
       ) : (
         <div className="grid cols-3">
           {companyTeams.map((team) => {
@@ -112,7 +119,7 @@ export default function TeamsListPage() {
                 <div style={{ marginTop: 'auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   {membership ? (
                     <>
-                      <Badge tone={teamRoleTone(membership.role)}>{teamRoleLabel(membership.role)}</Badge>
+                      <Badge tone={teamRoleTone(membership.role)}>{teamRoleLabel(membership.role, t)}</Badge>
                       <div style={{ display: 'flex', gap: '0.4em' }}>
                         <Link to={`/teams/${team.id}`}><button type="button" className="ghost small">Open</button></Link>
                         {membership.role === 'member' && (
@@ -123,7 +130,9 @@ export default function TeamsListPage() {
                   ) : isPendingApplication ? (
                     <Badge tone="warning">Application pending</Badge>
                   ) : (
-                    <button type="button" className="primary small" onClick={() => setJoinTarget(team)}>Join / apply</button>
+                    <button type="button" className="primary small" onClick={() => setJoinTarget(team)}>
+                      {isSchool ? 'Join with code' : 'Join / apply'}
+                    </button>
                   )}
                 </div>
               </div>
@@ -133,8 +142,8 @@ export default function TeamsListPage() {
       )}
 
       {showCreate && (
-        <Modal title="Propose a new team" onClose={() => setShowCreate(false)}>
-          <CreateTeamForm onSubmit={handleCreate} onCancel={() => setShowCreate(false)} />
+        <Modal title={isSchool ? 'Start a new club' : 'Propose a new team'} onClose={() => setShowCreate(false)}>
+          <CreateTeamForm terms={t} onSubmit={handleCreate} onCancel={() => setShowCreate(false)} />
         </Modal>
       )}
 
@@ -142,6 +151,7 @@ export default function TeamsListPage() {
         <Modal title={`Join ${joinTarget.name}`} onClose={() => setJoinTarget(null)}>
           <JoinTeamForm
             team={joinTarget}
+            isSchool={isSchool}
             hasPendingApplication={myPendingJoinTeamIds.has(joinTarget.id)}
             onJoinWithCode={handleJoinWithCode}
             onApply={handleApply}

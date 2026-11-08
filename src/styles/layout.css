@@ -9,7 +9,7 @@
   margin-bottom: 1.5em;
   flex-wrap: wrap;
 }
-.page-header h1 { font-size: 1.5em; }
+.page-header h1 { font-size: 1.7em; }
 .page-header .subtitle { color: var(--text-muted); margin: 0; }
 .page-actions { display: flex; gap: 0.6em; flex-wrap: wrap; }
 

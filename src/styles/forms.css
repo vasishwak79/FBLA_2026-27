@@ -31,5 +31,11 @@ legend { padding: 0 0.4em; font-weight: 700; }
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   color: var(--text-muted);
+  padding: 0;
 }
+.icon-picker-option svg { flex-shrink: 0; }
 .icon-picker-option.is-selected { font-weight: 700; }
+
+/* Join codes: what you type shows in capitals, the example text doesn't. */
+.code-input { text-transform: uppercase; letter-spacing: 0.04em; }
+.code-input::placeholder { text-transform: none; letter-spacing: normal; }

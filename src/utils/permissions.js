@@ -6,6 +6,8 @@
 //    manager of one team and a plain member of another — the membership role,
 //    not the account role, is what actually grants team-level power.
 
+import { termsFor } from './terms.js';
+
 /** Find a user's membership record for a specific team, or null. */
 export function getMembership(memberships, userId, teamId) {
   return memberships.find((m) => m.userId === userId && m.teamId === teamId) || null;
@@ -19,8 +21,9 @@ export function getUserMemberships(memberships, userId) {
   return memberships.filter((m) => m.userId === userId);
 }
 
-export function teamRoleLabel(role) {
-  return { manager: 'Manager', lead: 'Team Lead', member: 'Member' }[role] || role;
+/** "Manager" / "Team Lead" in a company, "Advisor" / "Officer" in a school (pass the workspace's terms). */
+export function teamRoleLabel(role, terms = termsFor(null)) {
+  return terms.teamRoles[role] || role;
 }
 
 /** Managers and leads can add/edit team content (events, page customization). */

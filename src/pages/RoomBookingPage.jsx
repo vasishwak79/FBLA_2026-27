@@ -7,9 +7,11 @@ import Modal from '../components/common/Modal.jsx';
 import RoomBookingForm from '../forms/RoomBookingForm.jsx';
 import Badge, { bookingStatusTone } from '../components/common/Badge.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
+import { useTerms } from '../hooks/useTerms.js';
 
 export default function RoomBookingPage() {
   const { state, dispatch, currentUser, teamsById, roomsById, pushToast } = useApp();
+  const terms = useTerms();
   const [showForm, setShowForm] = useState(false);
   const companyId = currentUser.companyId;
 
@@ -40,7 +42,7 @@ export default function RoomBookingPage() {
 
   const handleSubmit = (values) => {
     dispatch({ type: 'SUBMIT_ROOM_BOOKING', companyId, requestedBy: currentUser.id, ...values });
-    pushToast('Room booking request sent to your company admin.');
+    pushToast(`Room booking request sent to your ${terms.admin}.`);
     setShowForm(false);
   };
 
@@ -79,7 +81,7 @@ export default function RoomBookingPage() {
         <div>
           <h2 style={{ fontSize: '1.05em' }}>Available rooms</h2>
           {companyRooms.length === 0 ? (
-            <EmptyState title="No rooms set up yet" description="Ask your company admin to add one." />
+            <EmptyState title="No rooms set up yet" description={`Ask your ${terms.admin} to add one.`} />
           ) : (
             <div className="table-wrap">
               <table>
@@ -102,7 +104,7 @@ export default function RoomBookingPage() {
         </div>
 
         <div>
-          <h2 style={{ fontSize: '1.05em' }}>My teams' bookings</h2>
+          <h2 style={{ fontSize: '1.05em' }}>My {terms.groups}' bookings</h2>
           {relevantBookings.length === 0 ? (
             <EmptyState title="No bookings yet" />
           ) : (
@@ -140,7 +142,8 @@ export default function RoomBookingPage() {
 
       {showForm && (
         <Modal title="Request a room booking" onClose={() => setShowForm(false)}>
-          <RoomBookingForm rooms={companyRooms} manageableTeams={manageableTeams} onSubmit={handleSubmit} onCancel={() => setShowForm(false)} />
+          <RoomBookingForm
+              terms={terms} rooms={companyRooms} manageableTeams={manageableTeams} onSubmit={handleSubmit} onCancel={() => setShowForm(false)} />
         </Modal>
       )}
     </div>

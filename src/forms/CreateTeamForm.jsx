@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 
-export default function CreateTeamForm({ onSubmit, onCancel }) {
+/** Proposing a new team (or club, in a school); the admin approves it. `terms` comes from utils/terms.js. */
+export default function CreateTeamForm({ terms, onSubmit, onCancel }) {
   const [name, setName] = useState('');
   const [tagline, setTagline] = useState('');
   const [description, setDescription] = useState('');
@@ -13,7 +14,7 @@ export default function CreateTeamForm({ onSubmit, onCancel }) {
   return (
     <form onSubmit={handleSubmit}>
       <div className="field">
-        <label htmlFor="team-name">Team name</label>
+        <label htmlFor="team-name">{terms.Group} name</label>
         <input id="team-name" type="text" required value={name} onChange={(e) => setName(e.target.value)} />
       </div>
       <div className="field">
@@ -22,9 +23,9 @@ export default function CreateTeamForm({ onSubmit, onCancel }) {
       </div>
       <div className="field">
         <label htmlFor="team-description">Description</label>
-        <textarea id="team-description" required value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What does this team own? Who's on it?" />
+        <textarea id="team-description" required value={description} onChange={(e) => setDescription(e.target.value)} placeholder={terms.kind === 'school' ? 'What does the club do? Who is it for?' : "What does this team own? Who's on it?"} />
       </div>
-      <p className="field-hint">This request is sent to your company admin for approval before the team appears publicly.</p>
+      <p className="field-hint">This request is sent to your {terms.admin} for approval before the {terms.group} appears for everyone. You'll be its {terms.leader}.</p>
       <div className="page-actions">
         <button type="submit" className="primary">Submit for approval</button>
         <button type="button" className="ghost" onClick={onCancel}>Cancel</button>

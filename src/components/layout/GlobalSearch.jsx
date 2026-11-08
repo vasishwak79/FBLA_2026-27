@@ -3,12 +3,14 @@ import { useNavigate } from 'react-router-dom';
 import { Search, Users, DoorOpen } from 'lucide-react';
 import { useApp } from '../../context/AppContext.jsx';
 import Avatar from '../common/Avatar.jsx';
+import { useTerms } from '../../hooks/useTerms.js';
 
 const MAX_RESULTS = 8;
 
 /** Header search across people, teams, and rooms — always scoped to the user's own company. */
 export default function GlobalSearch() {
   const { state, currentUser } = useApp();
+  const terms = useTerms();
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
@@ -24,13 +26,13 @@ export default function GlobalSearch() {
       .map((u) => ({ key: u.id, kind: 'Person', label: u.name, detail: u.title, to: '/directory', person: true }));
     const teams = state.teams
       .filter((t) => t.companyId === companyId && (matches(t.name) || matches(t.tagline)))
-      .map((t) => ({ key: t.id, kind: 'Team', label: t.name, detail: t.tagline, to: `/teams/${t.id}`, Icon: Users }));
+      .map((t) => ({ key: t.id, kind: terms.Group, label: t.name, detail: t.tagline, to: `/teams/${t.id}`, Icon: Users }));
     const rooms = state.rooms
       .filter((r) => r.companyId === companyId && (matches(r.name) || matches(r.features)))
       .map((r) => ({ key: r.id, kind: 'Room', label: r.name, detail: r.building, to: '/rooms', Icon: DoorOpen }));
 
     return [...teams, ...people, ...rooms].slice(0, MAX_RESULTS);
-  }, [query, state.users, state.teams, state.rooms, currentUser.companyId]);
+  }, [query, state.users, state.teams, state.rooms, currentUser.companyId, terms]);
 
   const go = (to) => {
     setQuery('');
@@ -52,8 +54,8 @@ export default function GlobalSearch() {
       <Search size={15} aria-hidden="true" />
       <input
         type="search"
-        aria-label="Search people, teams, and rooms"
-        placeholder="Search people, teams, and rooms"
+        aria-label={`Search people, ${terms.groups}, and rooms`}
+        placeholder={`Search people, ${terms.groups}, and rooms`}
         value={query}
         onChange={(e) => {
           setQuery(e.target.value);

@@ -3,18 +3,27 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Company Hub</title>
+    <title>Commons</title>
     <meta name="description" content="A digital resource management platform for organizations — teams, calendars, resource requests, room bookings, and internal chat, scoped per company." />
     <script>
-      // Applies the saved mode and color theme before React mounts, so the
-      // page never flashes the wrong colors on load. Mirrors applyAppearance()
-      // in src/utils/theme.js — with no data-theme, CSS follows the device.
+      // Applies the saved appearance before React mounts, so the page never
+      // flashes the wrong look on load. Mirrors applyAppearance() in
+      // src/utils/theme.js (React re-applies and validates it right after).
       (function () {
         try {
-          var mode = localStorage.getItem('companyhub:theme');
-          var accent = localStorage.getItem('companyhub:accent');
-          if (mode === 'light' || mode === 'dark') document.documentElement.setAttribute('data-theme', mode);
-          if (accent && accent !== 'indigo') document.documentElement.setAttribute('data-accent', accent);
+          var root = document.documentElement;
+          var saved = JSON.parse(localStorage.getItem('companyhub:appearance') || 'null') || {
+            mode: localStorage.getItem('companyhub:theme'),
+            accent: localStorage.getItem('companyhub:accent')
+          };
+          var defaults = { mode: 'system', accent: 'teal', surface: 'solid', radius: 'rounded', density: 'comfortable', textSize: 'default', motion: 'full' };
+          var attributes = { mode: 'data-theme', accent: 'data-accent', surface: 'data-surface', radius: 'data-radius', density: 'data-density', textSize: 'data-text-size', motion: 'data-motion' };
+          for (var field in attributes) {
+            var value = saved[field];
+            if (typeof value === 'string' && /^[a-z]+$/.test(value) && value !== defaults[field]) {
+              root.setAttribute(attributes[field], value);
+            }
+          }
         } catch (e) { /* ignore */ }
       })();
     </script>

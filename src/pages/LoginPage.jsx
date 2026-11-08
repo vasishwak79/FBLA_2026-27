@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext.jsx';
 import LoginForm from '../forms/LoginForm.jsx';
 import { DEMO_PASSWORD } from '../data/seedData.js';
 import ThemeToggle from '../components/common/ThemeToggle.jsx';
+import { describeSignOut } from '../utils/session.js';
 
 const DEMO_ACCOUNTS = [
   { label: 'Super Admin (platform owner)', email: 'owner@companyhub.example' },
@@ -15,20 +16,34 @@ const DEMO_ACCOUNTS = [
   { label: 'Manager, Nova Marketing', email: 'ryan.foster@novamarketing.example' },
 ];
 
+const SCHOOL_DEMO_ACCOUNTS = [
+  { label: 'School Admin, Lincoln High', email: 'angela.ruiz@lincolnhs.example' },
+  { label: 'Teacher, FBLA and Art Club advisor', email: 'marcus.lee@lincolnhs.example' },
+  { label: 'Teacher, Robotics Club advisor', email: 'priya.shah@lincolnhs.example' },
+  { label: 'Student, FBLA officer', email: 'ava.johnson@lincolnhs.example' },
+  { label: 'Student (applied to Robotics)', email: 'liam.chen@lincolnhs.example' },
+];
+
 export default function LoginPage() {
-  const { currentUser } = useApp();
+  const { currentUser, sessionNotice, acknowledgeSessionNotice } = useApp();
+  useEffect(() => {
+    acknowledgeSessionNotice();
+  }, [acknowledgeSessionNotice]);
   if (currentUser) return <Navigate to="/" replace />;
 
   return (
     <div className="auth-shell">
       <ThemeToggle className="auth-theme-toggle" />
       <div className="auth-card">
-        <Link to="/" className="back-link">← Company Hub home</Link>
+        <Link to="/" className="back-link">← Commons home</Link>
         <div className="card">
-          <h1 style={{ fontSize: '1.4em' }}>Welcome to Company Hub</h1>
+          <h1 style={{ fontSize: '1.4em' }}>Welcome to Commons</h1>
           <p className="subtitle" style={{ color: 'var(--text-muted)' }}>
-            Log in to see your teams, calendars, and requests.
+            Log in to see your clubs or teams, calendars, and requests.
           </p>
+          {sessionNotice && (
+            <p className="auth-notice" role="status">{describeSignOut(sessionNotice)}</p>
+          )}
           <LoginForm />
           <p style={{ marginTop: '1.25em', fontSize: '0.9em' }}>
             New here? <Link to="/signup">Create an account</Link>
@@ -40,8 +55,17 @@ export default function LoginPage() {
           <p style={{ margin: '0.75em 0 0.4em', fontSize: '0.88em' }}>
             Every demo account uses the password <strong>{DEMO_PASSWORD}</strong>.
           </p>
+          <h2 className="demo-heading">Organizations</h2>
           <ul style={{ margin: 0, paddingLeft: '1.1em', fontSize: '0.88em', overflowWrap: 'anywhere' }}>
             {DEMO_ACCOUNTS.map((a) => (
+              <li key={a.email}>
+                <strong>{a.label}:</strong> {a.email}
+              </li>
+            ))}
+          </ul>
+          <h2 className="demo-heading">School (Lincoln High, school code LIONS-26)</h2>
+          <ul style={{ margin: 0, paddingLeft: '1.1em', fontSize: '0.88em', overflowWrap: 'anywhere' }}>
+            {SCHOOL_DEMO_ACCOUNTS.map((a) => (
               <li key={a.email}>
                 <strong>{a.label}:</strong> {a.email}
               </li>

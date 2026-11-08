@@ -61,3 +61,14 @@
   text-underline-offset: 2px;
 }
 .link-button:hover { filter: none; color: var(--text); }
+
+/* Shown on the log-in page after an automatic sign-out. */
+.auth-notice {
+  margin: 0 0 1em;
+  padding: 0.75em 0.9em;
+  border-radius: var(--radius-md);
+  border-left: 3px solid var(--warning);
+  background: var(--warning-soft);
+  color: var(--text);
+  font-size: 0.9em;
+}

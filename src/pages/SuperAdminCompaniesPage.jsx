@@ -4,6 +4,8 @@ import { useApp } from '../context/AppContext.jsx';
 import Modal from '../components/common/Modal.jsx';
 import AddCompanyForm from '../forms/AddCompanyForm.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
+import Badge from '../components/common/Badge.jsx';
+import { APP_NAME, isSchool, termsFor } from '../utils/terms.js';
 
 export default function SuperAdminCompaniesPage() {
   const { state, dispatch, pushToast } = useApp();
@@ -26,28 +28,34 @@ export default function SuperAdminCompaniesPage() {
     <div>
       <div className="page-header">
         <div>
-          <h1>Companies</h1>
-          <p className="subtitle">Every organization on Company Hub. You see who runs each one, not their internal data.</p>
+          <h1>Schools &amp; organizations</h1>
+          <p className="subtitle">Everything on {APP_NAME}. You see who runs each one, not their internal data.</p>
         </div>
         <div className="page-actions">
           <button type="button" className="primary" onClick={() => setShowAdd(true)}>
-            <Plus size={16} aria-hidden="true" /> Add company
+            <Plus size={16} aria-hidden="true" /> Add one
           </button>
         </div>
       </div>
 
       {rows.length === 0 ? (
-        <EmptyState title="No companies yet" description="Add one directly, or wait for a company registration request." />
+        <EmptyState title="Nothing here yet" description="Add a school or organization directly, or wait for a registration request." />
       ) : (
         <div className="table-wrap">
           <table>
-            <thead><tr><th>Company</th><th>Admin</th><th>Employees</th><th>Teams</th><th>Created</th></tr></thead>
+            <thead><tr><th>Name</th><th>Type</th><th>Admin</th><th>People</th><th>Teams / clubs</th><th>Created</th></tr></thead>
             <tbody>
               {rows.map((c) => (
                 <tr key={c.id}>
                   <td>
                     <strong>{c.name}</strong>
                     <p style={{ margin: '0.15em 0 0', fontSize: '0.85em', color: 'var(--text-muted)' }}>{c.tagline}</p>
+                  </td>
+                  <td>
+                    <Badge tone={isSchool(c) ? 'accent' : 'neutral'}>{termsFor(c).Workspace}</Badge>
+                    {isSchool(c) && c.joinCode && (
+                      <p style={{ margin: '0.3em 0 0', fontSize: '0.8em', color: 'var(--text-muted)' }}>Code: <code>{c.joinCode}</code></p>
+                    )}
                   </td>
                   <td>{c.admin ? `${c.admin.name} (${c.admin.email})` : '—'}</td>
                   <td>{c.employeeCount}</td>
@@ -61,7 +69,7 @@ export default function SuperAdminCompaniesPage() {
       )}
 
       {showAdd && (
-        <Modal title="Add a company" onClose={() => setShowAdd(false)}>
+        <Modal title="Add a school or organization" onClose={() => setShowAdd(false)}>
           <AddCompanyForm onSubmit={handleAdd} onCancel={() => setShowAdd(false)} />
         </Modal>
       )}

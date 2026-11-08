@@ -1,20 +1,29 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useNavigate, NavLink } from 'react-router-dom';
-import { Plus, Send, UserMinus } from 'lucide-react';
+import { Plus, Send, UserMinus, Sparkles } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
+import { useAssistantContext, buildChatTranscript, INSERT_DRAFT_EVENT } from '../hooks/useAssistant.js';
+import { draftChatReply } from '../utils/assistantClient.js';
 import { formatRelativeTime } from '../utils/date.js';
 import Modal from '../components/common/Modal.jsx';
 import NewChatGroupForm from '../forms/NewChatGroupForm.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
 import Avatar from '../components/common/Avatar.jsx';
+import { useTerms } from '../hooks/useTerms.js';
 
 /** Handles both /chats (no group selected) and /chats/:groupId. */
 export default function ChatsPage() {
   const { groupId } = useParams();
   const navigate = useNavigate();
   const { state, dispatch, currentUser, usersById, pushToast } = useApp();
+  const terms = useTerms();
   const [showNewGroup, setShowNewGroup] = useState(false);
   const [draft, setDraft] = useState('');
+  const [drafting, setDrafting] = useState(false);
+  // Shown under the message box while the text there came from the assistant.
+  const [draftNote, setDraftNote] = useState('');
+  const composerRef = useRef(null);
+  const assistantContext = useAssistantContext();
 
   const canCreateGroups = currentUser.role === 'manager' || currentUser.role === 'company_admin';
 
@@ -58,7 +67,51 @@ export default function ChatsPage() {
     if (!draft.trim() || !activeGroup) return;
     dispatch({ type: 'SEND_CHAT_MESSAGE', groupId: activeGroup.id, senderId: currentUser.id, text: draft.trim() });
     setDraft('');
+    setDraftNote('');
   };
+
+  // The assistant only ever fills the message box — sending stays the person's choice.
+  const placeDraft = (text, note) => {
+    setDraft(text);
+    setDraftNote(note);
+    composerRef.current?.focus();
+  };
+
+  const handleDraftReply = async () => {
+    if (!activeGroup || drafting) return;
+    setDrafting(true);
+    const result = await draftChatReply({
+      transcript: buildChatTranscript(state, usersById, activeGroup.id),
+      replierName: currentUser.name,
+      context: assistantContext,
+    });
+    setDrafting(false);
+    placeDraft(
+      result.text,
+      result.source === 'ai'
+        ? 'Drafted by the assistant — read it and edit it before you send.'
+        : 'Simple suggestion (AI drafting is unavailable right now) — edit it before you send.'
+    );
+  };
+
+  // Drafts written in the floating assistant panel arrive here.
+  const activeGroupId = activeGroup?.id;
+  useEffect(() => {
+    const onInsert = (event) => {
+      if (event.detail?.groupId !== activeGroupId) return;
+      setDraft(event.detail.text);
+      setDraftNote('Drafted by the assistant — read it and edit it before you send.');
+      composerRef.current?.focus();
+    };
+    window.addEventListener(INSERT_DRAFT_EVENT, onInsert);
+    return () => window.removeEventListener(INSERT_DRAFT_EVENT, onInsert);
+  }, [activeGroupId]);
+
+  // A draft belongs to the chat it was written for.
+  useEffect(() => {
+    setDraft('');
+    setDraftNote('');
+  }, [activeGroupId]);
 
   const handleLeaveGroup = () => {
     if (!activeGroup) return;
@@ -95,7 +148,7 @@ export default function ChatsPage() {
       <div className="chat-layout">
         <ul className="chat-group-list">
           {myGroups.length === 0 && (
-            <EmptyState title="No chats yet" description={canCreateGroups ? 'Create a group to get started.' : 'A manager will add you to a group.'} />
+            <EmptyState title="No chats yet" description={canCreateGroups ? 'Create a group to get started.' : `A ${terms.roles.manager.toLowerCase()} will add you to a group.`} />
           )}
           {myGroups.map((g) => {
             const last = lastMessageByGroup[g.id];
@@ -171,13 +224,33 @@ export default function ChatsPage() {
               )}
             </div>
 
+            {draftNote && (
+              <p className="chat-draft-note" role="status">
+                <Sparkles size={13} aria-hidden="true" /> {draftNote}
+              </p>
+            )}
             <form className="chat-composer" onSubmit={handleSend}>
+              <button
+                type="button"
+                className="ghost small"
+                onClick={handleDraftReply}
+                disabled={drafting}
+                title="Have the assistant suggest a reply"
+                aria-label={drafting ? 'Drafting a reply' : 'Draft reply'}
+              >
+                <Sparkles size={14} aria-hidden="true" />
+                <span className="chat-draft-label">{drafting ? 'Drafting…' : 'Draft reply'}</span>
+              </button>
               <input
+                ref={composerRef}
                 type="text"
                 aria-label="Message"
                 placeholder="Write a message..."
                 value={draft}
-                onChange={(e) => setDraft(e.target.value)}
+                onChange={(e) => {
+                  setDraft(e.target.value);
+                  if (!e.target.value) setDraftNote('');
+                }}
               />
               <button type="submit" className="primary icon-btn" aria-label="Send message" disabled={!draft.trim()}>
                 <Send size={16} aria-hidden="true" />
