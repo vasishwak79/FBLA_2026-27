@@ -2,305 +2,58 @@
    and the page editor with its live preview (forms/TeamPageForm.jsx). Pages
    use the team's own color through --team-accent. */
 
-/* --- Shared pieces --- */
-.team-page { display: flex; flex-direction: column; gap: 1em; }
-.page-section-title { margin: 0 0 0.5em; font-size: 1.1em; }
-.page-section p { max-width: 70ch; }
-.page-section p:last-child { margin-bottom: 0; }
-.page-section ul { margin: 0 0 0.75em; padding-left: 1.2em; }
-.page-section ul:last-child { margin-bottom: 0; }
-.page-empty { margin: 0; color: var(--text-faint); font-style: italic; }
-.page-member-count {
-  display: flex;
-  align-items: center;
-  gap: 0.4em;
-  margin: 0;
-  font-size: 0.85em;
-  color: var(--text-muted);
-}
-
-.page-announcements { list-style: none; padding: 0 !important; display: flex; flex-direction: column; gap: 0.6em; }
-.page-announcements li {
-  padding-left: 0.8em;
-  border-left: 3px solid var(--team-accent, var(--accent));
-}
-.page-announcements time { display: block; font-size: 0.78em; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
-.page-announcements p { margin: 0.1em 0 0; }
-
-.page-meeting { margin: 0; display: grid; gap: 0.5em; }
-.page-meeting div { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 0.5em; }
-.page-meeting dt { display: flex; align-items: center; gap: 0.35em; color: var(--text-muted); font-size: 0.9em; }
-.page-meeting dt svg { color: var(--team-accent, var(--accent)); }
-.page-meeting dd { margin: 0; }
-
-.page-links { list-style: none; padding: 0 !important; display: flex; flex-direction: column; gap: 0.35em; }
-.page-links a { display: inline-flex; align-items: center; gap: 0.3em; font-weight: 600; color: var(--team-accent, var(--accent)); }
-
-.page-people { list-style: none; padding: 0 !important; display: flex; flex-direction: column; gap: 0.55em; }
-.page-people li { display: flex; align-items: center; gap: 0.6em; }
-.page-people li > span { display: flex; flex-direction: column; line-height: 1.25; }
-.page-people li > span > span { font-size: 0.8em; color: var(--text-muted); }
-
-/* --- Classic: one column of cards --- */
-.tpl-classic .page-section {
-  padding: 1.15em 1.25em;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
-}
-.tpl-classic .page-section-title { color: var(--team-accent, var(--accent)); }
-
-/* --- Spotlight: bold welcome, then main and side columns --- */
-.spotlight-hero {
-  padding: 1.6em 1.75em;
-  border-radius: var(--radius-lg);
-  background: linear-gradient(130deg, var(--team-accent, var(--accent)), color-mix(in srgb, var(--team-accent, var(--accent)) 55%, #000));
-  color: #ffffff;
-  box-shadow: var(--shadow-sm);
-}
-.spotlight-hero .page-section-title { font-size: 1.6em; color: #ffffff; }
-.spotlight-hero p { color: rgb(255 255 255 / 0.92); }
-.spotlight-hero .page-member-count { margin-top: 1em; color: rgb(255 255 255 / 0.85); }
-.spotlight-hero .page-empty { color: rgb(255 255 255 / 0.75); }
-.spotlight-tagline {
-  margin: 0 0 0.4em;
-  font-size: 0.8em;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  opacity: 0.85;
-}
-.spotlight-columns { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1em; align-items: start; }
-.spotlight-main, .spotlight-side { display: flex; flex-direction: column; gap: 1em; }
-.tpl-spotlight .spotlight-columns .page-section {
-  padding: 1.1em 1.2em;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-}
-.tpl-spotlight .spotlight-side .page-section { background: var(--team-accent-soft, var(--accent-soft)); border-color: transparent; }
-
-/* --- Bulletin board: announcements on top, tinted tiles below --- */
-.tpl-bulletin > .page-section.is-announcements {
-  padding: 1.2em 1.3em;
-  border-radius: var(--radius-md);
-  border: 2px dashed color-mix(in srgb, var(--team-accent, var(--accent)) 55%, transparent);
-  background: var(--surface);
-}
-.bulletin-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1em; }
-.bulletin-tiles .page-section {
-  padding: 1.1em 1.2em;
-  border-radius: var(--radius-md);
-  border-top: 4px solid var(--team-accent, var(--accent));
-  background: color-mix(in srgb, var(--team-accent, var(--accent)) 9%, var(--surface));
-  box-shadow: var(--shadow-sm);
-}
-.bulletin-tiles .page-section:nth-child(even) { background: color-mix(in srgb, var(--team-accent, var(--accent)) 4%, var(--surface)); }
-
-/* --- Document: plain and readable --- */
-.tpl-document {
-  max-width: 760px;
-  padding: 1.5em 1.75em;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  gap: 0;
-}
-.document-tagline { margin: 0 0 1em; font-size: 1.1em; color: var(--text-muted); }
-.tpl-document .page-section { padding: 1em 0; border-top: 1px solid var(--border); }
-.tpl-document .page-section:first-of-type { border-top: 0; padding-top: 0; }
-.tpl-document .page-section-title { font-size: 1.25em; }
-.tpl-document .page-member-count { margin-top: 1em; }
-
-/* --- The editor --- */
-.page-editor {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 1.5em;
-  align-items: start;
-}
-.page-editor-form { display: flex; flex-direction: column; gap: 1.1em; }
-.editor-group {
-  margin: 0;
-  padding: 1em 1.1em 1.1em;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-}
-.editor-group > legend { padding: 0 0.4em; font-family: var(--font-display); font-weight: 600; }
-.field-label { display: block; font-weight: 600; font-size: 0.88em; margin-bottom: 0.3em; color: var(--text-muted); }
-.field-error { margin: 0.3em 0 0; color: var(--danger); font-size: 0.85em; }
-
-.template-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6em; margin-bottom: 0.8em; }
-.template-option {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3em;
-  padding: 0.7em;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  font-weight: 400;
-  color: var(--text);
-}
-.template-option.is-selected { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
-.template-option:focus-within { box-shadow: var(--focus-ring); }
-.template-hint { font-size: 0.78em; color: var(--text-muted); }
-
-/* Tiny drawings of each template. */
-.template-thumb {
-  display: grid;
-  gap: 3px;
-  height: 52px;
-  padding: 5px;
-  border-radius: 6px;
-  background: var(--surface-alt);
-}
-.template-thumb i { border-radius: 3px; background: var(--border); }
-.thumb-classic { grid-template-rows: repeat(3, 1fr); }
-.thumb-classic i:nth-child(4) { display: none; }
-.thumb-spotlight { grid-template-columns: 2fr 1fr; grid-template-rows: 1.2fr 1fr 1fr; }
-.thumb-spotlight i:first-child { grid-column: 1 / -1; background: var(--accent); }
-.thumb-spotlight i:nth-child(3), .thumb-spotlight i:nth-child(4) { background: var(--accent-soft); }
-.thumb-spotlight i:nth-child(4) { grid-column: 2; }
-.thumb-bulletin { grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1.4fr; }
-.thumb-bulletin i:first-child { grid-column: 1 / -1; background: transparent; border: 1.5px dashed var(--accent); }
-.thumb-bulletin i:not(:first-child) { background: color-mix(in srgb, var(--accent) 25%, var(--surface)); border-top: 3px solid var(--accent); }
-.thumb-document { padding: 7px 12px; grid-template-rows: repeat(4, 1fr); background: var(--surface); border: 1px solid var(--border); }
-.thumb-document i { height: 4px; align-self: center; }
-.thumb-document i:first-child { width: 60%; height: 6px; background: var(--text-faint); }
-.thumb-document i:nth-child(3) { width: 80%; }
-
-.section-editor {
-  margin: 0 0 0.8em;
-  padding: 0.8em 0.9em;
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--accent);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
-}
-.section-editor-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5em; margin-bottom: 0.6em; }
-.section-type-pill {
-  padding: 0.15em 0.6em;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-size: 0.75em;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-.section-editor-tools { display: flex; gap: 0.2em; }
-.section-editor-tools button { border-color: transparent; }
-.section-editor .field:last-child { margin-bottom: 0; }
-.section-items { display: flex; flex-direction: column; gap: 0.5em; align-items: flex-start; }
-.section-item { display: flex; align-items: flex-start; gap: 0.5em; width: 100%; }
-.section-item .field { flex: 1; margin-bottom: 0; min-width: 0; }
-.section-item > button { margin-top: 1.7em; border-color: transparent; }
-.add-section-buttons { display: flex; flex-wrap: wrap; gap: 0.4em; }
-/* The save bar floats at the bottom while you scroll the form. */
-.page-editor-actions {
-  position: sticky;
-  bottom: 0.5em;
-  z-index: 5;
-  align-items: center;
-  padding: 0.6em 0.8em;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  box-shadow: var(--shadow-md);
-}
-.page-editor-form button.small, .page-editor-form .icon-btn { display: inline-flex; align-items: center; gap: 0.3em; }
-
-.page-editor-preview { position: sticky; top: 0; }
-.page-editor-preview-label {
-  margin: 0 0 0.5em;
-  font-size: 0.75em;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-faint);
-}
-.preview-frame {
-  max-height: calc(100vh - 220px);
-  overflow-y: auto;
-  padding: 1em;
-  border: 1px dashed var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--bg);
-}
-/* Two columns are too tight inside the preview, so the spotlight stacks there. */
-.preview-frame .spotlight-columns { grid-template-columns: minmax(0, 1fr); }
-
-/* --- Sign-up choices, school code, and joining a club --- */
-.choice-group { border: 0; padding: 0; margin: 0 0 1em; display: flex; flex-direction: column; gap: 0.5em; }
-.choice-group legend { padding: 0; margin-bottom: 0.5em; font-weight: 600; font-size: 0.88em; color: var(--text-muted); }
-.choice-card {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.7em;
-  margin: 0;
-  padding: 0.7em 0.85em;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  color: var(--text);
-  font-weight: 400;
-  cursor: pointer;
-}
-.choice-card svg { flex-shrink: 0; margin-top: 0.1em; color: var(--text-muted); }
-.choice-card > span { display: flex; flex-direction: column; }
-.choice-card-hint { font-size: 0.82em; color: var(--text-muted); }
-.choice-card.is-selected { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
-.choice-card.is-selected svg { color: var(--accent); }
-.choice-card:focus-within { box-shadow: var(--focus-ring); }
-
-.school-code-card {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 1em 1.5em;
-  margin-bottom: 1.75em;
-  border-left: 4px solid var(--accent);
-}
-.school-code-card > div { flex: 1; min-width: 220px; }
-.school-code-card h2 { margin: 0 0 0.2em; font-size: 1.05em; }
-.school-code-card p { margin: 0; color: var(--text-muted); font-size: 0.9em; }
-.school-code {
-  padding: 0.35em 0.8em;
-  border-radius: var(--radius-sm);
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-size: 1.3em;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-}
-.join-step-note {
-  padding: 0.7em 0.85em;
-  border-radius: var(--radius-sm);
-  background: var(--success-soft);
-  color: var(--text);
-  font-size: 0.92em;
-}
-
-@media (max-width: 1100px) {
-  .page-editor { grid-template-columns: minmax(0, 1fr); }
-  .page-editor-preview { position: static; }
-  .preview-frame { max-height: none; }
-}
-@media (max-width: 640px) {
-  .spotlight-columns { grid-template-columns: minmax(0, 1fr); }
-  .template-options { grid-template-columns: minmax(0, 1fr); }
-  .section-item { flex-wrap: wrap; }
-  .page-meeting div { grid-template-columns: minmax(0, 1fr); gap: 0.1em; }
-}
-
-/* Home dashboard at a school: the latest announcements from your clubs' pages. */
-.club-news { display: flex; flex-direction: column; gap: 0.75em; }
-.club-news li + li { padding-top: 0.75em; border-top: 1px solid var(--border); }
-.club-news-team { font-weight: 700; text-decoration: none; }
-.club-news-date { font-size: 0.85em; color: var(--text-muted); }
-.club-news p { margin: 0.2em 0 0; }
-
-/* Log-in page: demo account groups. */
-.demo-heading { margin: 0.9em 0 0.3em; font-size: 0.85em; color: var(--text-muted); }
+.team-page {}
+.page-section-title {}
+.page-section {}
+.page-empty {}
+.page-member-count {}
+.page-announcements {}
+.page-meeting {}
+.page-links {}
+.page-people {}
+.tpl-classic {}
+.spotlight-hero {}
+.spotlight-tagline {}
+.spotlight-columns {}
+.spotlight-main {}
+.spotlight-side {}
+.tpl-spotlight {}
+.tpl-bulletin {}
+.is-announcements {}
+.bulletin-tiles {}
+.tpl-document {}
+.document-tagline {}
+.page-editor {}
+.page-editor-form {}
+.editor-group {}
+.field-label {}
+.field-error {}
+.template-options {}
+.template-option {}
+.template-hint {}
+.template-thumb {}
+.thumb-classic {}
+.thumb-spotlight {}
+.thumb-bulletin {}
+.thumb-document {}
+.section-editor {}
+.section-editor-head {}
+.section-type-pill {}
+.section-editor-tools {}
+.section-items {}
+.section-item {}
+.add-section-buttons {}
+.page-editor-actions {}
+.page-editor-preview {}
+.page-editor-preview-label {}
+.preview-frame {}
+.choice-group {}
+.choice-card {}
+.choice-card-hint {}
+.school-code-card {}
+.school-code {}
+.join-step-note {}
+.club-news {}
+.club-news-team {}
+.club-news-date {}
+.demo-heading {}

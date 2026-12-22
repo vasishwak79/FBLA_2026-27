@@ -36,7 +36,7 @@ export default function AdminLeavePage() {
       {pending.length === 0 ? (
         <EmptyState title="Nothing to review" />
       ) : (
-        <ul style={{ listStyle: 'none', margin: '0 0 2em', padding: 0, display: 'flex', flexDirection: 'column', gap: '0.6em' }}>
+        <ul className="stack-list is-section">
           {pending.map((leave) => (
             <li key={leave.id} className="card">
               <div className="person-row">

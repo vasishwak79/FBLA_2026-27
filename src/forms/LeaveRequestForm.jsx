@@ -53,7 +53,7 @@ export default function LeaveRequestForm({ initialDate, approverLabel, onSubmit,
         <textarea id="leave-note" value={note} onChange={(e) => setNote(e.target.value)} />
       </div>
 
-      {error && <p role="alert" style={{ color: 'var(--danger)', fontSize: '0.9em' }}>{error}</p>}
+      {error && <p role="alert" className="form-error">{error}</p>}
       <p className="field-hint">This goes to {approverLabel} for approval.</p>
 
       <div className="page-actions">

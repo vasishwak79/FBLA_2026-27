@@ -11,15 +11,14 @@ import { formatFriendlyDate, formatDateRange } from './date.js';
 import { teamRoleLabel } from './permissions.js';
 import { getCompanyAdmins, getTeamManagerIds } from './chainOfCommand.js';
 import { termsFor, termsForTeam } from './terms.js';
+import { nameOf, withArticle } from './people.js';
 
 // Oldest notifications beyond this are dropped, so saved data stays small.
 const MAX_PER_USER = 40;
 
 const termsOfCompany = (state, companyId) => termsFor(state.companies.find((c) => c.id === companyId));
 const termsOfUser = (state, userId) => termsOfCompany(state, state.users.find((u) => u.id === userId)?.companyId);
-const withArticle = (word) => `${/^[aeiou]/i.test(word) ? 'an' : 'a'} ${word}`;
 
-const nameOf = (state, userId) => state.users.find((u) => u.id === userId)?.name || 'Someone';
 const teamNameOf = (state, teamId) => state.teams.find((t) => t.id === teamId)?.name || 'your team';
 const adminIdsOf = (state, companyId) => getCompanyAdmins(state.users, companyId).map((u) => u.id);
 const quote = (text) => `“${text}”`;

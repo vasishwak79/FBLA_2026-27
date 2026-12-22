@@ -8,8 +8,9 @@
 import { isCompanyAdmin } from './permissions.js';
 import { getCompanyAdmins, getChainOfCommand, describeChainRole } from './chainOfCommand.js';
 import { termsFor } from './terms.js';
+import { nameOf } from './people.js';
 
-export const QUESTION_STATUS = {
+const QUESTION_STATUS = {
   open: { label: 'Waiting for an answer', tone: 'warning' },
   answered: { label: 'Answered', tone: 'success' },
   resolved: { label: 'Resolved', tone: 'neutral' },
@@ -44,7 +45,7 @@ export function referTarget(state, question) {
 }
 
 /** Everyone the question has been with, in order: the asker, then each holder. */
-export function questionPath(question) {
+function questionPath(question) {
   const path = [question.askedBy];
   question.thread.forEach((entry) => {
     if ((entry.kind === 'asked' || entry.kind === 'referred') && entry.to) path.push(entry.to);
@@ -53,12 +54,16 @@ export function questionPath(question) {
 }
 
 /** Newest activity first. */
+/** The status badge for a question: open ones say who has it right now. */
+export function questionBadge(question, waitingOnMe, holderName) {
+  if (question.status !== 'open') return QUESTION_STATUS[question.status];
+  return waitingOnMe ? { tone: 'warning', label: 'Waiting on you' } : { tone: 'info', label: `With ${holderName}` };
+}
+
 export function sortByUpdated(a, b) {
   // Parsed, because saved times mix time-zone offsets and UTC.
   return Date.parse(b.updatedAt) - Date.parse(a.updatedAt);
 }
-
-const nameIn = (state, userId) => state.users.find((u) => u.id === userId)?.name || 'Someone';
 
 /**
  * The places a new question can start (each team you're on, plus company-wide)
@@ -84,14 +89,14 @@ export function questionRoutes(state, user) {
         { key: 'you', name: user.name, caption: 'You', state: 'done' },
         ...chain.map((step, index) => ({
           key: step.userId,
-          name: nameIn(state, step.userId),
+          name: nameOf(state, step.userId),
           caption: `${describeChainRole(state, step.userId, option.teamId)} · ${index === 0 ? 'gets it first' : 'if referred up'}`,
           state: index === 0 ? 'current' : 'upcoming',
         })),
       ];
       const hint = next
-        ? `${nameIn(state, first.userId)} gets it first. If they can't answer, they can refer it up to ${nameIn(state, next.userId)}.`
-        : `It goes straight to ${nameIn(state, first.userId)}, the top of your company's chain.`;
+        ? `${nameOf(state, first.userId)} gets it first. If they can't answer, they can refer it up to ${nameOf(state, next.userId)}.`
+        : `It goes straight to ${nameOf(state, first.userId)}, the top of your company's chain.`;
       return { ...option, steps, hint };
     })
     .filter(Boolean);
@@ -111,7 +116,7 @@ export function questionPathSteps(state, question) {
       caption = `${role} · has it now`;
       stepState = 'current';
     }
-    return { key: `${userId}-${index}`, name: nameIn(state, userId), caption, state: stepState };
+    return { key: `${userId}-${index}`, name: nameOf(state, userId), caption, state: stepState };
   });
 
   const next = question.status === 'open' ? referTarget(state, question) : null;

@@ -101,7 +101,7 @@ export default function JoinTeamForm({ team, isSchool, hasPendingApplication, on
             </p>
           )}
         </div>
-        {codeError && <p role="alert" style={{ color: 'var(--danger)', fontSize: '0.9em' }}>{codeError}</p>}
+        {codeError && <p role="alert" className="form-error">{codeError}</p>}
         <button type="submit" className="primary" disabled={!code.trim()}>
           {isSchool && team.requireApplication ? 'Continue' : 'Join with code'}
         </button>

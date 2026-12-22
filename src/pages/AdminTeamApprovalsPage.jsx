@@ -41,7 +41,7 @@ export default function AdminTeamApprovalsPage() {
       {pending.length === 0 ? (
         <EmptyState title="Nothing to review" description={`No new ${terms.group} requests right now.`} />
       ) : (
-        <ul style={{ listStyle: 'none', margin: '0 0 2em', padding: 0, display: 'flex', flexDirection: 'column', gap: '0.6em' }}>
+        <ul className="stack-list is-section">
           {pending.map((r) => (
             <li key={r.id} className="card">
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.6em', flexWrap: 'wrap' }}>
@@ -49,7 +49,7 @@ export default function AdminTeamApprovalsPage() {
                   <strong>{r.name}</strong>
                   <p style={{ margin: '0.2em 0 0', color: 'var(--text-muted)', fontSize: '0.88em' }}>{r.tagline}</p>
                   <p style={{ margin: '0.3em 0 0', fontSize: '0.9em' }}>{r.description}</p>
-                  <p style={{ margin: '0.3em 0 0', fontSize: '0.8em', color: 'var(--text-faint)' }}>
+                  <p className="meta-line">
                     Proposed by {usersById[r.proposedBy]?.name || 'Unknown'} on {r.createdAt}
                   </p>
                 </div>

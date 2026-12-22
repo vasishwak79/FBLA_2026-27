@@ -1,132 +1,19 @@
 /* Settings page: email-service status, reminder options, and the outbox. */
 
-.service-status {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.8em;
-  background: var(--warning-soft);
-  border-color: transparent;
-  color: var(--warning);
-}
-.service-status p { color: var(--text); }
-.service-status svg { flex-shrink: 0; margin-top: 0.15em; }
-.service-status.is-connected { background: var(--success-soft); color: var(--success); }
-
-.switch-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.7em;
-  margin-bottom: 1em;
-  font-weight: 400;
-  color: var(--text);
-  cursor: pointer;
-}
-.switch-row input { width: 18px; height: 18px; margin-top: 0.15em; flex-shrink: 0; accent-color: var(--accent); }
-
-/* --- Appearance picker (components/common/AppearancePicker.jsx) --- */
-.picker-group { border: 0; padding: 0; margin: 0 0 1.25em; }
-.picker-group legend { padding: 0; margin-bottom: 0.6em; font-weight: 600; font-size: 0.88em; color: var(--text-muted); }
-.accent-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5em; max-width: 480px; }
-@media (max-width: 420px) {
-  .accent-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-.accent-option,
-.mode-option {
-  display: flex;
-  align-items: center;
-  gap: 0.55em;
-  padding: 0.55em 0.7em;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  color: var(--text);
-  font-weight: 600;
-  font-size: 0.9em;
-  cursor: pointer;
-}
-.accent-option:hover, .mode-option:hover { border-color: var(--text-faint); }
-.accent-option.is-selected, .mode-option.is-selected { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.accent-option:focus-within, .mode-option:focus-within { box-shadow: var(--focus-ring); }
-.accent-swatch {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.mode-options { display: flex; gap: 0.5em; flex-wrap: wrap; }
-
-/* Style choice: a small picture of each look. */
-.style-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6em; max-width: 480px; }
-.style-option {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55em;
-  padding: 0.6em;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  color: var(--text);
-  font-weight: 400;
-  cursor: pointer;
-}
-.style-option:hover { border-color: var(--text-faint); }
-.style-option.is-selected { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.style-option:focus-within { box-shadow: var(--focus-ring); }
-.style-option-text { display: flex; flex-direction: column; font-size: 0.85em; line-height: 1.35; }
-.style-option-text span { color: var(--text-muted); font-size: 0.92em; }
-.style-preview {
-  position: relative;
-  height: 64px;
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  background: var(--surface-alt);
-}
-.style-preview.is-glass {
-  background:
-    radial-gradient(70% 90% at 0% 0%, color-mix(in srgb, var(--accent) 55%, transparent), transparent),
-    radial-gradient(70% 90% at 100% 100%, color-mix(in srgb, var(--accent) 35%, #ff8fc7 45%), transparent),
-    var(--bg);
-}
-.style-preview-panel {
-  position: absolute;
-  left: 12%;
-  top: 18%;
-  width: 52%;
-  height: 64%;
-  border-radius: 6px;
-  background: #ffffff;
-  border: 1px solid rgb(0 0 0 / 0.08);
-  box-shadow: 0 2px 6px rgb(0 0 0 / 0.08);
-}
-.style-preview-panel.is-small { left: 58%; top: 32%; width: 30%; height: 44%; }
-.style-preview.is-glass .style-preview-panel {
-  background: rgb(255 255 255 / 0.45);
-  border-color: rgb(255 255 255 / 0.8);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-}
-
-.reminder-list { list-style: none; margin: 0; padding: 0; }
-.reminder-list li {
-  display: flex;
-  flex-direction: column;
-  padding: 0.5em 0;
-  border-bottom: 1px solid var(--border);
-}
-.reminder-list li:last-child { border-bottom: 0; }
-.reminder-list span { color: var(--text-muted); font-size: 0.85em; }
-
-.email-body {
-  margin: 0.6em 0;
-  padding: 0.9em 1em;
-  background: var(--surface-alt);
-  border-radius: var(--radius-md);
-  font-family: inherit;
-  font-size: 0.9em;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
+.service-status {}
+.is-connected {}
+.switch-row {}
+.picker-group {}
+.accent-options {}
+.accent-option {}
+.mode-option {}
+.accent-swatch {}
+.mode-options {}
+.style-options {}
+.style-option {}
+.style-option-text {}
+.style-preview {}
+.is-glass {}
+.style-preview-panel {}
+.reminder-list {}
+.email-body {}

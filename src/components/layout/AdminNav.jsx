@@ -1,7 +1,7 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { useApp } from '../../context/AppContext.jsx';
-import { countAdminPending } from './Sidebar.jsx';
+import { countAdminPending } from '../../utils/pendingCounts.js';
 import Badge from '../common/Badge.jsx';
 import { useTerms } from '../../hooks/useTerms.js';
 

@@ -39,7 +39,7 @@ export default function SuperAdminCompanyRequestsPage() {
       {pending.length === 0 ? (
         <EmptyState title="Nothing to review" />
       ) : (
-        <ul style={{ listStyle: 'none', margin: '0 0 2em', padding: 0, display: 'flex', flexDirection: 'column', gap: '0.6em' }}>
+        <ul className="stack-list is-section">
           {pending.map((u) => (
             <li key={u.id} className="card">
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.6em', flexWrap: 'wrap' }}>
@@ -48,7 +48,7 @@ export default function SuperAdminCompanyRequestsPage() {
                   <Badge tone={u.proposedCompany.type === 'school' ? 'accent' : 'neutral'}>{termsFor(u.proposedCompany).Workspace}</Badge>
                   <p style={{ margin: '0.2em 0 0', color: 'var(--text-muted)', fontSize: '0.88em' }}>{u.proposedCompany.tagline}</p>
                   <p style={{ margin: '0.3em 0 0', fontSize: '0.9em' }}>{u.proposedCompany.description}</p>
-                  <p style={{ margin: '0.3em 0 0', fontSize: '0.8em', color: 'var(--text-faint)' }}>
+                  <p className="meta-line">
                     Registered by {u.name} ({u.email}){u.title ? `, ${u.title}` : ''}
                   </p>
                 </div>

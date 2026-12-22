@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext.jsx';
+import { firstName } from '../utils/people.js';
 
 export default function LoginForm() {
   const { login, pushToast } = useApp();
@@ -17,14 +18,14 @@ export default function LoginForm() {
       setError(result.error);
       return;
     }
-    pushToast(`Welcome back, ${result.user.name.split(' ')[0]}!`);
+    pushToast(`Welcome back, ${firstName(result.user.name)}!`);
     navigate('/');
   };
 
   return (
     <form onSubmit={handleSubmit} noValidate>
       <div className="field">
-        <label htmlFor="login-email">Work email</label>
+        <label htmlFor="login-email">Email</label>
         <input
           id="login-email"
           type="email"
@@ -47,7 +48,7 @@ export default function LoginForm() {
       </div>
 
       {error && (
-        <p role="alert" style={{ color: 'var(--danger)', fontSize: '0.9em' }}>{error}</p>
+        <p role="alert" className="form-error">{error}</p>
       )}
 
       <button type="submit" className="primary" style={{ width: '100%' }}>Log in</button>

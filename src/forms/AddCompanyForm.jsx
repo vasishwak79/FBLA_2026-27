@@ -79,7 +79,7 @@ export default function AddCompanyForm({ onSubmit, onCancel }) {
         </div>
       </fieldset>
 
-      {error && <p role="alert" style={{ color: 'var(--danger)', fontSize: '0.9em' }}>{error}</p>}
+      {error && <p role="alert" className="form-error">{error}</p>}
 
       <div className="page-actions">
         <button type="submit" className="primary">Add {type === 'school' ? 'school' : 'organization'}</button>

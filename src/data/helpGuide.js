@@ -33,7 +33,7 @@ export const HELP_ARTICLES = [
     title: 'Booking a room',
     keywords: ['room', 'book', 'booking', 'meeting room', 'conference', 'reserve', 'space'],
     answer:
-      'Go to Rooms in the left rail to see your company\'s rooms. Team managers and team leads can press "Request a room", pick the team, room, date, and times, and add a purpose. The company admin approves or denies the booking. Everyone can see their teams\' bookings and their status on the same page.',
+      'Go to Rooms in the sidebar to see your company\'s rooms. Team managers and team leads can press "Request a room", pick the team, room, date, and times, and add a purpose. The company admin approves or denies the booking. Everyone can see their teams\' bookings and their status on the same page.',
   },
   {
     id: 'join-team',
@@ -81,7 +81,7 @@ export const HELP_ARTICLES = [
     title: 'Group chats',
     keywords: ['chat', 'message', 'group', 'conversation', 'reply', 'draft'],
     answer:
-      'Open Chat in the left rail to see the groups you belong to. Managers and company admins can start a group and choose who is in it; anyone can leave a group. In any chat, "Draft reply" writes a suggested reply into your message box — read it and edit it, then press Send yourself.',
+      'Open Chat in the sidebar to see the groups you belong to. Managers and company admins can start a group and choose who is in it; anyone can leave a group. In any chat, "Draft reply" writes a suggested reply into your message box — read it and edit it, then press Send yourself.',
   },
   {
     id: 'questions',
@@ -89,7 +89,7 @@ export const HELP_ARTICLES = [
     title: 'Asking a question up the chain of command',
     keywords: ['question', 'ask', 'ask my manager', 'refer', 'escalate', 'chain of command', 'who do i ask', 'answer'],
     answer:
-      'Open Questions in the left rail and press "Ask a question". Choose what it is about (one of your teams, or something company-wide) and the form shows where it goes: a question about your team goes to that team\'s manager first, and anything company-wide, or anything from a manager, goes to the company admin. The person who gets it can answer it, or refer it up to the next level with a note; you are told each time it moves. After it is answered you can ask a follow-up or mark it resolved. Questions sent to you are on the "Sent to me" tab, and the Questions button shows how many are waiting on you.',
+      'Open Questions in the sidebar and press "Ask a question". Choose what it is about (one of your teams, or something company-wide) and the form shows where it goes: a question about your team goes to that team\'s manager first, and anything company-wide, or anything from a manager, goes to the company admin. The person who gets it can answer it, or refer it up to the next level with a note; you are told each time it moves. After it is answered you can ask a follow-up or mark it resolved. Questions sent to you are on the "Sent to me" tab, and the Questions button shows how many are waiting on you.',
   },
   {
     id: 'assistant',
@@ -104,7 +104,7 @@ export const HELP_ARTICLES = [
     title: 'Your personal planner',
     keywords: ['planner', 'to do', 'todo', 'task', 'personal', 'reminder for me'],
     answer:
-      'Planner in the left rail is private to you and not tied to any team. Pick a day and press "Add item" for a to-do or reminder, tick items off when done, and use the mail icon to email yourself a reminder.',
+      'Planner in the sidebar is private to you and not tied to any team. Pick a day and press "Add item" for a to-do or reminder, tick items off when done, and use the mail icon to email yourself a reminder.',
   },
   {
     id: 'reminders',
@@ -120,7 +120,7 @@ export const HELP_ARTICLES = [
     title: 'Notifications',
     keywords: ['notification', 'notifications', 'notify', 'bell', 'alert', 'unread', 'updates'],
     answer:
-      'The bell in the top bar shows how many unread notifications you have. You get one when something is waiting for you (a time-off request, a resource request, a team application, a question), when someone decides on something you asked for, and when you are added to a chat. Open the bell to see the latest ones and click one to go straight to it; "See all notifications" opens the full list, where you can show only unread ones, mark everything read, or clear the ones you have read. Opening the page a notification points to also marks it read.',
+      'The bell in the top bar shows how many unread notifications you have. You get one when something is waiting for you (a time-off request, a resource request, a team application, a question), when someone decides on something you asked for, and when you are added to a chat. Open the bell to see the latest ones and click one to go straight to it; "See all notifications" opens the full list, where you can show only unread ones, mark everything read, or clear the ones you have read. Opening the page a notification points to also marks it read. To get an email for each notification too, turn on "Email me my notifications" in Settings under Email reminders.',
   },
   {
     id: 'appearance',
@@ -158,7 +158,7 @@ export const HELP_ARTICLES = [
     title: 'Company admin approvals',
     keywords: ['approve', 'approvals', 'deny', 'pending', 'admin', 'review'],
     answer:
-      'Company admins use Admin in the left rail. Its tabs are Accounts (approve people and set roles), Teams (approve new teams), Resource requests (final decision after the manager forwards them), Rooms (approve bookings and add rooms), and Time off (managers\' own requests). Each tab shows how many items are waiting.',
+      'Company admins use Admin in the sidebar. Its tabs are Accounts (approve people and set roles), Teams (approve new teams), Resource requests (final decision after the manager forwards them), Rooms (approve bookings and add rooms), and Time off (managers\' own requests). Each tab shows how many items are waiting.',
   },
   {
     id: 'find-people',
@@ -166,7 +166,7 @@ export const HELP_ARTICLES = [
     title: 'Finding people, teams, and rooms',
     keywords: ['find', 'search', 'people', 'directory', 'who is', 'contact', 'coworker'],
     answer:
-      'Use the search box in the top bar to find people, teams, and rooms in your company. People in the left rail is the company directory, showing everyone\'s job title, role, and teams.',
+      'Use the search box in the top bar to find people, teams, and rooms in your company. People in the sidebar is the company directory, showing everyone\'s job title, role, and teams.',
   },
 ];
 

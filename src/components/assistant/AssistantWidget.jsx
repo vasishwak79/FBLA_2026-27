@@ -10,6 +10,7 @@ import {
 import { nextId } from '../../utils/id.js';
 import ActionCard from './ActionCard.jsx';
 import { useTerms } from '../../hooks/useTerms.js';
+import { firstName } from '../../utils/people.js';
 
 // Example requests, shown before the first message; only ones this person can actually use.
 const SUGGESTIONS = {
@@ -36,8 +37,8 @@ function greeting(name, canAct) {
     id: 'greeting',
     role: 'assistant',
     text: canAct
-      ? `Hi ${name.split(' ')[0]}! Ask me how anything in Commons works, or ask me to do things like booking a room, requesting time off, or adding to your planner. I'll fill it in and show you the details to confirm first.`
-      : `Hi ${name.split(' ')[0]}! I can explain how anything in Commons works. Open a chat and I can also draft a reply for you.`,
+      ? `Hi ${firstName(name)}! Ask me how anything in Commons works, or ask me to do things like booking a room, requesting time off, or adding to your planner. I'll fill it in and show you the details to confirm first.`
+      : `Hi ${firstName(name)}! I can explain how anything in Commons works. Open a chat and I can also draft a reply for you.`,
   };
 }
 

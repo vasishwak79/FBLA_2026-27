@@ -10,17 +10,7 @@ import { isWaitingOn } from '../../utils/questions.js';
 import BrandMark from '../common/BrandMark.jsx';
 import Avatar from '../common/Avatar.jsx';
 import { termsFor } from '../../utils/terms.js';
-
-/** Count everything waiting on this company's admin, for the Admin badge. */
-export function countAdminPending(state, companyId) {
-  return {
-    accounts: state.users.filter((u) => u.companyId === companyId && u.status === 'pending').length,
-    teams: state.teamRequests.filter((r) => r.companyId === companyId && r.status === 'pending').length,
-    requests: state.resourceRequests.filter((r) => r.companyId === companyId && r.status === 'pending_admin').length,
-    rooms: state.roomBookings.filter((b) => b.companyId === companyId && b.status === 'pending').length,
-    timeoff: state.leaveRequests.filter((l) => l.companyId === companyId && l.status === 'pending' && l.approverRole === 'admin').length,
-  };
-}
+import { countAdminPending, countPendingRegistrations } from '../../utils/pendingCounts.js';
 
 /** The app's navigation, in labeled groups. Shared by the sidebar and the phone tab bar. */
 export function useNavSections() {
@@ -28,7 +18,7 @@ export function useNavSections() {
   const terms = termsFor(companiesById[currentUser.companyId]);
 
   if (isSuperAdmin(currentUser)) {
-    const pendingCompanies = state.users.filter((u) => u.role === 'company_admin' && u.status === 'pending').length;
+    const pendingCompanies = countPendingRegistrations(state.users);
     return [{
       label: 'Platform',
       items: [
@@ -70,7 +60,7 @@ export function useNavSections() {
   return sections;
 }
 
-export function isNavItemActive(item, pathname) {
+function isNavItemActive(item, pathname) {
   return item.exact ? pathname === item.to : pathname.startsWith(item.match || item.to);
 }
 

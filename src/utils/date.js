@@ -1,7 +1,7 @@
 // Date helpers shared by the team calendar and the personal planner.
 
 export const WEEKDAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-export const MONTH_LABELS = [
+const MONTH_LABELS = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
 ];
@@ -17,6 +17,13 @@ export function toISODate(date) {
 
 export function todayISO() {
   return toISODate(new Date());
+}
+
+/** "2026-11-14" + 3 -> "2026-11-17". */
+export function addDays(isoDate, days) {
+  const d = new Date(`${isoDate}T00:00:00`);
+  d.setDate(d.getDate() + days);
+  return toISODate(d);
 }
 
 /** Human-friendly date, e.g. "Tue, Sep 8". */
@@ -69,10 +76,6 @@ export function shiftMonth(anchorISO, delta) {
 export function monthLabel(anchorISO) {
   const d = new Date(`${anchorISO}T00:00:00`);
   return `${MONTH_LABELS[d.getMonth()]} ${d.getFullYear()}`;
-}
-
-export function isPastISO(isoDate) {
-  return isoDate < todayISO();
 }
 
 export function sortByDateThenTime(a, b, dateKey = 'date', timeKey = 'startTime') {

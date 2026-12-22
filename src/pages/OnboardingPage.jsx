@@ -7,6 +7,7 @@ import { LEAD_OPTIONS, getReminderPrefs } from '../utils/reminders.js';
 import AppearancePicker from '../components/common/AppearancePicker.jsx';
 import { useTerms } from '../hooks/useTerms.js';
 import { APP_NAME } from '../utils/terms.js';
+import { firstName } from '../utils/people.js';
 
 const ROLE_DESCRIPTIONS = {
   organization: {
@@ -43,7 +44,7 @@ export default function OnboardingPage() {
   if (!currentUser.needsOnboarding) return <Navigate to="/" replace />;
 
   const company = companiesById[currentUser.companyId];
-  const firstName = currentUser.name.split(' ')[0];
+  const myFirstName = firstName(currentUser.name);
 
   const finish = (prefsToSave) => {
     dispatch({ type: 'UPDATE_USER_PREFS', userId: currentUser.id, prefs: { ...prefsToSave, needsOnboarding: false } });
@@ -66,7 +67,7 @@ export default function OnboardingPage() {
       remindersEnabled,
       reminderLeadDays: leadDays,
     });
-    pushToast(`You're all set, ${firstName}!`);
+    pushToast(`You're all set, ${myFirstName}!`);
   };
 
   return (
@@ -74,7 +75,7 @@ export default function OnboardingPage() {
       <div className="auth-card onboarding-card">
         <div className="card">
           <p className="eyebrow" style={{ marginBottom: '0.3em' }}>Welcome to {company?.name || APP_NAME}</p>
-          <h1 style={{ fontSize: '1.4em' }}>Let's get you set up, {firstName}</h1>
+          <h1 style={{ fontSize: '1.4em' }}>Let's get you set up, {myFirstName}</h1>
 
           <ol className="signup-steps" aria-label="Setup progress">
             {STEPS.map((label, index) => (
@@ -146,7 +147,7 @@ export default function OnboardingPage() {
                     ))}
                   </select>
                 </div>
-                {error && <p role="alert" style={{ color: 'var(--danger)', fontSize: '0.9em' }}>{error}</p>}
+                {error && <p role="alert" className="form-error">{error}</p>}
               </>
             )}
 

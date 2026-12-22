@@ -46,7 +46,7 @@ export default function AdminRoomsPage() {
       {pendingBookings.length === 0 ? (
         <EmptyState title="Nothing to review" />
       ) : (
-        <ul style={{ listStyle: 'none', margin: '0 0 2em', padding: 0, display: 'flex', flexDirection: 'column', gap: '0.6em' }}>
+        <ul className="stack-list is-section">
           {pendingBookings.map((b) => (
             <li key={b.id} className="card">
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.6em', flexWrap: 'wrap' }}>
@@ -56,7 +56,7 @@ export default function AdminRoomsPage() {
                     {teamsById[b.teamId]?.name} · {formatFriendlyDate(b.date)} · {formatTimeRange(b.startTime, b.endTime)}
                   </p>
                   <p style={{ margin: '0.2em 0 0', fontSize: '0.88em' }}>{b.purpose}</p>
-                  <p style={{ margin: '0.3em 0 0', fontSize: '0.8em', color: 'var(--text-faint)' }}>Requested by {usersById[b.requestedBy]?.name || 'Unknown'}</p>
+                  <p className="meta-line">Requested by {usersById[b.requestedBy]?.name || 'Unknown'}</p>
                 </div>
                 <Badge tone={bookingStatusTone(b.status)}>{b.status}</Badge>
               </div>

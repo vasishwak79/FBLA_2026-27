@@ -92,7 +92,7 @@ export default function TeamMembersTab({ team, canManage, isManager }) {
           {pendingApplications.length === 0 ? (
             <EmptyState title="No applications waiting" />
           ) : (
-            <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '0.6em' }}>
+            <ul className="stack-list">
               {pendingApplications.map((r) => (
                 <li key={r.id} className="card" style={{ display: 'flex', justifyContent: 'space-between', gap: '0.6em', flexWrap: 'wrap' }}>
                   <div>

@@ -1,4 +1,4 @@
-// Teams pick an icon to represent themselves (see forms/TeamCustomizeForm.jsx).
+// Teams pick an icon to represent themselves (see forms/TeamPageForm.jsx).
 // We store a short string key in team.theme.icon rather than an emoji
 // character, and render it as a monochrome lucide icon in the team's accent
 // color. This keeps team identity legible and consistent instead of relying

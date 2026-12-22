@@ -12,6 +12,8 @@ import { getTeamIcon } from '../utils/teamIcons.js';
 import { isWaitingOn } from '../utils/questions.js';
 import { useTerms } from '../hooks/useTerms.js';
 import { getTeamPage } from '../utils/teamPage.js';
+import { firstName } from '../utils/people.js';
+import { countAdminPending, countPendingRegistrations } from '../utils/pendingCounts.js';
 
 export default function DashboardPage() {
   const { currentUser } = useApp();
@@ -51,11 +53,7 @@ function MemberDashboard() {
   ).length;
 
   const adminCounts = {
-    accounts: state.users.filter((u) => u.companyId === companyId && u.status === 'pending').length,
-    teams: state.teamRequests.filter((r) => r.companyId === companyId && r.status === 'pending').length,
-    resource: state.resourceRequests.filter((r) => r.companyId === companyId && r.status === 'pending_admin').length,
-    rooms: state.roomBookings.filter((b) => b.companyId === companyId && b.status === 'pending').length,
-    timeoff: state.leaveRequests.filter((l) => l.companyId === companyId && l.status === 'pending' && l.approverRole === 'admin').length,
+    ...countAdminPending(state, companyId),
     questions: state.questions.filter((q) => isWaitingOn(q, currentUser)).length,
   };
 
@@ -77,7 +75,7 @@ function MemberDashboard() {
       <section className="hero-banner" aria-labelledby="welcome-heading">
         <div>
           <p className="hero-date">{formatFullDate(todayISO())}</p>
-          <h1 id="welcome-heading">Welcome back, {currentUser.name.split(' ')[0]}</h1>
+          <h1 id="welcome-heading">Welcome back, {firstName(currentUser.name)}</h1>
           <p>{companiesById[companyId]?.name} · here's what's happening across your teams.</p>
         </div>
         <nav className="hero-actions" aria-label="Quick links">
@@ -129,7 +127,7 @@ function MemberDashboard() {
             </Link>
             <Link to="/admin/requests" className="card" style={{ textDecoration: 'none' }}>
               <p style={{ margin: 0, color: 'var(--text-muted)' }}>Resource requests</p>
-              <h3 style={{ margin: '0.2em 0 0' }}><CountUp value={adminCounts.resource} /></h3>
+              <h3 style={{ margin: '0.2em 0 0' }}><CountUp value={adminCounts.requests} /></h3>
             </Link>
             <Link to="/admin/rooms" className="card" style={{ textDecoration: 'none' }}>
               <p style={{ margin: 0, color: 'var(--text-muted)' }}>Room bookings</p>
@@ -155,7 +153,7 @@ function MemberDashboard() {
           {myTeams.length === 0 ? (
             <EmptyState title={`No ${terms.groups} yet`} action={<Link to="/teams">Browse {terms.groups}</Link>} />
           ) : (
-            <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '0.6em' }}>
+            <ul className="stack-list">
               {myTeams.map((team) => {
                 const TeamIcon = getTeamIcon(team.theme?.icon);
                 return (
@@ -222,7 +220,7 @@ function MemberDashboard() {
               action={myTeamIds.length === 0 ? <Link to="/teams">Browse teams</Link> : null}
             />
           ) : (
-            <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '0.6em' }}>
+            <ul className="stack-list">
               {upcomingTeamEvents.map((event) => {
                 const team = state.teams.find((t) => t.id === event.teamId);
                 return (
@@ -252,7 +250,7 @@ function MemberDashboard() {
               action={<Link to="/planner">Open planner</Link>}
             />
           ) : (
-            <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '0.6em' }}>
+            <ul className="stack-list">
               {upcomingPlannerItems.map((item) => (
                 <li key={item.id} className="card">
                   <strong>{item.title}</strong>
@@ -271,7 +269,7 @@ function MemberDashboard() {
 
 function SuperAdminOverview() {
   const { state } = useApp();
-  const pendingSignups = state.users.filter((u) => u.role === 'company_admin' && u.status === 'pending').length;
+  const pendingSignups = countPendingRegistrations(state.users);
 
   return (
     <div>

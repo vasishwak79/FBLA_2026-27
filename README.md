@@ -236,39 +236,65 @@ first load, so any accounts created by signing up before this change are gone.
 ## Project structure
 
 ```
+index.html                Page shell; applies the saved theme before React loads
+vite.config.js            Dev server, plus the /api/assistant middleware
+server/
+  assistantApi.js         POST /api/assistant — calls Google Gemini with the key from .env.local
 src/
   main.jsx                Entry point
   App.jsx                 Route definitions
   index.css               Stylesheet entry point — just @imports src/styles/*
-  styles/                 One CSS file per concern (variables, base, buttons,
-                          forms, cards, layout, sidebar, overlays,
-                          tables-tabs, calendar, auth, chat, settings, landing,
-                          shell, assistant, notifications, questions, polish,
-                          appearance, responsive)
-  context/AppContext.jsx  State store, actions, localStorage persistence
-  data/seedData.js         Seed/demo data
-  utils/                  terms.js (school vs. company words), teamPage.js (page templates
-                          and sections), plus date, permission, theme, id, icon, email,
-                          and reminder helpers;
-                          chainOfCommand.js (who is above whom), questions.js,
-                          notifications.js (who gets notified about what)
-  hooks/                  useReminders (email + on-open digest), useAssistant (assistant context),
-                          useNotifications (the signed-in person's notifications)
-  data/helpGuide.js       The assistant's help articles (used by the AI and the offline helper)
-server/
-  assistantApi.js         POST /api/assistant — calls Google Gemini with the key from .env.local
+  styles/                 One CSS file per concern (variables, themes, base, buttons,
+                          forms, layout, shell, cards, overlays, tables-tabs, calendar,
+                          auth, chat, settings, landing, assistant, notifications,
+                          questions, team-page, polish, motion, appearance, responsive)
+  context/
+    AppContext.jsx        React provider: session, toasts, appearance, and the
+                          functions pages call (login, signup, …)
+    appStore.js           The data itself: seed state, saving to localStorage, and
+                          the reducer that every action goes through
+  data/
+    seedData.js           Seed/demo data
+    helpGuide.js          The assistant's help articles (used by the AI and the offline helper)
+    assistantTools.js     The actions the assistant can suggest (Gemini function declarations)
+  utils/                  Plain functions, no React:
+                          terms.js (school vs. company words), teamPage.js (page templates
+                          and sections), chainOfCommand.js (who is above whom),
+                          questions.js, notifications.js (who gets notified about what),
+                          pendingCounts.js (approval badges), people.js (names),
+                          assistantActions.js (checks before the assistant acts),
+                          plus date, permission, session, theme, motion, id, icon,
+                          email, and reminder helpers
+  hooks/                  useReminders (email + on-open digest), useNotificationEmails,
+                          useNotifications, useAssistant, useTerms, useRevealOnScroll
   routes/                 Route guards (ProtectedRoute, CompanyAdminRoute, SuperAdminRoute)
   components/
-    layout/                App shell, top bar, app rail, global search, admin tabs
-    common/                Modal, Badge, Avatar, EmptyState, ToastRegion, ThemeToggle
-    calendar/              Shared month-view calendar grid
-    team/                  Team/club tabs (Home, Calendar, Members, Requests, Edit page);
-                           team/page/ renders page templates and edits sections
-    questions/             Chain-of-command path and question conversation timeline
-    notifications/         Notification list shared by the bell panel and the page
+    layout/               App shell, sidebar, top bar, global search, notification bell,
+                          session timeout, mobile tab bar, admin tabs
+    common/               Modal, Badge, Avatar, EmptyState, ToastRegion, ThemeToggle,
+                          AppearancePicker, CountUp, BrandMark
+    assistant/            The assistant panel and its confirm-before-acting cards
+    calendar/             Shared month-view calendar grid
+    team/                 Team/club tabs (Home, Calendar, Members, Requests, Edit page);
+                          team/page/ renders page templates and edits sections
+    questions/            Chain-of-command path and question conversation timeline
+    notifications/        Notification list shared by the bell panel and the page
   forms/                  One file per input form
   pages/                  One file per route/page
 ```
+
+## Email notifications
+
+In **Settings → Email reminders**, anyone can turn on **"Email me my
+notifications"**. Then every notification (something waiting for their
+approval, a decision on their request, a question that moves) is also emailed
+to them the moment it happens, through the same email service as reminders
+(`src/hooks/useNotificationEmails.js`). Without an email service connected,
+the emails are kept in the Settings outbox as previews.
+
+The demo data can include the presenter's own account, a company admin at
+Acme Robotics with this setting on: put `VITE_DEMO_EMAIL` (and
+`VITE_DEMO_NAME`) in `.env.local`, so the address never goes to GitHub.
 
 ## Email reminders
 

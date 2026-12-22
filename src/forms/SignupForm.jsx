@@ -67,7 +67,7 @@ export default function SignupForm({ organizations, onSubmitted }) {
   };
 
   const errorMessage = error && (
-    <p role="alert" style={{ color: 'var(--danger)', fontSize: '0.9em' }}>{error}</p>
+    <p role="alert" className="form-error">{error}</p>
   );
   const submitLabel = { school: 'Join school', organization: 'Request to join', register: 'Submit for approval' }[path];
 

@@ -47,14 +47,14 @@ export default function TeamRequestsTab({ team, membership, isManager }) {
       {requests.length === 0 ? (
         <EmptyState title="No requests yet" />
       ) : (
-        <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '0.6em' }}>
+        <ul className="stack-list">
           {requests.map((r) => (
             <li key={r.id} className="card">
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5em', flexWrap: 'wrap' }}>
                 <div>
                   <strong>{r.item}</strong> <span style={{ color: 'var(--text-muted)' }}>× {r.quantity}</span>
                   <p style={{ margin: '0.2em 0 0', fontSize: '0.88em' }}>{r.reason}</p>
-                  <p style={{ margin: '0.3em 0 0', fontSize: '0.8em', color: 'var(--text-faint)' }}>
+                  <p className="meta-line">
                     Requested by {usersById[r.requestedBy]?.name || 'Unknown'} on {r.createdAt}
                   </p>
                 </div>

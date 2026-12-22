@@ -9,10 +9,11 @@
 // exactly the same way.
 
 import { nextId } from './id.js';
-import { todayISO, toISODate, formatFriendlyDate, formatDateRange } from './date.js';
+import { todayISO, addDays, formatFriendlyDate, formatDateRange } from './date.js';
 import { canManageTeamContent, teamRoleLabel } from './permissions.js';
 import { getChainOfCommand, getCompanyAdmins, getTeamManagerIds } from './chainOfCommand.js';
 import { termsFor } from './terms.js';
+import { withArticle } from './people.js';
 
 const LEAVE_LABELS = { vacation: 'Vacation', sick: 'Sick leave', personal: 'Personal' };
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -39,20 +40,13 @@ function cleanDate(value) {
 }
 
 /** "14:30" -> "2:30 PM" in the person's own format. */
-export function formatClock(time) {
+function formatClock(time) {
   if (!time) return '';
   const [hours, minutes] = time.split(':').map(Number);
   return new Date(2000, 0, 1, hours, minutes).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 }
 
 const nameList = (users) => users.map((u) => u.name).join(' or ');
-const withArticle = (word) => `${/^[aeiou]/i.test(word) ? 'an' : 'a'} ${word}`;
-
-function addDays(iso, days) {
-  const d = new Date(`${iso}T00:00:00`);
-  d.setDate(d.getDate() + days);
-  return toISODate(d);
-}
 
 // --- What the assistant knows about this person -----------------------------
 

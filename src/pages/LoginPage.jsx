@@ -2,13 +2,14 @@ import React, { useEffect } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext.jsx';
 import LoginForm from '../forms/LoginForm.jsx';
-import { DEMO_PASSWORD } from '../data/seedData.js';
+import { DEMO_PASSWORD, PRESENTER } from '../data/seedData.js';
 import ThemeToggle from '../components/common/ThemeToggle.jsx';
 import { describeSignOut } from '../utils/session.js';
 
 const DEMO_ACCOUNTS = [
   { label: 'Super Admin (platform owner)', email: 'owner@companyhub.example' },
   { label: 'Company Admin, Acme Robotics', email: 'maya.thompson@acmerobotics.example' },
+  { label: 'Company Admin, Acme (presenter, gets notification emails)', email: PRESENTER.email },
   { label: 'Manager, Acme Engineering', email: 'daniel.kim@acmerobotics.example' },
   { label: 'Employee and team lead, Acme', email: 'sofia.ramirez@acmerobotics.example' },
   { label: 'Employee, Acme', email: 'ethan.brooks@acmerobotics.example' },

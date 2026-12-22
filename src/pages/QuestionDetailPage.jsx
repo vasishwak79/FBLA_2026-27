@@ -5,7 +5,7 @@ import { useApp } from '../context/AppContext.jsx';
 import { describeChainRole } from '../utils/chainOfCommand.js';
 import { formatFullDate, toISODate } from '../utils/date.js';
 import {
-  QUESTION_STATUS, isWaitingOn, canSeeQuestion, canAnswer, referTarget, questionPathSteps,
+  questionBadge, isWaitingOn, canSeeQuestion, canAnswer, referTarget, questionPathSteps,
 } from '../utils/questions.js';
 import Modal from '../components/common/Modal.jsx';
 import Badge from '../components/common/Badge.jsx';
@@ -14,6 +14,7 @@ import QuestionThread from '../components/questions/QuestionThread.jsx';
 import QuestionReplyForm from '../forms/QuestionReplyForm.jsx';
 import ReferQuestionForm from '../forms/ReferQuestionForm.jsx';
 import { useTerms } from '../hooks/useTerms.js';
+import { firstName } from '../utils/people.js';
 
 /** /questions/:questionId — the thread, the path it has taken, and whatever you can do next. */
 export default function QuestionDetailPage() {
@@ -31,12 +32,8 @@ export default function QuestionDetailPage() {
   const waitingOnMe = isWaitingOn(question, currentUser);
   const target = waitingOnMe ? referTarget(state, question) : null;
   const team = teamsById[question.teamId];
-  const firstName = (user) => user?.name.split(' ')[0] || 'them';
-
-  let badge = QUESTION_STATUS[question.status];
-  if (question.status === 'open') {
-    badge = waitingOnMe ? { tone: 'warning', label: 'Waiting on you' } : { tone: 'info', label: `With ${holder?.name}` };
-  }
+  const askerFirstName = asker ? firstName(asker.name) : 'them';
+  const badge = questionBadge(question, waitingOnMe, holder?.name);
 
   const act = (action, message) => {
     dispatch({ ...action, questionId: question.id, by: currentUser.id });
@@ -74,7 +71,7 @@ export default function QuestionDetailPage() {
           <h2 id="question-answer-heading" className="question-section-title">Your answer</h2>
           <QuestionReplyForm
             id="question-answer"
-            label={`Answer ${firstName(asker)}`}
+            label={`Answer ${askerFirstName}`}
             submitLabel="Send answer"
             placeholder="Write your answer."
             onSubmit={(text) => act({ type: 'ANSWER_QUESTION', text }, `Answer sent to ${asker?.name}.`)}
@@ -87,7 +84,7 @@ export default function QuestionDetailPage() {
           </QuestionReplyForm>
           <p className="field-hint">
             {target
-              ? `Not yours to answer? Refer it up to ${target.name} (${describeChainRole(state, target.id, question.teamId)}). ${firstName(asker)} will see who has it.`
+              ? `Not yours to answer? Refer it up to ${target.name} (${describeChainRole(state, target.id, question.teamId)}). ${askerFirstName} will see who has it.`
               : "You're the top of the chain, so this one is yours to answer."}
           </p>
         </section>

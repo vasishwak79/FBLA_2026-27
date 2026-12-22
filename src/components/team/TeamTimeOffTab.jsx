@@ -44,7 +44,7 @@ export default function TeamTimeOffTab({ team, isManager }) {
       {leaves.length === 0 ? (
         <EmptyState title="No time off on the books" />
       ) : (
-        <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '0.6em' }}>
+        <ul className="stack-list">
           {leaves.map((leave) => {
             const person = usersById[leave.userId];
             const isMine = leave.userId === currentUser.id;

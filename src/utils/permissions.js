@@ -48,12 +48,3 @@ export function isCompanyAdmin(user) {
 export function canProposeTeam(user) {
   return !!user && (user.role === 'manager' || user.role === 'company_admin');
 }
-
-export function isApproved(user) {
-  return !!user && user.status === 'approved';
-}
-
-/** True if the given team belongs to the current user's own company. */
-export function isSameCompany(user, entity) {
-  return !!user && !!entity && user.companyId === entity.companyId;
-}

@@ -31,11 +31,12 @@ export default function SettingsPage() {
 
   const [email, setEmail] = useState(prefs.email);
   const [enabled, setEnabled] = useState(prefs.enabled);
+  const [notify, setNotify] = useState(prefs.notify);
   const [leadDays, setLeadDays] = useState(prefs.leadDays);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const hasUnsavedChanges = email !== prefs.email || enabled !== prefs.enabled || leadDays !== prefs.leadDays;
+  const hasUnsavedChanges = email !== prefs.email || enabled !== prefs.enabled || leadDays !== prefs.leadDays || notify !== prefs.notify;
   const windowText = prefs.leadDays === 0
     ? 'due today'
     : `from today through the next ${prefs.leadDays} day${prefs.leadDays === 1 ? '' : 's'}`;
@@ -60,7 +61,7 @@ export default function SettingsPage() {
     dispatch({
       type: 'UPDATE_USER_PREFS',
       userId: currentUser.id,
-      prefs: { reminderEmail: email.trim(), remindersEnabled: enabled, reminderLeadDays: leadDays },
+      prefs: { reminderEmail: email.trim(), remindersEnabled: enabled, reminderLeadDays: leadDays, emailNotifications: notify },
     });
     pushToast('Reminder settings saved.');
   };
@@ -168,6 +169,16 @@ export default function SettingsPage() {
           </div>
 
           <label className="switch-row">
+            <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} />
+            <span>
+              <strong>Email me my notifications</strong>
+              <span className="field-hint" style={{ display: 'block', marginTop: 0 }}>
+                The moment something needs you or is decided (approvals, questions, new events), you get an email as well as the bell.
+              </span>
+            </span>
+          </label>
+
+          <label className="switch-row">
             <input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
             <span>
               <strong>Email me a reminder digest</strong>
@@ -186,7 +197,7 @@ export default function SettingsPage() {
             </select>
           </div>
 
-          {error && <p role="alert" style={{ color: 'var(--danger)', fontSize: '0.9em' }}>{error}</p>}
+          {error && <p role="alert" className="form-error">{error}</p>}
 
           <div className="page-actions">
             <button type="submit" className="primary" disabled={!hasUnsavedChanges}>Save settings</button>
@@ -226,7 +237,7 @@ export default function SettingsPage() {
       {outbox.length === 0 ? (
         <EmptyState title="No emails yet" description="Reminders you send will be listed here." />
       ) : (
-        <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '0.6em' }}>
+        <ul className="stack-list">
           {outbox.map((entry) => {
             const badge = STATUS_BADGES[entry.status] || STATUS_BADGES.failed;
             return (

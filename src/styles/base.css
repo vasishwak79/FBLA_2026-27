@@ -1,55 +1,10 @@
 /* Global resets and bare-element defaults shared by every page. */
 
-* { box-sizing: border-box; }
-html, body, #root { height: 100%; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 1.55;
-  -webkit-font-smoothing: antialiased;
-}
+.subtitle {}
+.skip-link {}
 
-img { max-width: 100%; }
-
-a { color: var(--accent); }
-a:hover { color: var(--text); }
-
-h1, h2, h3, h4 {
-  margin: 0 0 0.4em;
-  line-height: 1.25;
-  font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-h1 { letter-spacing: -0.02em; }
-p { margin: 0 0 0.75em; max-width: 68ch; }
-
-.subtitle { max-width: 60ch; }
-
-button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
-
-:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.skip-link {
-  position: absolute;
-  left: -999px;
-  top: 0;
-  background: var(--accent);
-  color: var(--accent-contrast);
-  padding: 0.6em 1em;
-  border-radius: 0 0 var(--radius-sm) 0;
-  z-index: 200;
-}
-.skip-link:focus {
-  left: 0;
-}
-
+/* Kept: hides text visually but keeps it for screen readers. Removing this
+   makes 18 hidden labels show up on screen. */
 .sr-only {
   position: absolute;
   width: 1px; height: 1px;

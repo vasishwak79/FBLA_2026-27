@@ -1,110 +1,14 @@
-/* ---------------------------------------------------------------------------
-   Color themes. Teal is the default and lives in variables.css; every other
-   theme is selected with a data-accent attribute on <html> (set by
-   utils/theme.js) and only swaps the brand colors — backgrounds, text, and
-   status colors stay the same so every theme keeps the same contrast.
+/* Settings → Appearance (utils/theme.js) still sets these attributes on <html>.
+   A value is left off when it is the default (shown first), so style the
+   default on plain :root and the others with attribute selectors.
 
-   Each theme has a light version and a dark version. The dark version is
-   written twice, matching variables.css: once for "match my device" (the
-   media query) and once for an explicit dark choice. Those selectors are
-   more specific than the light one, so they win whenever dark is active.
+   data-theme       (none = follow device) | light | dark
+   data-accent      (none = teal) | indigo | forest | berry | sunset | graphite
+   data-surface     (none = solid) | glass
+   data-radius      (none = rounded) | sharp | round
+   data-density     (none = comfortable) | compact
+   data-text-size   (none = default) | small | large | xlarge
+   data-motion      (none = full) | reduced
 
-   Light accents were chosen so white button text on them stays at or above
-   a 4.5:1 contrast ratio. --brand-deep stays dark in both modes, because it
-   always carries white text (the logo, the home page banner).
---------------------------------------------------------------------------- */
-
-/* --- Indigo --- */
-:root[data-accent="indigo"] {
-  --accent: #4f52c4;
-  --accent-soft: #e6e7fa;
-  --brand-deep: #33357f;
-}
-@media (prefers-color-scheme: dark) {
-  :root[data-accent="indigo"]:not([data-theme="light"]) {
-    --accent: #9da2f8;
-    --accent-soft: #24264a;
-    --accent-contrast: #12132b;
-  }
-}
-:root[data-theme="dark"][data-accent="indigo"] {
-  --accent: #9da2f8;
-  --accent-soft: #24264a;
-  --accent-contrast: #12132b;
-}
-
-/* --- Forest --- */
-:root[data-accent="forest"] {
-  --accent: #2f7a1f;
-  --accent-soft: #e1f2da;
-  --brand-deep: #23511a;
-}
-@media (prefers-color-scheme: dark) {
-  :root[data-accent="forest"]:not([data-theme="light"]) {
-    --accent: #8bd472;
-    --accent-soft: #1b301a;
-    --accent-contrast: #0b1f08;
-  }
-}
-:root[data-theme="dark"][data-accent="forest"] {
-  --accent: #8bd472;
-  --accent-soft: #1b301a;
-  --accent-contrast: #0b1f08;
-}
-
-/* --- Berry --- */
-:root[data-accent="berry"] {
-  --accent: #a3247f;
-  --accent-soft: #f8e4f1;
-  --brand-deep: #6b1655;
-}
-@media (prefers-color-scheme: dark) {
-  :root[data-accent="berry"]:not([data-theme="light"]) {
-    --accent: #ec84cf;
-    --accent-soft: #361a2f;
-    --accent-contrast: #26061d;
-  }
-}
-:root[data-theme="dark"][data-accent="berry"] {
-  --accent: #ec84cf;
-  --accent-soft: #361a2f;
-  --accent-contrast: #26061d;
-}
-
-/* --- Sunset --- */
-:root[data-accent="sunset"] {
-  --accent: #b14a12;
-  --accent-soft: #fcebdf;
-  --brand-deep: #7c330c;
-}
-@media (prefers-color-scheme: dark) {
-  :root[data-accent="sunset"]:not([data-theme="light"]) {
-    --accent: #f5a06b;
-    --accent-soft: #3a2416;
-    --accent-contrast: #2b1205;
-  }
-}
-:root[data-theme="dark"][data-accent="sunset"] {
-  --accent: #f5a06b;
-  --accent-soft: #3a2416;
-  --accent-contrast: #2b1205;
-}
-
-/* --- Graphite --- */
-:root[data-accent="graphite"] {
-  --accent: #3d4b59;
-  --accent-soft: #e5e9ee;
-  --brand-deep: #252f39;
-}
-@media (prefers-color-scheme: dark) {
-  :root[data-accent="graphite"]:not([data-theme="light"]) {
-    --accent: #b0bfcd;
-    --accent-soft: #262d35;
-    --accent-contrast: #10161c;
-  }
-}
-:root[data-theme="dark"][data-accent="graphite"] {
-  --accent: #b0bfcd;
-  --accent-soft: #262d35;
-  --accent-contrast: #10161c;
-}
+   Example:  :root[data-theme="dark"] { ... }
+             @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { ... } } */

@@ -4,13 +4,12 @@ import Badge from '../components/common/Badge.jsx';
 import Avatar from '../components/common/Avatar.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
 import { useTerms } from '../hooks/useTerms.js';
+import { withArticle } from '../utils/people.js';
 
 // The roles an admin can hand out (employee/manager in a company,
 // student/teacher in a school). Admin rights themselves are not assignable
 // here, so an admin can't accidentally lock themselves out.
 const ASSIGNABLE_ROLES = ['employee', 'manager'];
-
-const withArticle = (word) => `${/^[aeiou]/i.test(word) ? 'an' : 'a'} ${word}`;
 
 export default function AdminAccountsPage() {
   const { state, dispatch, currentUser, companiesById, pushToast } = useApp();
@@ -79,7 +78,7 @@ export default function AdminAccountsPage() {
       {isSchool && pending.length === 0 ? null : pending.length === 0 ? (
         <EmptyState title="Nothing to review" description="All caught up!" />
       ) : (
-        <ul style={{ listStyle: 'none', margin: '0 0 2em', padding: 0, display: 'flex', flexDirection: 'column', gap: '0.6em' }}>
+        <ul className="stack-list is-section">
           {pending.map((u) => (
             <li key={u.id} className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75em' }}>
               <div className="person-row">

@@ -2,7 +2,8 @@
 // Pure functions only — sending lives in utils/emailService.js and the React
 // wiring in hooks/useReminders.js.
 
-import { todayISO, toISODate, formatFriendlyDate, formatTimeRange } from './date.js';
+import { todayISO, addDays, formatFriendlyDate, formatTimeRange } from './date.js';
+import { firstName } from './people.js';
 import { getUserMemberships } from './permissions.js';
 
 export const LEAD_OPTIONS = [
@@ -19,14 +20,9 @@ export function getReminderPrefs(user) {
   return {
     enabled: Boolean(user.remindersEnabled),
     email: user.reminderEmail || user.email,
+    notify: Boolean(user.emailNotifications),
     leadDays: Number.isInteger(user.reminderLeadDays) ? user.reminderLeadDays : 1,
   };
-}
-
-function addDays(iso, days) {
-  const d = new Date(`${iso}T00:00:00`);
-  d.setDate(d.getDate() + days);
-  return toISODate(d);
 }
 
 /** Planner item -> the common "reminder item" shape. The key changes if the date does, so a moved item reminds again. */
@@ -104,12 +100,11 @@ function describeItem(item) {
 const SIGN_OFF = '— Commons\nYou are getting this because email reminders are turned on in your Commons settings.';
 
 export function buildDigestEmail(user, items) {
-  const firstName = user.name.split(' ')[0];
   const count = items.length === 1 ? '1 thing' : `${items.length} things`;
   return {
     subject: `Commons reminder: ${count} coming up`,
     body: [
-      `Hi ${firstName},`,
+      `Hi ${firstName(user.name)},`,
       '',
       "Here is what's coming up for you:",
       '',
@@ -121,11 +116,10 @@ export function buildDigestEmail(user, items) {
 }
 
 export function buildSingleReminderEmail(user, item) {
-  const firstName = user.name.split(' ')[0];
   return {
     subject: `Reminder: ${item.title} — ${formatFriendlyDate(item.date)}`,
     body: [
-      `Hi ${firstName},`,
+      `Hi ${firstName(user.name)},`,
       '',
       'You asked for a reminder about:',
       '',
@@ -140,7 +134,7 @@ export function buildSingleReminderEmail(user, item) {
 export function buildTestEmail(user) {
   return {
     subject: 'Commons test email',
-    body: `Hi ${user.name.split(' ')[0]},\n\nThis is a test from your Commons settings. If you can read it, email reminders are working.\n\n— Commons`,
+    body: `Hi ${firstName(user.name)},\n\nThis is a test from your Commons settings. If you can read it, email reminders are working.\n\n— Commons`,
   };
 }
 

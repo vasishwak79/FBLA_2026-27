@@ -56,7 +56,7 @@ export default function RoomBookingForm({ terms, rooms, manageableTeams, onSubmi
         <textarea id="booking-purpose" required value={purpose} onChange={(e) => setPurpose(e.target.value)} placeholder={terms.kind === 'school' ? 'e.g. Weekly club meeting' : 'e.g. Weekly team standup'} />
       </div>
 
-      {error && <p role="alert" style={{ color: 'var(--danger)', fontSize: '0.9em' }}>{error}</p>}
+      {error && <p role="alert" className="form-error">{error}</p>}
 
       <div className="page-actions">
         <button type="submit" className="primary">Submit request</button>

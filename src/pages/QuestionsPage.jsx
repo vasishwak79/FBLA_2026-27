@@ -7,7 +7,7 @@ import { getChainOfCommand } from '../utils/chainOfCommand.js';
 import { nextId } from '../utils/id.js';
 import { formatRelativeTime } from '../utils/date.js';
 import {
-  QUESTION_STATUS, isWaitingOn, canSeeQuestion, questionRoutes, questionPathSteps, sortByUpdated,
+  questionBadge, isWaitingOn, canSeeQuestion, questionRoutes, questionPathSteps, sortByUpdated,
 } from '../utils/questions.js';
 import Modal from '../components/common/Modal.jsx';
 import Badge from '../components/common/Badge.jsx';
@@ -145,10 +145,7 @@ export default function QuestionsPage() {
 }
 
 function QuestionCard({ question, waitingOnMe, askerName, holderName, teamName, steps }) {
-  let badge = QUESTION_STATUS[question.status];
-  if (question.status === 'open') {
-    badge = waitingOnMe ? { tone: 'warning', label: 'Waiting on you' } : { tone: 'info', label: `With ${holderName}` };
-  }
+  const badge = questionBadge(question, waitingOnMe, holderName);
 
   return (
     <Link to={`/questions/${question.id}`} className="card question-card">

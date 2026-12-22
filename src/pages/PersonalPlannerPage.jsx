@@ -103,7 +103,7 @@ export default function PersonalPlannerPage() {
           {selectedDayItems.length === 0 ? (
             <EmptyState title="Nothing planned" description="Add something for this day." />
           ) : (
-            <ul style={{ listStyle: 'none', margin: '0 0 1.5em', padding: 0, display: 'flex', flexDirection: 'column', gap: '0.6em' }}>
+            <ul className="stack-list" style={{ margin: '0 0 1.5em' }}>
               {selectedDayItems.map((item) => (
                 <li key={item.id} className="card day-agenda-item">
                   <div>
@@ -144,7 +144,7 @@ export default function PersonalPlannerPage() {
           {upcomingItems.length === 0 ? (
             <EmptyState title="You're all caught up" />
           ) : (
-            <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '0.4em' }}>
+            <ul className="stack-list" style={{ gap: '0.4em' }}>
               {(showAllUpcoming ? upcomingItems : upcomingItems.slice(0, 5)).map((item) => (
                 <li key={item.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '0.4em 0', borderBottom: '1px solid var(--border)' }}>
                   <span>{item.title}</span>

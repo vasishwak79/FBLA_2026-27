@@ -108,7 +108,7 @@ export default function RoomBookingPage() {
           {relevantBookings.length === 0 ? (
             <EmptyState title="No bookings yet" />
           ) : (
-            <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '0.6em' }}>
+            <ul className="stack-list">
               {relevantBookings.map((b) => {
                 const room = roomsById[b.roomId];
                 const team = teamsById[b.teamId];

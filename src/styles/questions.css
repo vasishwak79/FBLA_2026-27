@@ -2,127 +2,26 @@
    (pages/QuestionsPage.jsx, pages/QuestionDetailPage.jsx), the chain path,
    and the conversation timeline (components/questions/). */
 
-/* Count on a tab, e.g. "Sent to me 2". */
-.tab-count {
-  display: inline-block;
-  min-width: 18px;
-  height: 18px;
-  margin-left: 0.45em;
-  padding: 0 5px;
-  border-radius: 999px;
-  background: var(--danger);
-  color: #ffffff;
-  font-size: 0.75em;
-  line-height: 18px;
-  text-align: center;
-}
-
-/* --- List --- */
-.question-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75em;
-}
-.question-card { display: block; color: var(--text); text-decoration: none; }
-.question-card:hover { color: var(--text); }
-.question-card-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: 0.5em 0.75em;
-}
-.question-card-subject { font-size: 1.02em; }
-.question-card-meta { margin: 0.25em 0 0.8em; font-size: 0.85em; color: var(--text-muted); }
-
-/* --- Chain path: who the question has been with, left to right --- */
-.chain-path {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.45em 0.2em;
-}
-.chain-step { display: flex; align-items: center; gap: 0.2em; min-width: 0; }
-.chain-arrow { flex-shrink: 0; color: var(--text-faint); }
-.chain-step-pill {
-  display: flex;
-  align-items: center;
-  gap: 0.5em;
-  min-width: 0;
-  padding: 0.3em 0.8em 0.3em 0.3em;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-}
-.chain-step-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
-.chain-step-name { font-size: 0.85em; font-weight: 600; }
-.chain-step-caption { font-size: 0.72em; color: var(--text-muted); }
-.chain-step.is-current .chain-step-pill {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  box-shadow: inset 0 0 0 1px var(--accent);
-}
-.chain-step.is-current .chain-step-caption { color: var(--text); }
-.chain-step.is-upcoming .chain-step-pill { border-style: dashed; background: transparent; }
-.chain-step.is-upcoming .avatar { opacity: 0.55; }
-.chain-step.is-upcoming .chain-step-name { color: var(--text-muted); }
-.chain-preview-label {
-  margin: 0 0 0.45em;
-  font-size: 0.88em;
-  font-weight: 600;
-  color: var(--text-muted);
-}
-
-/* --- Detail page --- */
-.question-section-title { margin: 0 0 0.75em; font-size: 0.95em; }
-
-.question-thread {
-  list-style: none;
-  margin: 0 0 1.25em;
-  padding: 0;
-}
-.thread-entry {
-  position: relative;
-  display: flex;
-  gap: 0.75em;
-  padding-bottom: 1.1em;
-}
-/* The line joining one entry's avatar to the next. */
-.thread-entry:not(:last-child)::before {
-  content: '';
-  position: absolute;
-  left: 15px;
-  top: 36px;
-  bottom: 4px;
-  width: 2px;
-  border-radius: 2px;
-  background: var(--border);
-}
-.thread-entry-main { flex: 1; min-width: 0; }
-.thread-entry-head { margin: 0.35em 0; font-size: 0.9em; color: var(--text-muted); }
-.thread-entry-head strong { color: var(--text); }
-.thread-entry-head time { margin-left: 0.5em; font-size: 0.9em; color: var(--text-faint); }
-.thread-entry-text {
-  margin: 0;
-  padding: 0.7em 0.9em;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.thread-entry.kind-answer .thread-entry-text { border-left: 3px solid var(--success); }
-.thread-entry-text.is-note {
-  background: var(--accent-soft);
-  border-color: transparent;
-  font-size: 0.9em;
-}
-.question-actions { margin-top: 0.5em; }
-.question-actions + .question-actions { margin-top: 1em; }
-.question-actions .field-hint { margin-bottom: 0; }
+.tab-count {}
+.question-list {}
+.question-card {}
+.question-card-top {}
+.question-card-subject {}
+.question-card-meta {}
+.chain-path {}
+.chain-step {}
+.chain-arrow {}
+.chain-step-pill {}
+.chain-step-text {}
+.chain-step-name {}
+.chain-step-caption {}
+.is-upcoming {}
+.chain-preview-label {}
+.question-section-title {}
+.question-thread {}
+.thread-entry {}
+.thread-entry-main {}
+.thread-entry-head {}
+.thread-entry-text {}
+.is-note {}
+.question-actions {}

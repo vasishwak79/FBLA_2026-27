@@ -152,7 +152,7 @@ export default function TeamCalendarTab({ team, canManage, isManager }) {
           )}
 
           {selectedDayEvents.length > 0 && (
-            <ul style={{ listStyle: 'none', margin: '0 0 1em', padding: 0, display: 'flex', flexDirection: 'column', gap: '0.6em' }}>
+            <ul className="stack-list" style={{ margin: '0 0 1em' }}>
               {selectedDayEvents.map((event) => (
                 <li key={event.id} className="card day-agenda-item">
                   <div>
@@ -185,7 +185,7 @@ export default function TeamCalendarTab({ team, canManage, isManager }) {
           {selectedDayLeaves.length > 0 && (
             <div className="card" style={{ marginBottom: '1em' }}>
               <h4 style={{ fontSize: '0.9em' }}>Out of office</h4>
-              <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '0.5em' }}>
+              <ul className="stack-list" style={{ gap: '0.5em' }}>
                 {selectedDayLeaves.map((leave) => (
                   <li key={leave.id} className="person-row">
                     <Avatar name={usersById[leave.userId]?.name} size="small" />
@@ -203,7 +203,7 @@ export default function TeamCalendarTab({ team, canManage, isManager }) {
           {upcomingEvents.length === 0 ? (
             <EmptyState title="No upcoming events" />
           ) : (
-            <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '0.4em' }}>
+            <ul className="stack-list" style={{ gap: '0.4em' }}>
               {upcomingEvents.map((event) => (
                 <li key={event.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '0.4em 0', borderBottom: '1px solid var(--border)' }}>
                   <span>{event.title}</span>

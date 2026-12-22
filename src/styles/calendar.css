@@ -1,79 +1,18 @@
 /* Month-view calendar grid, shared by the team calendar and the personal
    planner (see components/calendar/CalendarGrid.jsx). */
 
-.calendar-grid-wrap {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 1em;
-}
-.calendar-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1em;
-  margin-bottom: 0.75em;
-}
-.calendar-weekdays {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  text-align: center;
-  font-size: 0.75em;
-  color: var(--text-faint);
-  font-weight: 700;
-  margin-bottom: 0.35em;
-}
-.calendar-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 0.3em;
-}
-.calendar-day {
-  aspect-ratio: 1 / 1;
-  min-height: 44px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  padding: 0.3em 0.35em;
-  font-weight: 500;
-  transition: border-color 0.12s ease, background-color 0.12s ease;
-}
-.calendar-day:hover { border-color: var(--team-accent, var(--accent)); filter: none; }
-.calendar-day.is-weekend { background: var(--surface-alt); border-color: transparent; color: var(--text-faint); }
-.calendar-day.is-weekend:hover { border-color: var(--team-accent, var(--accent)); }
-.calendar-day.is-outside { opacity: 0.4; }
-.calendar-day.is-selected {
-  background: var(--team-accent-soft, var(--accent-soft));
-  border-color: var(--team-accent, var(--accent));
-}
-.calendar-day-num { font-size: 0.85em; line-height: 1.6; min-width: 1.6em; text-align: center; border-radius: 999px; }
-.calendar-day.is-today .calendar-day-num {
-  background: var(--team-accent, var(--accent));
-  color: var(--team-accent-contrast, var(--accent-contrast));
-  font-weight: 700;
-}
-.calendar-day-items { display: flex; gap: 2px; flex-wrap: wrap; justify-content: flex-start; }
-.calendar-day-dot {
-  width: 6px; height: 6px; border-radius: 50%;
-  background: var(--team-accent, var(--accent));
-  display: inline-block;
-}
-.calendar-day-dot.is-leave { background: var(--warning); border-radius: 2px; }
-.calendar-day-more { font-size: 0.6em; color: var(--text-faint); }
-
-.day-agenda {
-  margin-top: 1.25em;
-}
-.day-agenda-item {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.75em;
-  align-items: flex-start;
-}
-
-.calendar-legend { display: flex; gap: 1em; flex-wrap: wrap; margin-top: 0.75em; font-size: 0.8em; color: var(--text-muted); }
-.calendar-legend span { display: inline-flex; align-items: center; gap: 0.4em; }
+.calendar-grid-wrap {}
+.calendar-toolbar {}
+.calendar-weekdays {}
+.calendar-grid {}
+.calendar-day {}
+.is-weekend {}
+.is-outside {}
+.calendar-day-num {}
+.is-today {}
+.calendar-day-items {}
+.calendar-day-dot {}
+.is-leave {}
+.calendar-day-more {}
+.day-agenda-item {}
+.calendar-legend {}

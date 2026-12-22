@@ -40,6 +40,17 @@ export const seedCompanies = [
 // Every demo account uses the same password so it is easy to show judges.
 export const DEMO_PASSWORD = 'Welcome2026';
 
+// The presenter's own account: a company admin at Acme Robotics who gets an
+// email for every notification. The name and email come from .env.local
+// (VITE_DEMO_NAME, VITE_DEMO_EMAIL), so a real address is never committed to
+// GitHub; without them a placeholder is used.
+const env = import.meta.env || {};
+export const PRESENTER = {
+  id: 'user-presenter',
+  name: env.VITE_DEMO_NAME || 'Demo Presenter',
+  email: env.VITE_DEMO_EMAIL || 'presenter@acmerobotics.example',
+};
+
 // Internal ids are stable so teams, requests, chats, and time off below stay linked.
 export const seedUsers = [
   // --- Super admin: the platform owner. Not tied to any company. ---
@@ -64,6 +75,19 @@ export const seedUsers = [
     companyId: 'company-acme',
     status: 'approved',
     title: 'Head of Operations',
+  },
+  {
+    id: PRESENTER.id,
+    name: PRESENTER.name,
+    email: PRESENTER.email,
+    password: DEMO_PASSWORD,
+    role: 'company_admin',
+    companyId: 'company-acme',
+    status: 'approved',
+    title: 'Operations Director',
+    // Emailed the moment something needs them (see hooks/useNotificationEmails.js).
+    emailNotifications: true,
+    reminderEmail: PRESENTER.email,
   },
   {
     id: 'user-manager-acme-eng',

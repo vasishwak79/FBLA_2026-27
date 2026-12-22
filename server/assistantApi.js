@@ -169,7 +169,7 @@ async function callGemini({ apiKey, model, system, messages, tools }) {
 }
 
 /** Connect-style middleware for Vite's dev and preview servers. */
-export function createAssistantMiddleware(env) {
+function createAssistantMiddleware(env) {
   const apiKey = env.GEMINI_API_KEY || '';
   const primaryModel = env.GEMINI_MODEL || DEFAULT_MODEL;
   const fallbackModel = env.GEMINI_FALLBACK_MODEL || DEFAULT_FALLBACK_MODEL;

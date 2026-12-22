@@ -66,7 +66,7 @@ export default function CompanyDirectoryPage() {
                 </div>
                 <Badge tone={accountRoleTone(u.role)}>{u.role.replace('_', ' ')}</Badge>
                 {memberships.length > 0 && (
-                  <ul style={{ listStyle: 'none', margin: '0.6em 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: '0.25em' }}>
+                  <ul className="stack-list" style={{ margin: '0.6em 0 0', gap: '0.25em' }}>
                     {memberships.map((m) => (
                       <li key={m.id} style={{ fontSize: '0.85em', display: 'flex', justifyContent: 'space-between' }}>
                         <span>{teamsById[m.teamId]?.name}</span>

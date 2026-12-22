@@ -4,259 +4,41 @@
    See components/layout/{AppShell,Sidebar,TopBar,MobileTabBar,GlobalSearch}.jsx.
    The phone layout (slide-out menu, floating tab bar) is in responsive.css. */
 
-.app-shell {
-  display: grid;
-  grid-template-columns: 256px minmax(0, 1fr);
-  height: 100vh;
-}
-.app-content {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  height: 100vh;
-}
-
-/* --- Logo --- */
-.brand { display: flex; align-items: center; gap: 0.65em; min-width: 0; }
-.brand-logo {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: linear-gradient(140deg, var(--brand-deep), color-mix(in srgb, var(--brand-deep) 50%, var(--accent)));
-  color: #ffffff;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 2px 6px -2px rgb(0 0 0 / 0.35);
-}
-.brand-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
-.brand-name { font-family: var(--font-display); font-weight: 700; font-size: 1.05em; letter-spacing: -0.01em; color: var(--text); }
-.brand-subtitle {
-  font-size: 0.75em;
-  color: var(--text-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* --- Sidebar --- */
-.app-sidebar {
-  display: flex;
-  flex-direction: column;
-  gap: 1.1em;
-  min-height: 0;
-  padding: 1em 0.8em 0.8em;
-  background: var(--sidebar-bg);
-  border-right: 1px solid var(--border);
-  overflow-y: auto;
-}
-.sidebar-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5em; padding: 0.15em 0.35em; }
-.sidebar-brand { min-width: 0; text-decoration: none; border-radius: var(--radius-sm); }
-.sidebar-close { display: none; }
-
-.sidebar-nav { display: flex; flex-direction: column; gap: 1em; flex: 1; }
-.nav-section ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-.nav-section-label {
-  margin: 0 0 0.35em;
-  padding: 0 0.75em;
-  font-size: 0.7em;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-faint);
-}
-.nav-link {
-  display: flex;
-  align-items: center;
-  gap: 0.75em;
-  padding: 0.55em 0.75em;
-  border-radius: var(--radius-sm);
-  color: var(--text-muted);
-  font-weight: 600;
-  font-size: 0.93em;
-  text-decoration: none;
-  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
-}
-.nav-link:hover { background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text); }
-.nav-link.is-active {
-  background: var(--sidebar-active);
-  color: var(--text);
-  box-shadow: var(--shadow-sm), 0 0 0 1px color-mix(in srgb, var(--border) 70%, transparent);
-}
-.nav-link svg { flex-shrink: 0; }
-.nav-link.is-active svg { color: var(--accent); }
-.nav-badge {
-  margin-left: auto;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--accent-contrast);
-  font-size: 0.72em;
-  font-weight: 700;
-  line-height: 20px;
-  text-align: center;
-}
-
-/* Your profile card at the bottom of the sidebar. */
-.sidebar-user {
-  display: flex;
-  align-items: center;
-  gap: 0.6em;
-  padding: 0.6em;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-}
-.sidebar-user-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
-.sidebar-user-text strong { font-size: 0.88em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sidebar-user-text span { font-size: 0.75em; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sidebar-icon-link {
-  display: inline-flex;
-  padding: 0.45em;
-  border-radius: var(--radius-sm);
-  color: var(--text-muted);
-  line-height: 0;
-}
-.sidebar-icon-link:hover { background: var(--surface-alt); color: var(--text); }
-.sidebar-user button.ghost { border-color: transparent; color: var(--text-muted); }
-.sidebar-user button.ghost:hover { color: var(--text); }
-
-/* --- Toolbar above each page --- */
-.app-topbar {
-  position: relative;
-  z-index: 30;
-  display: flex;
-  align-items: center;
-  gap: 0.75em;
-  padding: 0.7em clamp(1em, 3vw, 2.25em);
-  border-bottom: 1px solid var(--border);
-  background: var(--toolbar-bg);
-}
-.topbar-menu, .topbar-brand { display: none; }
-.topbar-brand { text-decoration: none; border-radius: var(--radius-sm); }
-.topbar-spacer { flex: 1; }
-.topbar-actions { display: flex; align-items: center; gap: 0.25em; margin-left: auto; }
-.app-topbar button.ghost.icon-btn {
-  border-color: transparent;
-  border-radius: 999px;
-  padding: 0.55em;
-  color: var(--text-muted);
-}
-.app-topbar button.ghost.icon-btn:hover { background: var(--surface-alt); color: var(--text); }
-
-/* --- Global search --- */
-.global-search {
-  position: relative;
-  flex: 1;
-  max-width: 460px;
-}
-.global-search > svg {
-  position: absolute;
-  left: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--text-faint);
-  pointer-events: none;
-}
-.global-search input {
-  width: 100%;
-  height: 38px;
-  padding: 0 0.9em 0 2.3em;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text);
-}
-.global-search input::placeholder { color: var(--text-faint); }
-.search-results {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  right: 0;
-  margin: 0;
-  padding: 0.35em;
-  list-style: none;
-  background: var(--surface);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
-  max-height: 360px;
-  overflow-y: auto;
-}
-.search-result {
-  display: flex;
-  align-items: center;
-  gap: 0.6em;
-  width: 100%;
-  padding: 0.5em 0.6em;
-  background: transparent;
-  border-radius: var(--radius-sm);
-  text-align: left;
-  font-weight: 400;
-}
-.search-result:hover, .search-result:focus-visible { background: var(--surface-alt); filter: none; }
-.search-result-kind { margin-left: auto; font-size: 0.75em; color: var(--text-faint); }
-.search-empty { padding: 0.6em; color: var(--text-muted); font-size: 0.9em; }
-
-/* --- Page area --- */
-.app-main {
-  flex: 1;
-  overflow-y: auto;
-  padding: 1.75em clamp(1em, 3vw, 2.25em) 2.5em;
-  min-width: 0;
-}
-
-/* --- Phone tab bar (only shown on small screens; see responsive.css) --- */
-.tab-bar { display: none; }
-.sidebar-backdrop { display: none; }
-
-/* --- Avatar --- */
-.avatar {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  color: #ffffff;
-  font-size: 0.75em;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
-.avatar.is-large { width: 44px; height: 44px; font-size: 0.95em; }
-.avatar.is-small { width: 24px; height: 24px; font-size: 0.62em; }
-
-/* --- Section sub-navigation (admin area): a row of pills --- */
-.subnav {
-  display: flex;
-  gap: 0.35em;
-  margin-bottom: 1.5em;
-  overflow-x: auto;
-  padding-bottom: 2px;
-}
-.subnav a {
-  display: flex;
-  align-items: center;
-  gap: 0.45em;
-  padding: 0.5em 0.95em;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text-muted);
-  font-weight: 600;
-  font-size: 0.9em;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.subnav a:hover { color: var(--text); border-color: var(--text-faint); }
-.subnav a.is-active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-contrast);
-}
-.subnav a.is-active .badge { background: rgb(255 255 255 / 0.22); color: inherit; }
+.app-shell {}
+.app-content {}
+.brand {}
+.brand-logo {}
+.brand-text {}
+.brand-name {}
+.brand-subtitle {}
+.app-sidebar {}
+.sidebar-top {}
+.sidebar-brand {}
+.sidebar-close {}
+.sidebar-nav {}
+.nav-section {}
+.nav-section-label {}
+.nav-link {}
+.is-active {}
+.nav-badge {}
+.sidebar-user {}
+.sidebar-user-text {}
+.sidebar-icon-link {}
+.app-topbar {}
+.topbar-menu {}
+.topbar-brand {}
+.topbar-spacer {}
+.topbar-actions {}
+.global-search {}
+.search-results {}
+.search-result {}
+.search-result-kind {}
+.search-empty {}
+.app-main {}
+.tab-bar {}
+.sidebar-backdrop {}
+.avatar {}
+.is-large {}
+.is-small {}
+.subnav {}
+.badge {}

@@ -10,6 +10,7 @@ import NewChatGroupForm from '../forms/NewChatGroupForm.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
 import Avatar from '../components/common/Avatar.jsx';
 import { useTerms } from '../hooks/useTerms.js';
+import { firstName } from '../utils/people.js';
 
 /** Handles both /chats (no group selected) and /chats/:groupId. */
 export default function ChatsPage() {
@@ -157,7 +158,7 @@ export default function ChatsPage() {
                 <NavLink to={`/chats/${g.id}`} className={({ isActive }) => `chat-group-link${isActive ? ' is-active' : ''}`}>
                   <span className="chat-group-name">{g.name}</span>
                   <span className="chat-group-preview">
-                    {last ? `${usersById[last.senderId]?.name.split(' ')[0]}: ${last.text}` : 'No messages yet'}
+                    {last ? `${firstName(usersById[last.senderId]?.name)}: ${last.text}` : 'No messages yet'}
                   </span>
                 </NavLink>
               </li>
