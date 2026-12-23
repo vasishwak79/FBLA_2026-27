@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useReducer, useState, useCallback } from 'react';
 import { nextId } from '../utils/id.js';
-import { readStoredAppearance, normalizeAppearance, applyAppearance, sameAppearance } from '../utils/theme.js';
+import { readStoredAppearance, normalizeAppearance, applyAppearance, saveGuestAppearance } from '../utils/theme.js';
 import { useNotificationEmails } from '../hooks/useNotificationEmails.js';
 import {
   restoreSession, startSession, endSession, parseSession, sessionDeadline, idleMinutesFor, SESSION_STORAGE_KEY,
@@ -154,27 +154,27 @@ export function AppProvider({ children }) {
   const teamsById = useMemo(() => Object.fromEntries(state.teams.map((t) => [t.id, t])), [state.teams]);
   const roomsById = useMemo(() => Object.fromEntries(state.rooms.map((r) => [r.id, r])), [state.rooms]);
 
-  // Appearance: the signed-in person's saved choice, or, when signed out,
-  // whatever this browser last used.
-  const [browserAppearance, setBrowserAppearance] = useState(readStoredAppearance);
+  // Appearance is personal: a signed-in person sees only their own saved look
+  // (the defaults until they choose one), so one person's theme never carries
+  // over to the next person on the same browser. Signed-out pages use this
+  // browser's separate guest look.
+  const [guestAppearance, setGuestAppearance] = useState(readStoredAppearance);
   const appearance = useMemo(
-    () => normalizeAppearance(currentUser?.appearance || browserAppearance),
-    [currentUser, browserAppearance]
+    () => normalizeAppearance(currentUser ? currentUser.appearance : guestAppearance),
+    [currentUser, guestAppearance]
   );
 
   useEffect(() => {
     applyAppearance(appearance);
-    // Keep the browser's copy in step, so signing out leaves the look you were using.
-    setBrowserAppearance((prev) => (
-      sameAppearance(prev, appearance) ? prev : appearance
-    ));
   }, [appearance]);
 
   const setAppearance = useCallback((patch) => {
     const next = normalizeAppearance({ ...appearance, ...patch });
-    setBrowserAppearance(next);
     if (currentUser) {
       dispatch({ type: 'UPDATE_USER_PREFS', userId: currentUser.id, prefs: { appearance: next } });
+    } else {
+      setGuestAppearance(next);
+      saveGuestAppearance(next);
     }
   }, [appearance, currentUser]);
 

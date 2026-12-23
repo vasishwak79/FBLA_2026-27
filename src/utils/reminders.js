@@ -5,6 +5,7 @@
 import { todayISO, addDays, formatFriendlyDate, formatTimeRange } from './date.js';
 import { firstName } from './people.js';
 import { getUserMemberships } from './permissions.js';
+import { getMyOpenTasks } from './tasks.js';
 
 export const LEAD_OPTIONS = [
   { value: 0, label: 'On the day itself' },
@@ -48,6 +49,17 @@ export function eventToReminder(event, team) {
   };
 }
 
+function taskToReminder(task, team) {
+  return {
+    key: `task:${task.id}:${task.dueDate}`,
+    date: task.dueDate,
+    time: '',
+    title: `Task due: ${task.title}`,
+    context: team?.name || '',
+    detail: task.description || '',
+  };
+}
+
 function leaveToReminder(leave) {
   return {
     key: `leave:${leave.id}:${leave.startDate}`,
@@ -72,6 +84,9 @@ export function collectUpcoming(state, user, leadDays, today = todayISO()) {
     ...state.events
       .filter((e) => myTeamIds.includes(e.teamId) && inWindow(e.date))
       .map((e) => eventToReminder(e, state.teams.find((t) => t.id === e.teamId))),
+    ...getMyOpenTasks(state, user.id)
+      .filter((t) => t.dueDate && inWindow(t.dueDate))
+      .map((t) => taskToReminder(t, state.teams.find((team) => team.id === t.teamId))),
     ...state.leaveRequests
       .filter((l) => l.userId === user.id && l.status === 'approved' && inWindow(l.startDate))
       .map(leaveToReminder),

@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Users, ClipboardCheck, DoorOpen, Plane, MessageSquare, MessageCircleQuestion, Bell, LayoutTemplate, ArrowRight, ArrowDown, Sparkles,
+  Users, ClipboardCheck, DoorOpen, ListTodo, MessageSquare, MessageCircleQuestion, Bell, LayoutTemplate, ArrowRight, ArrowDown, Sparkles,
 } from 'lucide-react';
 import ThemeToggle from '../components/common/ThemeToggle.jsx';
 import BrandMark from '../components/common/BrandMark.jsx';
@@ -11,7 +11,7 @@ const FEATURES = [
   {
     Icon: Users,
     title: 'Clubs, teams, and calendars',
-    text: 'At a school, students join clubs with a club code (some clubs also ask for an application). At a company, people join teams. Each one gets a member list and a shared calendar.',
+    text: 'At a school, students join clubs with a club code (some clubs also ask for an application). At a company, people join teams. Each one gets a member list and a shared calendar, and company teams can request time off on it.',
   },
   {
     Icon: LayoutTemplate,
@@ -26,12 +26,12 @@ const FEATURES = [
   {
     Icon: DoorOpen,
     title: 'Room booking',
-    text: 'See which rooms your school or company has, request one for a meeting, and track whether it was approved.',
+    text: 'See which rooms your school or company has, request one for a meeting, and track whether it was approved. Two bookings can never overlap.',
   },
   {
-    Icon: Plane,
-    title: 'Time off',
-    text: 'For organizations: pick a day on the team calendar and request leave. Approved days off show up for the whole team.',
+    Icon: ListTodo,
+    title: 'Task boards',
+    text: 'Drag tasks from To do to Done and watch each project’s progress. A task can ask for the equipment or room it needs, and shows who it’s waiting on.',
   },
   {
     Icon: MessageSquare,

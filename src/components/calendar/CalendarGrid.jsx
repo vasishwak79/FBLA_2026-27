@@ -57,7 +57,7 @@ export default function CalendarGrid({
               {dayItems.length > 0 && (
                 <span className="calendar-day-items">
                   {dayItems.slice(0, 3).map((item, i) => (
-                    <span key={i} className={`calendar-day-dot${item.kind === 'leave' ? ' is-leave' : ''}`}>{renderItem ? renderItem(item) : ''}</span>
+                    <span key={i} className={`calendar-day-dot${item.kind === 'leave' || item.kind === 'task' ? ` is-${item.kind}` : ''}`}>{renderItem ? renderItem(item) : ''}</span>
                   ))}
                   {dayItems.length > 3 && <span className="calendar-day-more">+{dayItems.length - 3}</span>}
                 </span>

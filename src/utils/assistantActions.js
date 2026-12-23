@@ -9,11 +9,12 @@
 // exactly the same way.
 
 import { nextId } from './id.js';
-import { todayISO, addDays, formatFriendlyDate, formatDateRange } from './date.js';
+import { todayISO, addDays, formatFriendlyDate, formatDateRange, formatClock } from './date.js';
 import { canManageTeamContent, teamRoleLabel } from './permissions.js';
 import { getChainOfCommand, getCompanyAdmins, getTeamManagerIds } from './chainOfCommand.js';
 import { termsFor } from './terms.js';
-import { withArticle } from './people.js';
+import { getInbox, inboxFacts } from './inbox.js';
+import { bookingConflicts } from './roomBookings.js';
 
 const LEAVE_LABELS = { vacation: 'Vacation', sick: 'Sick leave', personal: 'Personal' };
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -37,13 +38,6 @@ function cleanDate(value) {
   const date = text(value, 10);
   if (!ISO_DATE.test(date)) return '';
   return Number.isNaN(new Date(`${date}T00:00:00`).getTime()) ? '' : date;
-}
-
-/** "14:30" -> "2:30 PM" in the person's own format. */
-function formatClock(time) {
-  if (!time) return '';
-  const [hours, minutes] = time.split(':').map(Number);
-  return new Date(2000, 0, 1, hours, minutes).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 }
 
 const nameList = (users) => users.map((u) => u.name).join(' or ');
@@ -75,8 +69,12 @@ export function allowedActions(ctx) {
   return names;
 }
 
-/** Plain-text facts sent with each request, so the AI can use real ids and dates. */
-export function workspaceFacts(ctx) {
+/**
+ * Plain-text facts sent with each request, so the AI can use real ids and
+ * dates, and can answer "do I have any messages / pending requests?" from
+ * the person's inbox (utils/inbox.js).
+ */
+export function workspaceFacts(ctx, inbox = getInbox(ctx.state, ctx.user)) {
   const { state, user, teams, rooms, today } = ctx;
   const weekday = new Date(`${today}T00:00:00`).toLocaleDateString('en-US', { weekday: 'long' });
   const lines = [`TODAY: ${weekday} ${today}`];
@@ -105,6 +103,8 @@ export function workspaceFacts(ctx) {
     const room = rooms.find((r) => r.id === b.roomId);
     lines.push(`- ${room?.name || b.roomId} | ${b.date} | ${b.startTime}-${b.endTime} | ${b.status}`);
   });
+
+  lines.push(inboxFacts(inbox));
   return lines.join('\n');
 }
 
@@ -160,12 +160,12 @@ const PREPARE = {
     checkTimes(values.startTime, values.endTime, errors);
     if (!values.purpose) errors.push('Add a short purpose for the booking.');
 
-    // Same room, same day, overlapping times, not denied: worth knowing before asking.
+    // An approved booking blocks the time; another pending request is only worth a warning.
     if (room && values.date && values.startTime && values.endTime) {
-      ctx.state.roomBookings
-        .filter((b) => b.roomId === room.id && b.date === values.date && b.status !== 'denied'
-          && b.startTime < values.endTime && values.startTime < b.endTime)
-        .forEach((b) => warnings.push(`${room.name} already has ${withArticle(b.status)} booking from ${formatClock(b.startTime)} to ${formatClock(b.endTime)} that day.`));
+      const clash = bookingConflicts(ctx.state.roomBookings, values);
+      const span = (b) => `${formatClock(b.startTime)} to ${formatClock(b.endTime)}`;
+      clash.approved.forEach((b) => errors.push(`${room.name} is already booked from ${span(b)} that day. Pick another time or room.`));
+      clash.pending.forEach((b) => warnings.push(`Someone has already requested ${room.name} from ${span(b)} that day. Only one can be approved.`));
     }
 
     const admins = getCompanyAdmins(ctx.state.users, ctx.user.companyId);

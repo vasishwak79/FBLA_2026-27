@@ -2,13 +2,14 @@
 // server/assistantApi.js) and falls back to the offline helper whenever the
 // AI can't answer, so the assistant always says something useful.
 
-import { offlineHelpAnswer, offlineReplySuggestion, findHelpArticle } from './offlineAssistant.js';
+import { offlineHelpAnswer, offlineReplySuggestion, findHelpArticle, offlineInboxAnswer } from './offlineAssistant.js';
 
 const OFFLINE_REASONS = {
   not_configured: 'The AI service is not set up, so this answer comes from the built-in help guide.',
   rate_limited: 'The free AI limit has been reached for now, so this answer comes from the built-in help guide.',
   offline: 'The AI service could not be reached, so this answer comes from the built-in help guide.',
 };
+const DATA_NOTE = "Answered straight from your Commons data, since the AI service isn't available right now.";
 
 async function callAssistantApi(payload) {
   try {
@@ -29,15 +30,20 @@ async function callAssistantApi(payload) {
  * Ask a help question, or ask the assistant to do something. `messages` is
  * the conversation so far ([{ role: 'user' | 'assistant', text }]), ending
  * with the new question. `tools` names the actions this person may ask for
- * and `workspace` describes their teams and rooms (utils/assistantActions.js).
+ * and `workspace` describes their teams, rooms, and inbox
+ * (utils/assistantActions.js). `inbox` (utils/inbox.js) stays in the
+ * browser: it answers "any messages / pending requests?" if the AI can't.
  * Resolves to { text, action?, link?, source: 'ai' | 'offline', note? }, where
  * `action` is { name, args } for the app to show as a confirmation card.
  */
-export async function askForHelp({ messages, context, tools = [], workspace = '' }) {
+export async function askForHelp({ messages, context, tools = [], workspace = '', inbox = null }) {
   const result = await callAssistantApi({ mode: 'help', messages, context, tools, workspace });
   if (result.ok) return { text: result.text, action: result.action, source: 'ai' };
-  // Without the AI, point to the right page so the person can do it themselves.
   const question = messages[messages.length - 1]?.text || '';
+  // Questions about the person's own messages and requests don't need the AI.
+  const fromData = offlineInboxAnswer(question, inbox);
+  if (fromData) return { text: fromData.text, link: fromData.link, source: 'offline', note: DATA_NOTE };
+  // Otherwise, point to the right page so the person can do it themselves.
   return {
     text: offlineHelpAnswer(question),
     link: findHelpArticle(question)?.link || null,

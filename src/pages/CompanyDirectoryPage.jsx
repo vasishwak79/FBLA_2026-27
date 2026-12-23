@@ -1,15 +1,17 @@
 import React, { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
-import { getUserMemberships, teamRoleLabel } from '../utils/permissions.js';
+import { canBrowseTeams, getUserMemberships, teamRoleLabel } from '../utils/permissions.js';
 import { useTerms } from '../hooks/useTerms.js';
+import { useVisibleTeams } from '../hooks/useVisibleTeams.js';
 import Badge, { accountRoleTone, teamRoleTone } from '../components/common/Badge.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
 import Avatar from '../components/common/Avatar.jsx';
 
 export default function CompanyDirectoryPage() {
-  const { state, currentUser, companiesById, teamsById } = useApp();
+  const { state, currentUser, companiesById } = useApp();
   const terms = useTerms();
+  const visibleTeams = useVisibleTeams();
   const [query, setQuery] = useState('');
 
   const companyEmployees = useMemo(
@@ -30,7 +32,10 @@ export default function CompanyDirectoryPage() {
       <div className="page-header">
         <div>
           <h1>{terms.Workspace} Directory</h1>
-          <p className="subtitle">Everyone at {companiesById[currentUser.companyId]?.name}.</p>
+          <p className="subtitle">
+            Everyone at {companiesById[currentUser.companyId]?.name}
+            {canBrowseTeams(currentUser, terms) ? '.' : `, with the ${terms.groups} you have in common.`}
+          </p>
         </div>
       </div>
 
@@ -54,7 +59,9 @@ export default function CompanyDirectoryPage() {
       ) : (
         <div className="grid cols-3">
           {filtered.map((u) => {
-            const memberships = getUserMemberships(state.memberships, u.id);
+            const memberships = getUserMemberships(state.memberships, u.id)
+              .map((m) => ({ ...m, team: visibleTeams.find((t) => t.id === m.teamId) }))
+              .filter((m) => m.team);
             return (
               <div key={u.id} className="card">
                 <div className="person-row" style={{ marginBottom: '0.6em' }}>
@@ -64,12 +71,12 @@ export default function CompanyDirectoryPage() {
                     <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '0.9em' }}>{u.title || '—'}</p>
                   </div>
                 </div>
-                <Badge tone={accountRoleTone(u.role)}>{u.role.replace('_', ' ')}</Badge>
+                <Badge tone={accountRoleTone(u.role)}>{terms.roles[u.role] || u.role}</Badge>
                 {memberships.length > 0 && (
                   <ul className="stack-list" style={{ margin: '0.6em 0 0', gap: '0.25em' }}>
                     {memberships.map((m) => (
                       <li key={m.id} style={{ fontSize: '0.85em', display: 'flex', justifyContent: 'space-between' }}>
-                        <span>{teamsById[m.teamId]?.name}</span>
+                        <span>{m.team.name}</span>
                         <Badge tone={teamRoleTone(m.role)}>{teamRoleLabel(m.role, terms)}</Badge>
                       </li>
                     ))}

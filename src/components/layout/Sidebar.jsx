@@ -11,6 +11,7 @@ import BrandMark from '../common/BrandMark.jsx';
 import Avatar from '../common/Avatar.jsx';
 import { termsFor } from '../../utils/terms.js';
 import { countAdminPending, countPendingRegistrations } from '../../utils/pendingCounts.js';
+import { unreadMessageCount } from '../../utils/chatReads.js';
 
 /** The app's navigation, in labeled groups. Shared by the sidebar and the phone tab bar. */
 export function useNavSections() {
@@ -35,7 +36,7 @@ export function useNavSections() {
     {
       label: 'Collaborate',
       items: [
-        { to: '/chats', label: 'Chat', Icon: MessageSquare },
+        { to: '/chats', label: 'Chat', Icon: MessageSquare, badge: unreadMessageCount(state, currentUser), badgeLabel: 'unread' },
         { to: '/questions', label: 'Questions', Icon: MessageCircleQuestion, badge: questionsWaiting, badgeLabel: 'waiting on you' },
       ],
     },

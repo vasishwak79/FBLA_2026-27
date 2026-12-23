@@ -44,6 +44,13 @@ export function formatTimeRange(start, end) {
   return end ? `${start} – ${end}` : start;
 }
 
+/** "14:30" -> "2:30 PM", in the person's own clock format. */
+export function formatClock(time) {
+  if (!time) return '';
+  const [hours, minutes] = time.split(':').map(Number);
+  return new Date(2000, 0, 1, hours, minutes).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+}
+
 /** Build a 6x7 grid of ISO date strings for the calendar month containing `anchorISO`. */
 export function buildMonthGrid(anchorISO) {
   const anchor = new Date(`${anchorISO}T00:00:00`);

@@ -23,12 +23,14 @@ its own words and a few rules differ:
 | Account roles | Student, Teacher, School admin | Employee, Manager, Company admin |
 | Group roles | Member, Officer, Advisor | Member, Team lead, Manager |
 | Joining the workspace | Enter the **school code** at sign-up; you're in right away as a student | Pick the company; its admin approves you and sets your role |
-| Joining a group | The **club code** is required. A club can also ask for an **application** after the code, which the advisor approves | Enter the team's code, or apply and wait for the manager |
+| Joining a group | Press **Join with code** and enter the **club code**; there is no list to browse. A club can also ask for an **application** after the code, which the advisor approves | Pick a team, then enter its code, or apply and wait for the manager |
+| Who can see a group | Only its members and the school admin. A club you're not in never shows up on Clubs, in search, on people's cards, or by name in a room's schedule | Everyone at the company |
 | Time off | Not used | Request leave on the team calendar |
 
 The words live in one place, `src/utils/terms.js`, and screens ask for them
 with `useTerms()`. The school admin finds the school code on Admin >
-Accounts and can replace it with a new one.
+Accounts and can replace it with a new one. Who can see which clubs is one
+rule too: `getVisibleTeams()` in `src/utils/permissions.js`.
 
 ## Club and team pages
 
@@ -45,8 +47,9 @@ officers/leads design on the **Edit page** tab, a bit like a Canvas page:
 - **Live preview** beside the form; nothing changes for visitors until
   **Save page**.
 
-Everyone sees the result on the club's **Home** tab, and at a school the
-newest announcements from your clubs also appear on your home page. Pages
+Everyone who can see the club or team sees the result on its **Home** tab,
+and at a school the newest announcements from your clubs also appear on your
+home page. Pages
 are stored on the team (`team.page`); see `src/utils/teamPage.js`.
 
 ## Roles
@@ -82,7 +85,20 @@ are stored on the team (`team.page`); see `src/utils/teamPage.js`.
 - **Resource requests** — employee → manager → company admin approval chain,
   with a visible history log.
 - **Room booking** — manager/lead requests, company admin approves. Rooms are
-  scoped per company.
+  scoped per company. A room can't be double-booked: the form lists what's
+  already on that day and suggests rooms that are free, requests that clash
+  with an approved booking are refused, and the admin sees which pending
+  requests overlap. Whoever booked a room, or the admin, can cancel it to free
+  the room. The rule is in `src/utils/roomBookings.js`.
+- **Task boards and projects** — every team and club has a Tasks tab with four
+  columns (To do, In progress, Review, Done). Managers and leads create and
+  assign tasks, set due dates and priorities, and group them into projects
+  with progress bars; members move their own tasks and comment. Cards can be
+  dragged, or moved with a menu that works by keyboard and touch. From a task
+  you can request the equipment or room it needs, and the card shows who that
+  request is waiting on until it's approved. Tasks assigned to you also show
+  up on Home, in your planner, in email reminders, and in the assistant's
+  answers. The rules are in `src/utils/tasks.js`.
 - **Time off** — pick a day on the team calendar and request leave. An
   employee's request goes to their manager; a manager's own request goes up
   the chain to the company admin. Approved time off shows on the team
@@ -98,7 +114,8 @@ are stored on the team (`team.page`); see `src/utils/teamPage.js`.
   built with.
 - **Personal planner** — private to each employee, unrelated to any team.
 - **Chats/Groups** — managers create group chats and add company members to
-  them.
+  them. Each chat, and the Chat link, shows how many messages you haven't
+  read yet; opening the chat marks them read.
 - **Questions up the chain of command** — ask a question about one of your
   teams (it goes to that team's manager) or about something company-wide (it
   goes to the company admin). The person who gets it answers it or refers it
@@ -160,6 +177,14 @@ are stored on the team (`team.page`); see `src/utils/teamPage.js`.
   can't approve anything, send chat messages, or change settings. The
   actions are defined in `src/data/assistantTools.js` and checked and carried
   out in `src/utils/assistantActions.js`.
+- **The assistant knows what's waiting for you** — ask "do I have any new
+  messages?", "any pending requests?", or "was my room approved?" and it
+  answers from your own data: unread chat messages, unread notifications,
+  your requests that are still waiting (and who has them), the latest
+  decisions, your unfinished tasks ("what tasks do I have this week?"), and
+  anything waiting for you to approve or answer, with the page where you can
+  handle it. Without the AI, these questions are still answered
+  straight from your data. The lists are built in `src/utils/inbox.js`.
 
 ## Tech stack
 
@@ -209,7 +234,9 @@ Every demo account uses the password **`Welcome2026`**.
 Club codes: FBLA **FBLA-LHS**, Robotics Club **BOTS-26** (also asks for an
 application), Art Club **ARTS-26**. The three clubs use different page
 templates (Spotlight, Bulletin board, and Document). To show a student
-joining, sign up with "Join my school" and the code LIONS-26.
+joining, sign up with "Join my school" and the code LIONS-26, then go to
+Clubs, press **Join with code**, and enter ARTS-26 (in right away) or BOTS-26
+(asks for an application, which Priya approves).
 
 Two accounts are waiting for approval so the approval steps can be shown:
 
@@ -227,6 +254,15 @@ To show questions moving up the chain of command:
   RoboCon ticket), with his note.
 - **Sofia Ramirez** has an answered question she can follow up on or mark
   resolved.
+
+To show the task boards:
+
+- **Ethan Brooks** (Acme Engineering) has a task waiting on his monitor
+  request. Log in as Daniel, then Maya, to approve the request and watch the
+  card change to "approved".
+- **Ava Johnson** (Lincoln High FBLA) is an officer, so she can create and
+  assign tasks; one of hers waits on the presentation boards.
+- Due dates count from the day the demo data is first loaded in a browser.
 
 Every demo account also starts with a few notifications that match this data.
 
@@ -247,7 +283,7 @@ src/
   styles/                 One CSS file per concern (variables, themes, base, buttons,
                           forms, layout, shell, cards, overlays, tables-tabs, calendar,
                           auth, chat, settings, landing, assistant, notifications,
-                          questions, team-page, polish, motion, appearance, responsive)
+                          questions, team-page, tasks, polish, motion, appearance, responsive)
   context/
     AppContext.jsx        React provider: session, toasts, appearance, and the
                           functions pages call (login, signup, …)
@@ -262,6 +298,9 @@ src/
                           and sections), chainOfCommand.js (who is above whom),
                           questions.js, notifications.js (who gets notified about what),
                           pendingCounts.js (approval badges), people.js (names),
+                          tasks.js (task board rules), roomBookings.js (room clashes),
+                          chatReads.js (unread chat messages), inbox.js (what's
+                          waiting for someone, for the assistant),
                           assistantActions.js (checks before the assistant acts),
                           plus date, permission, session, theme, motion, id, icon,
                           email, and reminder helpers
@@ -275,7 +314,8 @@ src/
                           AppearancePicker, CountUp, BrandMark
     assistant/            The assistant panel and its confirm-before-acting cards
     calendar/             Shared month-view calendar grid
-    team/                 Team/club tabs (Home, Calendar, Members, Requests, Edit page);
+    tasks/                Task cards, the project strip, and the task dialog
+    team/                 Team/club tabs (Home, Calendar, Tasks, Members, Requests, Edit page);
                           team/page/ renders page templates and edits sections
     questions/            Chain-of-command path and question conversation timeline
     notifications/        Notification list shared by the bell panel and the page
@@ -354,9 +394,13 @@ model is busy, over its free limit, or renamed, automatically retries with
 assistant stops answering, check the model list in Google AI Studio.
 
 What gets sent to Google: the question and recent conversation in the
-assistant panel, plus a short list of your teams, your company's rooms, and
-the next two weeks of room bookings (so it can fill in requests), or, for
-"Draft reply", the last 15 messages of that chat.
+assistant panel, plus a short summary of your workspace: your teams, your
+company's rooms, and the next two weeks of room bookings (so it can fill in
+requests), and what's waiting for you (your unread chat messages, shortened
+and at most three per chat, the titles of your unread notifications, and your
+pending requests and approvals, and the titles and due dates of your
+unfinished tasks). For "Draft reply", it's the last 15 messages
+of that chat.
 Free-tier requests may be used by Google to improve its products, so keep
 real private information out of demo data.
 

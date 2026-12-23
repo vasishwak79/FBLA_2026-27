@@ -12,6 +12,7 @@ import { teamRoleLabel } from './permissions.js';
 import { getCompanyAdmins, getTeamManagerIds } from './chainOfCommand.js';
 import { termsFor, termsForTeam } from './terms.js';
 import { nameOf, withArticle } from './people.js';
+import { taskLink } from './tasks.js';
 
 // Oldest notifications beyond this are dropped, so saved data stays small.
 const MAX_PER_USER = 40;
@@ -22,6 +23,14 @@ const termsOfUser = (state, userId) => termsOfCompany(state, state.users.find((u
 const teamNameOf = (state, teamId) => state.teams.find((t) => t.id === teamId)?.name || 'your team';
 const adminIdsOf = (state, companyId) => getCompanyAdmins(state.users, companyId).map((u) => u.id);
 const quote = (text) => `“${text}”`;
+
+/** "You've been given a task", for whoever it was assigned to. */
+const taskAssigned = (state, task, actorId) => notify([task.assigneeId], actorId, {
+  kind: 'task',
+  title: `${nameOf(state, actorId)} gave you a task: ${task.title}`,
+  body: [teamNameOf(state, task.teamId), task.dueDate && `due ${formatFriendlyDate(task.dueDate)}`].filter(Boolean).join(', '),
+  link: taskLink(task),
+});
 
 /** The same notification for each recipient, minus the person who caused it. */
 function notify(userIds, actorId, note) {
@@ -237,6 +246,22 @@ const RULES = {
     });
   },
 
+  // Withdrawing a request that was still pending needs no announcement; giving up a booked room does.
+  CANCEL_ROOM_BOOKING: (action, before) => {
+    const booking = before.roomBookings.find((b) => b.id === action.bookingId);
+    if (!booking || booking.status !== 'approved') return [];
+    const room = before.rooms.find((r) => r.id === booking.roomId)?.name || 'a room';
+    const body = `${formatFriendlyDate(booking.date)}, ${booking.startTime}–${booking.endTime}`;
+    if (action.by === booking.requestedBy) {
+      return notify(adminIdsOf(before, booking.companyId), action.by, {
+        kind: 'event', title: `${nameOf(before, action.by)} canceled their booking for ${room}`, body, link: '/admin/rooms',
+      });
+    }
+    return notify([booking.requestedBy], action.by, {
+      kind: 'denied', title: `Your booking for ${room} was canceled`, body, link: '/rooms',
+    });
+  },
+
   // --- Chat ---
   CREATE_CHAT_GROUP: (action, before, after) => {
     const group = after.chatGroups[after.chatGroups.length - 1];
@@ -271,6 +296,39 @@ const RULES = {
       title: `Your time off was ${approved ? 'approved' : 'denied'}`,
       body: formatDateRange(leave.startDate, leave.endDate),
       link: `/teams/${leave.teamId}?tab=timeoff`,
+    });
+  },
+
+  // --- Task boards ---
+  ADD_TASK: (action, before, after) => taskAssigned(before, after.tasks[after.tasks.length - 1], action.by),
+
+  UPDATE_TASK: (action, before, after) => {
+    const previous = before.tasks.find((t) => t.id === action.taskId);
+    const task = after.tasks.find((t) => t.id === action.taskId);
+    return task && task.assigneeId !== previous.assigneeId ? taskAssigned(before, task, action.by) : [];
+  },
+
+  // Whoever created the task hears when it's ready to check and when it's finished.
+  MOVE_TASK: (action, before) => {
+    const task = before.tasks.find((t) => t.id === action.taskId);
+    if (!task || !['review', 'done'].includes(action.status)) return [];
+    const mover = nameOf(before, action.by);
+    return notify([task.createdBy], action.by, {
+      kind: action.status === 'done' ? 'approved' : 'task',
+      title: action.status === 'done' ? `${mover} finished ${quote(task.title)}` : `${mover} moved ${quote(task.title)} to Review`,
+      body: teamNameOf(before, task.teamId),
+      link: taskLink(task),
+    });
+  },
+
+  COMMENT_TASK: (action, before) => {
+    const task = before.tasks.find((t) => t.id === action.taskId);
+    if (!task) return [];
+    return notify([task.assigneeId, task.createdBy], action.by, {
+      kind: 'task',
+      title: `${nameOf(before, action.by)} commented on ${quote(task.title)}`,
+      body: action.text.length > 140 ? `${action.text.slice(0, 139)}…` : action.text,
+      link: taskLink(task),
     });
   },
 

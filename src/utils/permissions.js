@@ -48,3 +48,23 @@ export function isCompanyAdmin(user) {
 export function canProposeTeam(user) {
   return !!user && (user.role === 'manager' || user.role === 'company_admin');
 }
+
+/**
+ * Can this person look through teams they're not on? At a company everyone
+ * can. A school's clubs are private: teachers and students only see the ones
+ * they're in, and join others with a code. The school admin sees every club.
+ */
+export function canBrowseTeams(user, terms) {
+  return terms.kind !== 'school' || isCompanyAdmin(user);
+}
+
+/**
+ * The teams (or clubs) this person can see, always within their own company or
+ * school. Anywhere that shows teams should use this (or hooks/useVisibleTeams.js)
+ * instead of state.teams, so a private club's name never slips out.
+ */
+export function getVisibleTeams(state, user) {
+  const teams = state.teams.filter((t) => t.companyId === user.companyId);
+  if (canBrowseTeams(user, termsFor(state.companies.find((c) => c.id === user.companyId)))) return teams;
+  return teams.filter((t) => getMembership(state.memberships, user.id, t.id));
+}

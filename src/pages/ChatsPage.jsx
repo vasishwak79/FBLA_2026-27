@@ -11,6 +11,7 @@ import EmptyState from '../components/common/EmptyState.jsx';
 import Avatar from '../components/common/Avatar.jsx';
 import { useTerms } from '../hooks/useTerms.js';
 import { firstName } from '../utils/people.js';
+import { lastReadAt, newestMessage, unreadMessages } from '../utils/chatReads.js';
 
 /** Handles both /chats (no group selected) and /chats/:groupId. */
 export default function ChatsPage() {
@@ -56,6 +57,12 @@ export default function ChatsPage() {
     });
     return map;
   }, [state.chatMessages]);
+
+  // How many messages in each chat this person hasn't seen yet (utils/chatReads.js).
+  const unreadByGroup = useMemo(
+    () => Object.fromEntries(myGroups.map((g) => [g.id, unreadMessages(state, currentUser.id, g.id).length])),
+    [state, myGroups, currentUser.id]
+  );
 
   const handleCreateGroup = ({ name, memberIds }) => {
     dispatch({ type: 'CREATE_CHAT_GROUP', companyId: currentUser.companyId, name, createdBy: currentUser.id, memberIds });
@@ -114,6 +121,17 @@ export default function ChatsPage() {
     setDraftNote('');
   }, [activeGroupId]);
 
+  // Having a chat open means you've seen everything in it, including messages
+  // that arrive while it's open. Moving the mark only when it changes keeps
+  // this from repeating.
+  const activeUnread = activeGroupId ? unreadByGroup[activeGroupId] : 0;
+  useEffect(() => {
+    if (!activeGroupId || !activeUnread) return;
+    const newest = newestMessage(state, activeGroupId);
+    if (!newest || lastReadAt(state, currentUser.id, activeGroupId) === newest.createdAt) return;
+    dispatch({ type: 'MARK_CHAT_READ', userId: currentUser.id, groupId: activeGroupId, at: newest.createdAt });
+  }, [activeGroupId, activeUnread, state, currentUser.id, dispatch]);
+
   const handleLeaveGroup = () => {
     if (!activeGroup) return;
     if (!window.confirm(`Leave "${activeGroup.name}"?`)) return;
@@ -153,10 +171,21 @@ export default function ChatsPage() {
           )}
           {myGroups.map((g) => {
             const last = lastMessageByGroup[g.id];
+            const unread = unreadByGroup[g.id] || 0;
             return (
               <li key={g.id}>
-                <NavLink to={`/chats/${g.id}`} className={({ isActive }) => `chat-group-link${isActive ? ' is-active' : ''}`}>
-                  <span className="chat-group-name">{g.name}</span>
+                <NavLink
+                  to={`/chats/${g.id}`}
+                  className={({ isActive }) => `chat-group-link${isActive ? ' is-active' : ''}${unread > 0 ? ' has-unread' : ''}`}
+                >
+                  <span className="chat-group-name">
+                    {g.name}
+                    {unread > 0 && (
+                      <span className="chat-unread">
+                        <span className="sr-only">, </span>{unread}<span className="sr-only"> unread</span>
+                      </span>
+                    )}
+                  </span>
                   <span className="chat-group-preview">
                     {last ? `${firstName(usersById[last.senderId]?.name)}: ${last.text}` : 'No messages yet'}
                   </span>

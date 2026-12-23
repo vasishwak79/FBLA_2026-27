@@ -1,45 +1,73 @@
 import React, { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Plus } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { KeyRound, Plus } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
-import { getMembership, teamRoleLabel, canProposeTeam } from '../utils/permissions.js';
+import { canBrowseTeams, canProposeTeam, getMembership, teamRoleLabel } from '../utils/permissions.js';
 import { getTeamIcon } from '../utils/teamIcons.js';
 import Modal from '../components/common/Modal.jsx';
+import JoinClubModal from '../components/team/JoinClubModal.jsx';
 import CreateTeamForm from '../forms/CreateTeamForm.jsx';
 import JoinTeamForm from '../forms/JoinTeamForm.jsx';
 import Badge, { teamRoleTone } from '../components/common/Badge.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
 import { useTerms } from '../hooks/useTerms.js';
+import { useVisibleTeams } from '../hooks/useVisibleTeams.js';
 
+const PROPOSAL_TONES = { pending: 'warning', approved: 'success', denied: 'danger' };
+
+/** A small card for things someone else decides: applications and proposals. Items are { id, name, tone, label }. */
+function StatusCard({ title, items }) {
+  if (items.length === 0) return null;
+  return (
+    <div className="card" style={{ marginBottom: '1.5em' }}>
+      <h2 style={{ fontSize: '1em' }}>{title}</h2>
+      <ul style={{ margin: 0, paddingLeft: '1.1em' }}>
+        {items.map((item) => (
+          <li key={item.id} style={{ marginBottom: '0.3em' }}>
+            {item.name} — <Badge tone={item.tone}>{item.label}</Badge>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/**
+ * /teams. At a company: every team, each with a way to join. At a school:
+ * only the clubs you're in, and "Join with code" to add another (?join=1 opens
+ * it, so other pages can link there). The school admin sees every club.
+ */
 export default function TeamsListPage() {
-  const { state, dispatch, currentUser, pushToast } = useApp();
+  const { state, dispatch, currentUser, teamsById, pushToast } = useApp();
   const t = useTerms();
   const isSchool = t.kind === 'school';
+  const canBrowse = canBrowseTeams(currentUser, t);
+  const teams = useVisibleTeams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [showCreate, setShowCreate] = useState(false);
-  const [joinTarget, setJoinTarget] = useState(null); // the team currently being joined, or null
+  const [joinTarget, setJoinTarget] = useState(null); // companies: the team currently being joined, or null
 
-  // Company-scoped: you only ever see and join teams within your own company.
-  const companyTeams = useMemo(
-    () => state.teams.filter((t) => t.companyId === currentUser.companyId),
-    [state.teams, currentUser.companyId]
-  );
-
-  const myRequests = useMemo(
+  const myProposals = useMemo(
     () => state.teamRequests.filter((r) => r.proposedBy === currentUser.id),
     [state.teamRequests, currentUser.id]
   );
 
-  const myPendingJoinTeamIds = useMemo(
-    () => new Set(
-      state.teamJoinRequests
-        .filter((r) => r.userId === currentUser.id && r.status === 'pending')
-        .map((r) => r.teamId)
-    ),
+  const pendingTeamIds = useMemo(
+    () => state.teamJoinRequests
+      .filter((r) => r.userId === currentUser.id && r.status === 'pending')
+      .map((r) => r.teamId),
     [state.teamJoinRequests, currentUser.id]
   );
 
+  const page = !isSchool
+    ? { title: `Browse ${t.Groups}`, intro: 'Join with a code from your team, or apply and wait for the manager to approve.' }
+    : canBrowse
+      ? { title: 'All Clubs', intro: "Every club at your school. Teachers and students only see the clubs they're in." }
+      : { title: 'My Clubs', intro: "The clubs you're in. To join another one, enter the code from its advisor or an officer." };
+
   const handleLeave = (teamId) => {
-    if (!window.confirm(`Leave this ${t.group}?`)) return;
+    const warning = canBrowse ? '' : " You'll need its code to join again.";
+    if (!window.confirm(`Leave this ${t.group}?${warning}`)) return;
     dispatch({ type: 'LEAVE_TEAM', userId: currentUser.id, teamId });
     pushToast(`You left the ${t.group}.`);
   };
@@ -66,42 +94,44 @@ export default function TeamsListPage() {
     <div>
       <div className="page-header">
         <div>
-          <h1>Browse {t.Groups}</h1>
-          <p className="subtitle">
-            {isSchool
-              ? "Join a club with the code from its advisor or an officer. Some clubs also ask you to apply."
-              : 'Join with a code from your team, or apply and wait for the manager to approve.'}
-          </p>
+          <h1>{page.title}</h1>
+          <p className="subtitle">{page.intro}</p>
         </div>
-        {canProposeTeam(currentUser) && (
-          <div className="page-actions">
-            <button type="button" className="primary" onClick={() => setShowCreate(true)}>
+        <div className="page-actions">
+          {canProposeTeam(currentUser) && (
+            <button type="button" className={isSchool ? 'ghost' : 'primary'} onClick={() => setShowCreate(true)}>
               <Plus size={16} aria-hidden="true" /> {isSchool ? 'Start a new club' : 'Propose a new team'}
             </button>
-          </div>
-        )}
+          )}
+          {isSchool && (
+            <button type="button" className="primary" onClick={() => setSearchParams({ join: '1' })}>
+              <KeyRound size={16} aria-hidden="true" /> Join with code
+            </button>
+          )}
+        </div>
       </div>
 
-      {myRequests.length > 0 && (
-        <div className="card" style={{ marginBottom: '1.5em' }}>
-          <h2 style={{ fontSize: '1em' }}>Your {t.group} proposals</h2>
-          <ul style={{ margin: 0, paddingLeft: '1.1em' }}>
-            {myRequests.map((r) => (
-              <li key={r.id} style={{ marginBottom: '0.3em' }}>
-                {r.name} — <Badge tone={r.status === 'pending' ? 'warning' : r.status === 'approved' ? 'success' : 'danger'}>{r.status}</Badge>
-              </li>
-            ))}
-          </ul>
-        </div>
+      <StatusCard
+        title={`Your ${t.group} proposals`}
+        items={myProposals.map((r) => ({ id: r.id, name: r.name, tone: PROPOSAL_TONES[r.status], label: r.status }))}
+      />
+      {/* Someone who can see the club's card has "Application pending" on it instead. */}
+      {!canBrowse && (
+        <StatusCard
+          title="Your applications"
+          items={pendingTeamIds.map((id) => ({ id, name: teamsById[id]?.name, tone: 'warning', label: 'Application pending' }))}
+        />
       )}
 
-      {companyTeams.length === 0 ? (
-        <EmptyState title={`No ${t.groups} yet`} description={`Once your ${t.admin} approves a ${t.group}, it will show up here.`} />
+      {teams.length === 0 ? (
+        canBrowse
+          ? <EmptyState title={`No ${t.groups} yet`} description={`Once your ${t.admin} approves a ${t.group}, it will show up here.`} />
+          : <EmptyState title="You're not in any clubs yet" description="Ask a club's advisor or an officer for its code, then press “Join with code”." />
       ) : (
-        <div className="grid cols-3">
-          {companyTeams.map((team) => {
+        <div className="grid cols-3 is-catalog">
+          {teams.map((team) => {
             const membership = getMembership(state.memberships, currentUser.id, team.id);
-            const isPendingApplication = myPendingJoinTeamIds.has(team.id);
+            const isPendingApplication = pendingTeamIds.includes(team.id);
             const TeamIcon = getTeamIcon(team.theme?.icon);
             return (
               <div key={team.id} className="card" style={{ display: 'flex', flexDirection: 'column', gap: '0.5em' }}>
@@ -117,22 +147,19 @@ export default function TeamsListPage() {
                 </h3>
                 <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '0.9em' }}>{team.tagline}</p>
                 <div style={{ marginTop: 'auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  {membership ? (
-                    <>
-                      <Badge tone={teamRoleTone(membership.role)}>{teamRoleLabel(membership.role, t)}</Badge>
-                      <div style={{ display: 'flex', gap: '0.4em' }}>
-                        <Link to={`/teams/${team.id}`}><button type="button" className="ghost small">Open</button></Link>
-                        {membership.role === 'member' && (
-                          <button type="button" className="ghost small" onClick={() => handleLeave(team.id)}>Leave</button>
-                        )}
-                      </div>
-                    </>
-                  ) : isPendingApplication ? (
-                    <Badge tone="warning">Application pending</Badge>
-                  ) : (
-                    <button type="button" className="primary small" onClick={() => setJoinTarget(team)}>
-                      {isSchool ? 'Join with code' : 'Join / apply'}
-                    </button>
+                  {membership && <Badge tone={teamRoleTone(membership.role)}>{teamRoleLabel(membership.role, t)}</Badge>}
+                  {!membership && isPendingApplication && <Badge tone="warning">Application pending</Badge>}
+                  {/* A school's clubs are joined with the button at the top, so the admin just opens them. */}
+                  {(membership || isSchool) && (
+                    <div style={{ display: 'flex', gap: '0.4em' }}>
+                      <Link to={`/teams/${team.id}`} className="btn ghost small" aria-label={`Open ${team.name}`}>Open</Link>
+                      {membership?.role === 'member' && (
+                        <button type="button" className="ghost small" onClick={() => handleLeave(team.id)}>Leave</button>
+                      )}
+                    </div>
+                  )}
+                  {!membership && !isSchool && !isPendingApplication && (
+                    <button type="button" className="primary small" onClick={() => setJoinTarget(team)}>Join / apply</button>
                   )}
                 </div>
               </div>
@@ -147,12 +174,15 @@ export default function TeamsListPage() {
         </Modal>
       )}
 
+      {isSchool && searchParams.get('join') === '1' && (
+        <JoinClubModal onClose={() => setSearchParams({}, { replace: true })} />
+      )}
+
       {joinTarget && (
         <Modal title={`Join ${joinTarget.name}`} onClose={() => setJoinTarget(null)}>
           <JoinTeamForm
             team={joinTarget}
-            isSchool={isSchool}
-            hasPendingApplication={myPendingJoinTeamIds.has(joinTarget.id)}
+            hasPendingApplication={pendingTeamIds.includes(joinTarget.id)}
             onJoinWithCode={handleJoinWithCode}
             onApply={handleApply}
             onCancel={() => setJoinTarget(null)}

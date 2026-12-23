@@ -134,7 +134,7 @@ export default function SignupForm({ organizations, onSubmitted }) {
                 id="signup-school-code"
                 type="text"
                 autoComplete="off"
-                placeholder="e.g. LIONS-26"
+                placeholder="e.g. HAWKS-24"
                 value={schoolCode}
                 onChange={(e) => setSchoolCode(e.target.value)}
                 className="code-input"

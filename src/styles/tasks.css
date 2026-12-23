@@ -1,0 +1,46 @@
+/* Task boards: the project strip, the four columns, task cards, and the task
+   dialog (components/team/TeamTasksTab.jsx, components/tasks/). Your tasks on
+   Home and in the planner are at the end. */
+
+.task-header {}
+.task-filter {}
+.task-gone {}
+.project-strip {}
+.project-list {}
+.project-chip {}
+.project-chip-count {}
+.progress-track {}
+.project-detail {}
+.task-board {}
+.task-column {}
+.is-over {}
+.task-column-count {}
+.task-column-empty {}
+.task-card {}
+.can-move {}
+.is-dragging {}
+.task-project {}
+.task-title {}
+.task-facts {}
+.task-count {}
+.task-due {}
+.is-overdue {}
+.task-need {}
+.is-waiting {}
+.is-ready {}
+.is-denied {}
+.task-card-foot {}
+.task-assignee {}
+.is-empty {}
+.task-move {}
+.task-detail {}
+.task-description {}
+.task-meta {}
+.task-checklist {}
+.task-needs {}
+.task-comments {}
+.task-inline-form {}
+.task-need-note {}
+.task-detail-actions {}
+.my-tasks {}
+.my-task {}

@@ -3,7 +3,7 @@ import { useTerms } from '../../hooks/useTerms.js';
 import { getTeamPage } from '../../utils/teamPage.js';
 import TeamPage from './page/TeamPage.jsx';
 
-/** The team's or club's home page, as its leaders set it up on the Edit page tab. Everyone can see it. */
+/** The team's or club's home page, as its leaders set it up on the Edit page tab. Anyone who can see the team or club can see it. */
 export default function TeamAboutTab({ team, leaders, memberCount }) {
   const t = useTerms();
   return (

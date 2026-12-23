@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarClock, Users, ClipboardList, Globe, DoorOpen, MessageCircleQuestion } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
-import { getUserMemberships, isSuperAdmin, isCompanyAdmin } from '../utils/permissions.js';
+import { canBrowseTeams, getUserMemberships, isSuperAdmin, isCompanyAdmin } from '../utils/permissions.js';
 import { todayISO, formatFriendlyDate, formatFullDate, formatTimeRange, sortByDateThenTime } from '../utils/date.js';
 import EmptyState from '../components/common/EmptyState.jsx';
 import Badge from '../components/common/Badge.jsx';
@@ -13,6 +13,8 @@ import { isWaitingOn } from '../utils/questions.js';
 import { useTerms } from '../hooks/useTerms.js';
 import { getTeamPage } from '../utils/teamPage.js';
 import { firstName } from '../utils/people.js';
+import { getMyOpenTasks, taskLink, taskStatusLabel } from '../utils/tasks.js';
+import DueDate from '../components/tasks/DueDate.jsx';
 import { countAdminPending, countPendingRegistrations } from '../utils/pendingCounts.js';
 
 export default function DashboardPage() {
@@ -21,7 +23,7 @@ export default function DashboardPage() {
 }
 
 function MemberDashboard() {
-  const { state, currentUser, companiesById, usersById } = useApp();
+  const { state, currentUser, companiesById, teamsById, usersById } = useApp();
   const terms = useTerms();
   const isSchool = terms.kind === 'school';
   const isAdmin = isCompanyAdmin(currentUser);
@@ -57,7 +59,13 @@ function MemberDashboard() {
     questions: state.questions.filter((q) => isWaitingOn(q, currentUser)).length,
   };
 
+  const myTasks = getMyOpenTasks(state, currentUser.id);
+
   const myTeams = state.teams.filter((t) => myTeamIds.includes(t.id));
+  // Where someone with no teams yet should go: a school's clubs are joined with a code, not browsed.
+  const findTeamsLink = canBrowseTeams(currentUser, terms)
+    ? <Link to="/teams">Browse {terms.groups}</Link>
+    : <Link to="/teams?join=1">Join with a code</Link>;
   // Schools: the latest announcements from the pages of your clubs.
   const clubNews = myTeams
     .flatMap((team) => getTeamPage(team, terms).sections
@@ -147,11 +155,32 @@ function MemberDashboard() {
         </div>
       )}
 
+      {myTasks.length > 0 && (
+        <section className="my-tasks" aria-labelledby="my-tasks-heading">
+          <h2 id="my-tasks-heading" style={{ fontSize: '1.1em' }}>Your tasks</h2>
+          <ul className="grid cols-3">
+            {myTasks.slice(0, 6).map((task) => (
+              <li key={task.id}>
+                <Link to={taskLink(task)} className="card my-task">
+                  <strong>{task.title}</strong>
+                  <span className="task-facts">
+                    <span>{teamsById[task.teamId]?.name}</span>
+                    <span>{taskStatusLabel(task.status)}</span>
+                    <DueDate task={task} />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {myTasks.length > 6 && <p className="field-hint">And {myTasks.length - 6} more on your {terms.groups}’ Tasks tabs.</p>}
+        </section>
+      )}
+
       <div className="grid cols-2" style={{ marginBottom: '1.75em' }}>
         <div>
           <h2 style={{ fontSize: '1.1em' }}>My {terms.groups}</h2>
           {myTeams.length === 0 ? (
-            <EmptyState title={`No ${terms.groups} yet`} action={<Link to="/teams">Browse {terms.groups}</Link>} />
+            <EmptyState title={`No ${terms.groups} yet`} action={findTeamsLink} />
           ) : (
             <ul className="stack-list">
               {myTeams.map((team) => {
@@ -216,8 +245,8 @@ function MemberDashboard() {
           {upcomingTeamEvents.length === 0 ? (
             <EmptyState
               title="No upcoming events"
-              description={myTeamIds.length === 0 ? 'Join a team to see its events here.' : 'Nothing scheduled yet — check back soon.'}
-              action={myTeamIds.length === 0 ? <Link to="/teams">Browse teams</Link> : null}
+              description={myTeamIds.length === 0 ? `Join a ${terms.group} to see its events here.` : 'Nothing scheduled yet — check back soon.'}
+              action={myTeamIds.length === 0 ? findTeamsLink : null}
             />
           ) : (
             <ul className="stack-list">

@@ -8,11 +8,14 @@
 //   textSize  base text size
 //   motion    animations on, or reduced (styles/motion.css)
 //
-// Each signed-in person keeps their own choice on their account; it is also
-// mirrored to localStorage so the inline script in index.html can apply it
-// before React loads (no flash of the wrong look) and so the public pages
-// keep the last look used in this browser.
+// Appearance is personal. Each signed-in person's choice is saved on their
+// own account, and someone who never chose one sees the defaults, never the
+// look of whoever used this browser before them. The signed-out pages (home,
+// log in, sign up) have a separate "guest" look, saved in this browser only.
+// The inline script in index.html applies the right one before React loads,
+// so the page never flashes the wrong look.
 
+// The guest look (signed-out pages only).
 const APPEARANCE_KEY = 'companyhub:appearance';
 // Written by earlier versions; still read so nobody's choice is lost.
 const LEGACY_MODE_KEY = 'companyhub:theme';
@@ -106,7 +109,7 @@ export function resolveMode(mode) {
   return mode === 'system' ? getSystemMode() : mode;
 }
 
-/** The look last used in this browser (what signed-out pages show). */
+/** The guest look: what signed-out pages show in this browser. */
 export function readStoredAppearance() {
   try {
     const saved = window.localStorage.getItem(APPEARANCE_KEY);
@@ -120,7 +123,7 @@ export function readStoredAppearance() {
   }
 }
 
-/** Paint the page with an appearance and remember it in this browser. */
+/** Paint the page with an appearance (sets the data-* attributes on <html>). */
 export function applyAppearance(appearance) {
   const normalized = normalizeAppearance(appearance);
   const root = document.documentElement;
@@ -130,6 +133,11 @@ export function applyAppearance(appearance) {
     if (value === DEFAULT_APPEARANCE[field]) root.removeAttribute(attribute);
     else root.setAttribute(attribute, value);
   }
+}
+
+/** Remember the guest look (signed-out pages) in this browser. */
+export function saveGuestAppearance(appearance) {
+  const normalized = normalizeAppearance(appearance);
   try {
     window.localStorage.setItem(APPEARANCE_KEY, JSON.stringify(normalized));
     window.localStorage.removeItem(LEGACY_MODE_KEY);

@@ -25,7 +25,11 @@ export default function CreateTeamForm({ terms, onSubmit, onCancel }) {
         <label htmlFor="team-description">Description</label>
         <textarea id="team-description" required value={description} onChange={(e) => setDescription(e.target.value)} placeholder={terms.kind === 'school' ? 'What does the club do? Who is it for?' : "What does this team own? Who's on it?"} />
       </div>
-      <p className="field-hint">This request is sent to your {terms.admin} for approval before the {terms.group} appears for everyone. You'll be its {terms.leader}.</p>
+      <p className="field-hint">
+        {terms.kind === 'school'
+          ? "This goes to your school admin. Once it's approved you'll be its advisor, with a code to share so people can join."
+          : `This request is sent to your ${terms.admin} for approval before the ${terms.group} appears for everyone. You'll be its ${terms.leader}.`}
+      </p>
       <div className="page-actions">
         <button type="submit" className="primary">Submit for approval</button>
         <button type="button" className="ghost" onClick={onCancel}>Cancel</button>

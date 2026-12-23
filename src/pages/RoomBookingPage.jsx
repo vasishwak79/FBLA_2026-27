@@ -2,16 +2,18 @@ import React, { useMemo, useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
 import { getUserMemberships, canManageTeamContent } from '../utils/permissions.js';
-import { formatFriendlyDate, formatTimeRange, sortByDateThenTime } from '../utils/date.js';
+import { todayISO, formatFriendlyDate, formatTimeRange, sortByDateThenTime } from '../utils/date.js';
 import Modal from '../components/common/Modal.jsx';
 import RoomBookingForm from '../forms/RoomBookingForm.jsx';
 import Badge, { bookingStatusTone } from '../components/common/Badge.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
 import { useTerms } from '../hooks/useTerms.js';
+import { useVisibleTeams } from '../hooks/useVisibleTeams.js';
 
 export default function RoomBookingPage() {
   const { state, dispatch, currentUser, teamsById, roomsById, pushToast } = useApp();
   const terms = useTerms();
+  const visibleTeams = useVisibleTeams();
   const [showForm, setShowForm] = useState(false);
   const companyId = currentUser.companyId;
 
@@ -48,7 +50,7 @@ export default function RoomBookingPage() {
 
   const handleCancel = (bookingId) => {
     if (!window.confirm('Cancel this room booking?')) return;
-    dispatch({ type: 'CANCEL_ROOM_BOOKING', bookingId });
+    dispatch({ type: 'CANCEL_ROOM_BOOKING', bookingId, by: currentUser.id });
     pushToast('Booking canceled.');
   };
 
@@ -112,7 +114,9 @@ export default function RoomBookingPage() {
               {relevantBookings.map((b) => {
                 const room = roomsById[b.roomId];
                 const team = teamsById[b.teamId];
-                const canCancel = b.status === 'pending' && b.requestedBy === currentUser.id;
+                // An approved booking holds the room, so whoever made it can give it back.
+                const canCancel = b.requestedBy === currentUser.id
+                  && (b.status === 'pending' || (b.status === 'approved' && b.date >= todayISO()));
                 return (
                   <li key={b.id} className="card">
                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5em' }}>
@@ -143,7 +147,14 @@ export default function RoomBookingPage() {
       {showForm && (
         <Modal title="Request a room booking" onClose={() => setShowForm(false)}>
           <RoomBookingForm
-              terms={terms} rooms={companyRooms} manageableTeams={manageableTeams} onSubmit={handleSubmit} onCancel={() => setShowForm(false)} />
+            terms={terms}
+            rooms={companyRooms}
+            manageableTeams={manageableTeams}
+            bookings={state.roomBookings}
+            visibleTeams={visibleTeams}
+            onSubmit={handleSubmit}
+            onCancel={() => setShowForm(false)}
+          />
         </Modal>
       )}
     </div>

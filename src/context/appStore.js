@@ -5,14 +5,17 @@
 import { nextId, generateJoinCode } from '../utils/id.js';
 import { todayISO } from '../utils/date.js';
 import { buildNotifications, addNotifications } from '../utils/notifications.js';
+import { bookingConflicts } from '../utils/roomBookings.js';
 import {
   seedCompanies, seedUsers, seedTeams, seedMemberships, seedEvents, seedRooms,
   seedRoomBookings, seedResourceRequests, seedTeamRequests, seedTeamJoinRequests,
-  seedPlannerItems, seedChatGroups, seedChatMessages, seedLeaveRequests, seedQuestions, seedNotifications,
+  seedPlannerItems, seedChatGroups, seedChatMessages, seedChatReads, seedLeaveRequests, seedQuestions, seedNotifications,
+  seedProjects, seedTasks,
 } from '../data/seedData.js';
 
 // v4 added schools (workspace types), club pages, and the Lincoln High demo data;
 // v5 added the presenter's own account (VITE_DEMO_EMAIL in .env.local).
+// index.html reads this key too (to apply the signed-in person's theme before React loads).
 export const STORAGE_KEY = 'companyhub:data:v5';
 
 // Data saved by earlier versions (including the older school "Club Hub"
@@ -46,8 +49,11 @@ function freshState() {
     plannerItems: seedPlannerItems,
     chatGroups: seedChatGroups,
     chatMessages: seedChatMessages,
+    chatReads: seedChatReads,
     leaveRequests: seedLeaveRequests,
     questions: seedQuestions,
+    projects: seedProjects,
+    tasks: seedTasks,
     notifications: seedNotifications,
     emailLog: [],
   };
@@ -161,7 +167,8 @@ function reducer(state, action) {
 
     case 'JOIN_TEAM_WITH_CODE': {
       // Callers are expected to have already validated the code client-side (see
-      // JoinTeamForm) so they can show an inline error; this is the write step.
+      // JoinTeamForm and utils/joinCodes.js) so they can show an inline error;
+      // this is the write step.
       const team = state.teams.find((t) => t.id === action.teamId);
       if (!team || !team.joinCode || team.joinCode.toUpperCase() !== action.code.trim().toUpperCase()) return state;
       // Clubs that ask for an application can't be joined with the code alone (see REQUEST_JOIN_TEAM).
@@ -222,6 +229,10 @@ function reducer(state, action) {
     case 'LEAVE_TEAM': {
       return {
         ...state,
+        // Their unfinished tasks go back to "nobody yet" so someone else can take them.
+        tasks: state.tasks.map((t) => (
+          t.teamId === action.teamId && t.assigneeId === action.userId && t.status !== 'done' ? { ...t, assigneeId: null } : t
+        )),
         memberships: state.memberships.filter(
           (m) => !(m.userId === action.userId && m.teamId === action.teamId)
         ),
@@ -330,7 +341,7 @@ function reducer(state, action) {
         createdAt: todayISO(),
         history: [{ status: 'pending_manager', by: action.requestedBy, at: todayISO(), note: 'Submitted request.' }],
       };
-      return { ...state, resourceRequests: [req, ...state.resourceRequests] };
+      return { ...state, resourceRequests: [req, ...state.resourceRequests], tasks: linkToTask(state.tasks, action.taskId, 'resource', req.id) };
     }
 
     case 'MANAGER_DECIDE_RESOURCE': {
@@ -363,6 +374,8 @@ function reducer(state, action) {
     }
 
     case 'SUBMIT_ROOM_BOOKING': {
+      // The form says so first; this makes sure a taken room can never be booked twice.
+      if (bookingConflicts(state.roomBookings, action).approved.length > 0) return state;
       const booking = {
         id: nextId('booking'),
         companyId: action.companyId,
@@ -376,10 +389,13 @@ function reducer(state, action) {
         status: 'pending',
         createdAt: todayISO(),
       };
-      return { ...state, roomBookings: [booking, ...state.roomBookings] };
+      return { ...state, roomBookings: [booking, ...state.roomBookings], tasks: linkToTask(state.tasks, action.taskId, 'room', booking.id) };
     }
 
     case 'DECIDE_ROOM_BOOKING': {
+      const wanted = state.roomBookings.find((b) => b.id === action.bookingId);
+      if (!wanted) return state;
+      if (action.status === 'approved' && bookingConflicts(state.roomBookings, wanted).approved.length > 0) return state;
       return {
         ...state,
         roomBookings: state.roomBookings.map((b) => (b.id === action.bookingId ? { ...b, status: action.status } : b)),
@@ -445,6 +461,15 @@ function reducer(state, action) {
       return { ...state, chatMessages: [...state.chatMessages, message] };
     }
 
+    // Opening a chat: everything up to `at` (its newest message) counts as seen.
+    case 'MARK_CHAT_READ': {
+      const reads = state.chatReads?.[action.userId] || {};
+      return {
+        ...state,
+        chatReads: { ...state.chatReads, [action.userId]: { ...reads, [action.groupId]: action.at } },
+      };
+    }
+
     case 'SUBMIT_LEAVE': {
       const leave = { ...action.leave, id: nextId('leave'), status: 'pending', createdAt: todayISO() };
       return { ...state, leaveRequests: [leave, ...state.leaveRequests] };
@@ -501,6 +526,67 @@ function reducer(state, action) {
       };
     }
 
+    // --- Task boards (rules in utils/tasks.js) ---
+    case 'ADD_PROJECT': {
+      const project = { ...action.project, id: nextId('project'), createdAt: todayISO() };
+      return { ...state, projects: [...state.projects, project] };
+    }
+
+    case 'UPDATE_PROJECT': {
+      return {
+        ...state,
+        projects: state.projects.map((p) => (p.id === action.projectId ? { ...p, ...action.patch } : p)),
+      };
+    }
+
+    case 'DELETE_PROJECT': {
+      // The work isn't lost: its tasks stay on the board, just not in a project.
+      return {
+        ...state,
+        projects: state.projects.filter((p) => p.id !== action.projectId),
+        tasks: state.tasks.map((t) => (t.projectId === action.projectId ? { ...t, projectId: null } : t)),
+      };
+    }
+
+    case 'ADD_TASK': {
+      const task = {
+        ...action.task,
+        id: nextId('task'),
+        status: 'todo',
+        checklist: [],
+        comments: [],
+        needs: [],
+        createdBy: action.by,
+        createdAt: new Date().toISOString(),
+        completedAt: null,
+      };
+      return { ...state, tasks: [...state.tasks, task] };
+    }
+
+    case 'UPDATE_TASK': {
+      return { ...state, tasks: state.tasks.map((t) => (t.id === action.taskId ? { ...t, ...action.patch } : t)) };
+    }
+
+    case 'MOVE_TASK': {
+      const completedAt = action.status === 'done' ? new Date().toISOString() : null;
+      return {
+        ...state,
+        tasks: state.tasks.map((t) => (t.id === action.taskId ? { ...t, status: action.status, completedAt } : t)),
+      };
+    }
+
+    case 'COMMENT_TASK': {
+      const comment = { id: nextId('tc'), by: action.by, at: new Date().toISOString(), text: action.text };
+      return {
+        ...state,
+        tasks: state.tasks.map((t) => (t.id === action.taskId ? { ...t, comments: [...t.comments, comment] } : t)),
+      };
+    }
+
+    case 'DELETE_TASK': {
+      return { ...state, tasks: state.tasks.filter((t) => t.id !== action.taskId) };
+    }
+
     // --- Notifications ---
     case 'MARK_NOTIFICATIONS_READ': {
       // With no ids, marks everything for that person.
@@ -528,6 +614,12 @@ function reducer(state, action) {
     default:
       return state;
   }
+}
+
+/** Records on a task that a request was made for it (requests made elsewhere have no taskId). */
+function linkToTask(tasks, taskId, type, id) {
+  if (!taskId) return tasks;
+  return tasks.map((t) => (t.id === taskId ? { ...t, needs: [...(t.needs || []), { type, id }] } : t));
 }
 
 /** One step in a question's life: the thread grows and the holder or status changes. */

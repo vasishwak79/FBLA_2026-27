@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Plus, Trash2, Pencil, Mail } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
 import { useSendEmail } from '../hooks/useReminders.js';
@@ -8,9 +9,13 @@ import CalendarGrid from '../components/calendar/CalendarGrid.jsx';
 import Modal from '../components/common/Modal.jsx';
 import PlannerItemForm from '../forms/PlannerItemForm.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
+import Badge from '../components/common/Badge.jsx';
+import { useTerms } from '../hooks/useTerms.js';
+import { getMyOpenTasks, taskLink, taskStatusLabel } from '../utils/tasks.js';
 
 export default function PersonalPlannerPage() {
-  const { state, dispatch, currentUser, pushToast } = useApp();
+  const { state, dispatch, currentUser, teamsById, pushToast } = useApp();
+  const terms = useTerms();
   const sendEmail = useSendEmail();
   const today = todayISO();
   const [monthISO, setMonthISO] = useState(today);
@@ -23,14 +28,20 @@ export default function PersonalPlannerPage() {
     [state.plannerItems, currentUser.id]
   );
 
+  // Team tasks assigned to you, on the day they're due. They're shown here but changed on the team's board.
+  const myTasks = useMemo(
+    () => getMyOpenTasks(state, currentUser.id).filter((t) => t.dueDate).map((t) => ({ ...t, kind: 'task', date: t.dueDate })),
+    [state.memberships, state.tasks, currentUser.id]
+  );
+
   const itemsByDate = useMemo(() => {
     const map = {};
-    myItems.forEach((item) => {
+    [...myItems, ...myTasks].forEach((item) => {
       if (!map[item.date]) map[item.date] = [];
       map[item.date].push(item);
     });
     return map;
-  }, [myItems]);
+  }, [myItems, myTasks]);
 
   const selectedDayItems = useMemo(
     () => (itemsByDate[selectedISO] || []).slice().sort((a, b) => sortByDateThenTime(a, b, 'date', 'time')),
@@ -38,8 +49,8 @@ export default function PersonalPlannerPage() {
   );
 
   const upcomingItems = useMemo(
-    () => myItems.filter((p) => !p.done && p.date >= today).sort((a, b) => sortByDateThenTime(a, b, 'date', 'time')),
-    [myItems, today]
+    () => [...myItems, ...myTasks].filter((p) => !p.done && p.date >= today).sort((a, b) => sortByDateThenTime(a, b, 'date', 'time')),
+    [myItems, myTasks, today]
   );
 
   const closeModal = () => setModalMode(null);
@@ -74,7 +85,7 @@ export default function PersonalPlannerPage() {
         <div>
           <h1>My Planner</h1>
           <p className="subtitle">
-            Your personal to-dos and reminders — not tied to any team, visible only to you.
+            Your personal to-dos and reminders, visible only to you, plus the {terms.group} tasks assigned to you.
           </p>
         </div>
         <div className="page-actions">
@@ -89,14 +100,20 @@ export default function PersonalPlannerPage() {
       </div>
 
       <div className="grid cols-2">
-        <CalendarGrid
-          monthISO={monthISO}
-          onPrevMonth={() => setMonthISO(shiftMonth(monthISO, -1))}
-          onNextMonth={() => setMonthISO(shiftMonth(monthISO, 1))}
-          itemsByDate={itemsByDate}
-          selectedISO={selectedISO}
-          onSelectDate={setSelectedISO}
-        />
+        <div>
+          <CalendarGrid
+            monthISO={monthISO}
+            onPrevMonth={() => setMonthISO(shiftMonth(monthISO, -1))}
+            onNextMonth={() => setMonthISO(shiftMonth(monthISO, 1))}
+            itemsByDate={itemsByDate}
+            selectedISO={selectedISO}
+            onSelectDate={setSelectedISO}
+          />
+          <div className="calendar-legend">
+            <span><span className="calendar-day-dot" /> Planner item</span>
+            <span><span className="calendar-day-dot is-task" /> {terms.Group} task due</span>
+          </div>
+        </div>
 
         <div>
           <h2 style={{ fontSize: '1.05em' }}>{formatFullDate(selectedISO)}</h2>
@@ -104,7 +121,17 @@ export default function PersonalPlannerPage() {
             <EmptyState title="Nothing planned" description="Add something for this day." />
           ) : (
             <ul className="stack-list" style={{ margin: '0 0 1.5em' }}>
-              {selectedDayItems.map((item) => (
+              {selectedDayItems.map((item) => (item.kind === 'task' ? (
+                <li key={item.id} className="card day-agenda-item">
+                  <div>
+                    <Link to={taskLink(item)}><strong>{item.title}</strong></Link>
+                    <p style={{ margin: '0.2em 0 0', color: 'var(--text-muted)', fontSize: '0.85em' }}>
+                      {teamsById[item.teamId]?.name} task · {taskStatusLabel(item.status)}
+                    </p>
+                  </div>
+                  <Badge tone="info">Due</Badge>
+                </li>
+              ) : (
                 <li key={item.id} className="card day-agenda-item">
                   <div>
                     <label style={{ display: 'flex', gap: '0.5em', alignItems: 'center', fontWeight: 700, color: item.done ? 'var(--text-faint)' : 'inherit', textDecoration: item.done ? 'line-through' : 'none' }}>
@@ -131,7 +158,7 @@ export default function PersonalPlannerPage() {
                     </button>
                   </div>
                 </li>
-              ))}
+              )))}
             </ul>
           )}
 
@@ -147,7 +174,7 @@ export default function PersonalPlannerPage() {
             <ul className="stack-list" style={{ gap: '0.4em' }}>
               {(showAllUpcoming ? upcomingItems : upcomingItems.slice(0, 5)).map((item) => (
                 <li key={item.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '0.4em 0', borderBottom: '1px solid var(--border)' }}>
-                  <span>{item.title}</span>
+                  <span>{item.kind === 'task' ? <Link to={taskLink(item)}>{item.title}</Link> : item.title}</span>
                   <span style={{ color: 'var(--text-muted)', fontSize: '0.85em' }}>{item.date}{item.time ? ` · ${item.time}` : ''}</span>
                 </li>
               ))}

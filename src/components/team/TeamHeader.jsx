@@ -6,13 +6,13 @@ import { teamRoleLabel } from '../../utils/permissions.js';
 import { getTeamIcon } from '../../utils/teamIcons.js';
 import { useTerms } from '../../hooks/useTerms.js';
 
-export default function TeamHeader({ team, membership, managerName, onJoin, hasPendingApplication }) {
+export default function TeamHeader({ team, backLabel, membership, managerName, onJoin, hasPendingApplication }) {
   const TeamIcon = getTeamIcon(team.theme?.icon);
   const t = useTerms();
   return (
     <div>
       <Link to="/teams" className="back-link">
-        <ArrowLeft size={14} aria-hidden="true" /> All {t.groups}
+        <ArrowLeft size={14} aria-hidden="true" /> {backLabel}
       </Link>
       <div className="team-banner">
         <div className="team-banner-icon" style={{ background: team.theme?.accent || 'var(--accent)' }} aria-hidden="true">

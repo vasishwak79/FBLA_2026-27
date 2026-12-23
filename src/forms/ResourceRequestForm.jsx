@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 
-export default function ResourceRequestForm({ onSubmit, onCancel }) {
+/** Ask for equipment or supplies. `initialValues` ({ reason }) lets a task fill in why. */
+export default function ResourceRequestForm({ initialValues, onSubmit, onCancel }) {
   const [item, setItem] = useState('');
   const [quantity, setQuantity] = useState(1);
-  const [reason, setReason] = useState('');
+  const [reason, setReason] = useState(initialValues?.reason || '');
 
   const handleSubmit = (e) => {
     e.preventDefault();

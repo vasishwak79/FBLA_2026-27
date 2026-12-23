@@ -1,17 +1,20 @@
 import React, { useMemo, useState } from 'react';
 import { useParams, useSearchParams, Navigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext.jsx';
-import { getMembership, getTeamMemberships, canManageTeamContent, canManageTeamGovernance } from '../utils/permissions.js';
+import { getMembership, getTeamMemberships, canBrowseTeams, canManageTeamContent, canManageTeamGovernance } from '../utils/permissions.js';
 import TeamHeader from '../components/team/TeamHeader.jsx';
 import TeamAboutTab from '../components/team/TeamAboutTab.jsx';
 import TeamCalendarTab from '../components/team/TeamCalendarTab.jsx';
+import TeamTasksTab from '../components/team/TeamTasksTab.jsx';
 import TeamMembersTab from '../components/team/TeamMembersTab.jsx';
 import TeamRequestsTab from '../components/team/TeamRequestsTab.jsx';
 import TeamTimeOffTab from '../components/team/TeamTimeOffTab.jsx';
 import TeamCustomizeTab from '../components/team/TeamCustomizeTab.jsx';
 import Modal from '../components/common/Modal.jsx';
+import JoinClubModal from '../components/team/JoinClubModal.jsx';
 import JoinTeamForm from '../forms/JoinTeamForm.jsx';
 import { useTerms } from '../hooks/useTerms.js';
+import { useVisibleTeams } from '../hooks/useVisibleTeams.js';
 
 export default function TeamDetailPage() {
   const { teamId } = useParams();
@@ -21,8 +24,9 @@ export default function TeamDetailPage() {
   const t = useTerms();
   const isSchool = t.kind === 'school';
 
-  // Company-scoped: a team from another company simply doesn't exist for you.
-  const team = state.teams.find((t) => t.id === teamId && t.companyId === currentUser.companyId);
+  // A team you can't see (another company's, or a school club you're not in) simply doesn't exist for you.
+  const visibleTeams = useVisibleTeams();
+  const team = visibleTeams.find((t) => t.id === teamId);
   const membership = team ? getMembership(state.memberships, currentUser.id, team.id) : null;
   const memberCount = team ? getTeamMemberships(state.memberships, team.id).length : 0;
   // The manager/advisor first, then leads/officers, for the page's Leaders section.
@@ -43,6 +47,7 @@ export default function TeamDetailPage() {
     const tabs = [{ key: 'about', label: 'Home' }];
     if (membership) {
       tabs.push({ key: 'calendar', label: 'Calendar' });
+      tabs.push({ key: 'tasks', label: 'Tasks' });
       // Time off is a workplace feature, so school clubs don't have it.
       if (!isSchool) tabs.push({ key: 'timeoff', label: 'Time Off' });
       tabs.push({ key: 'members', label: 'Members' });
@@ -80,6 +85,7 @@ export default function TeamDetailPage() {
     >
       <TeamHeader
         team={team}
+        backLabel={`${canBrowseTeams(currentUser, t) ? 'All' : 'My'} ${t.groups}`}
         membership={membership}
         managerName={usersById[team.advisorId]?.name}
         onJoin={() => setShowJoinModal(true)}
@@ -102,6 +108,7 @@ export default function TeamDetailPage() {
 
       {currentTab === 'about' && <TeamAboutTab team={team} leaders={leaders} memberCount={memberCount} />}
       {currentTab === 'calendar' && membership && <TeamCalendarTab team={team} canManage={canManage} isManager={isManager} />}
+      {currentTab === 'tasks' && membership && <TeamTasksTab team={team} canManage={canManage} />}
       {currentTab === 'timeoff' && membership && <TeamTimeOffTab team={team} isManager={isManager} />}
       {currentTab === 'members' && membership && <TeamMembersTab team={team} canManage={canManage} isManager={isManager} />}
       {currentTab === 'requests' && membership && <TeamRequestsTab team={team} membership={membership} isManager={isManager} />}
@@ -110,16 +117,16 @@ export default function TeamDetailPage() {
       {!membership && (
         <p className="field-hint" style={{ marginTop: '1em' }}>
           {isSchool
-            ? `Join ${team.name} to see its calendar, members, and requests.`
-            : `Join ${team.name} to see its calendar, time off, members, and resource requests.`}
+            ? `Join ${team.name} to see its calendar, tasks, members, and requests.`
+            : `Join ${team.name} to see its calendar, tasks, time off, members, and resource requests.`}
         </p>
       )}
 
-      {showJoinModal && (
+      {showJoinModal && isSchool && <JoinClubModal onClose={() => setShowJoinModal(false)} />}
+      {showJoinModal && !isSchool && (
         <Modal title={`Join ${team.name}`} onClose={() => setShowJoinModal(false)}>
           <JoinTeamForm
             team={team}
-            isSchool={isSchool}
             hasPendingApplication={hasPendingApplication}
             onJoinWithCode={handleJoinWithCode}
             onApply={handleApply}

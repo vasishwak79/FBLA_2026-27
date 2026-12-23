@@ -6,7 +6,7 @@
 // production login should ever work — a real deployment would hash passwords
 // server-side and never ship them to the client.
 
-import { formatDateRange, formatFriendlyDate } from '../utils/date.js';
+import { addDays, formatDateRange, formatFriendlyDate, todayISO } from '../utils/date.js';
 
 export const seedCompanies = [
   {
@@ -737,6 +737,113 @@ export const seedChatMessages = [
   { id: 'msg-7', groupId: 'chat-3', senderId: 'user-emp-nova-1', text: 'Works for me, updating the invite now.', createdAt: '2026-10-12T11:14:00-04:00' },
   { id: 'msg-l1', groupId: 'chat-l1', senderId: 'user-teacher-lincoln-1', text: 'Officer meeting moved to Wednesday lunch this week.', createdAt: '2026-11-04T12:05:00-05:00' },
   { id: 'msg-l2', groupId: 'chat-l1', senderId: 'user-student-lincoln-1', text: "Got it. I'll bring the conference sign-up sheet.", createdAt: '2026-11-04T12:20:00-05:00' },
+];
+
+// Where each person last caught up in each chat (see utils/chatReads.js):
+// the time of the newest message they had seen. Daniel hasn't seen the latest
+// message in either of his chats, so his Chat link shows 2 unread; Sofia and
+// Ethan are caught up. Anyone not listed hasn't opened their chats yet, so
+// everything others sent there is unread.
+export const seedChatReads = {
+  'user-manager-acme-eng': { 'chat-1': '2026-10-12T14:02:00-04:00', 'chat-2': '2026-10-11T17:20:00-04:00' },
+  'user-emp-acme-1': { 'chat-1': '2026-10-12T14:05:00-04:00', 'chat-2': '2026-10-11T17:32:00-04:00' },
+  'user-emp-acme-2': { 'chat-1': '2026-10-12T14:05:00-04:00' },
+};
+
+// Task boards. Due dates count from the day the demo data is first loaded, so
+// the boards always have something due soon and one thing overdue.
+const inDays = (days) => addDays(todayISO(), days);
+const seedCheck = (id, text, done = false) => ({ id, text, done });
+const seedComment = (id, by, daysAgo, text) => ({ id, by, at: `${inDays(-daysAgo)}T14:10:00`, text });
+const seedTask = (id, teamId, projectId, title, details) => ({
+  id,
+  teamId,
+  projectId,
+  title,
+  description: '',
+  assigneeId: null,
+  dueDate: '',
+  priority: 'medium',
+  status: 'todo',
+  checklist: [],
+  comments: [],
+  needs: [],
+  createdAt: `${inDays(-9)}T09:00:00`,
+  completedAt: details.status === 'done' ? `${inDays(-2)}T16:00:00` : null,
+  ...details,
+});
+
+export const seedProjects = [
+  { id: 'project-eng-1', teamId: 'team-acme-eng', name: 'Gripper arm v2', description: 'A gentler gripper that can pick up glass without breaking it.', createdBy: 'user-manager-acme-eng', createdAt: inDays(-20) },
+  { id: 'project-eng-2', teamId: 'team-acme-eng', name: 'Lab upgrade', description: 'A second workbench and working equipment for everyone.', createdBy: 'user-emp-acme-1', createdAt: inDays(-12) },
+  { id: 'project-nova-1', teamId: 'team-nova-mkt', name: 'Client launch campaign', description: '', createdBy: 'user-manager-nova-mkt', createdAt: inDays(-10) },
+  { id: 'project-fbla-1', teamId: 'team-lincoln-fbla', name: 'Regional conference', description: 'Everything we need ready before we leave for the conference.', createdBy: 'user-teacher-lincoln-1', createdAt: inDays(-18) },
+  { id: 'project-fbla-2', teamId: 'team-lincoln-fbla', name: 'Bake sale fundraiser', description: 'Raises money for conference travel.', createdBy: 'user-student-lincoln-1', createdAt: inDays(-8) },
+  { id: 'project-bot-1', teamId: 'team-lincoln-robotics', name: 'Competition robot', description: '', createdBy: 'user-teacher-lincoln-2', createdAt: inDays(-15) },
+];
+
+const [DANIEL, SOFIA, ETHAN] = ['user-manager-acme-eng', 'user-emp-acme-1', 'user-emp-acme-2'];
+const [MARCUS, AVA, LIAM] = ['user-teacher-lincoln-1', 'user-student-lincoln-1', 'user-student-lincoln-2'];
+const [PRIYA, ZOE] = ['user-teacher-lincoln-2', 'user-student-lincoln-3'];
+const [RYAN, CHLOE] = ['user-manager-nova-mkt', 'user-emp-nova-1'];
+
+export const seedTasks = [
+  // Acme Engineering. Two of these wait on requests that are in seedResourceRequests.
+  seedTask('task-eng-1', 'team-acme-eng', 'project-eng-1', 'Tune the grip force for glass samples', {
+    description: 'Find the lowest force that still holds a wet glass. Write the final numbers in the test log.',
+    assigneeId: ETHAN, dueDate: inDays(2), priority: 'high', status: 'doing', createdBy: DANIEL,
+    checklist: [seedCheck('ck-1', 'Dry glass, 10 lifts', true), seedCheck('ck-2', 'Wet glass, 10 lifts'), seedCheck('ck-3', 'Log the final numbers')],
+    comments: [
+      seedComment('tc-1', ETHAN, 1, 'Dry glass holds at 4 N. Starting on wet glass next.'),
+      seedComment('tc-2', DANIEL, 1, 'Great. Please try 4.5 N too, for comparison.'),
+    ],
+  }),
+  seedTask('task-eng-2', 'team-acme-eng', 'project-eng-1', 'Debug the motor controller firmware', {
+    description: 'The left motor stutters below 10% speed.',
+    assigneeId: ETHAN, dueDate: inDays(4), priority: 'high', createdBy: SOFIA, needs: [{ type: 'resource', id: 'req-1' }],
+  }),
+  seedTask('task-eng-3', 'team-acme-eng', 'project-eng-1', 'Write the gripper test plan', {
+    assigneeId: SOFIA, dueDate: inDays(1), status: 'review', createdBy: DANIEL,
+  }),
+  seedTask('task-eng-4', 'team-acme-eng', 'project-eng-1', 'Choose a sensor for the prototype', {
+    assigneeId: SOFIA, dueDate: inDays(-3), status: 'done', createdBy: DANIEL,
+  }),
+  seedTask('task-eng-5', 'team-acme-eng', 'project-eng-1', 'Collect feedback from the leadership team', {
+    priority: 'low', createdBy: DANIEL,
+  }),
+  seedTask('task-eng-6', 'team-acme-eng', 'project-eng-2', 'Set up the second workbench', {
+    assigneeId: SOFIA, dueDate: inDays(5), status: 'doing', createdBy: SOFIA, needs: [{ type: 'resource', id: 'req-2' }],
+    checklist: [seedCheck('ck-4', 'Clear the corner by the window', true), seedCheck('ck-5', 'Run power and network', true), seedCheck('ck-6', 'Install the docking station')],
+  }),
+  seedTask('task-eng-7', 'team-acme-eng', 'project-eng-2', 'Replace the worn-out keyboard', {
+    assigneeId: ETHAN, priority: 'low', status: 'done', createdBy: SOFIA, needs: [{ type: 'resource', id: 'req-3' }],
+  }),
+  seedTask('task-eng-8', 'team-acme-eng', 'project-eng-2', 'Review the lab safety checklist', {
+    assigneeId: DANIEL, dueDate: inDays(-1), createdBy: DANIEL,
+  }),
+
+  // Nova Marketing.
+  seedTask('task-nova-1', 'team-nova-mkt', 'project-nova-1', 'Draft three short video scripts', { assigneeId: CHLOE, dueDate: inDays(3), status: 'doing', createdBy: RYAN }),
+  seedTask('task-nova-2', 'team-nova-mkt', 'project-nova-1', 'Confirm the photo shoot location', { assigneeId: RYAN, dueDate: inDays(2), priority: 'high', createdBy: RYAN }),
+  seedTask('task-nova-3', 'team-nova-mkt', 'project-nova-1', 'Agree on the campaign colors', { assigneeId: CHLOE, status: 'done', createdBy: RYAN }),
+
+  // Lincoln High: FBLA and Robotics.
+  seedTask('task-fbla-1', 'team-lincoln-fbla', 'project-fbla-1', 'Print and mount the presentation boards', {
+    description: 'One board for each presentation event. Bring the printed pages to Room 204 to mount them.',
+    assigneeId: AVA, dueDate: inDays(5), priority: 'high', createdBy: MARCUS, needs: [{ type: 'resource', id: 'req-l1' }],
+  }),
+  seedTask('task-fbla-2', 'team-lincoln-fbla', 'project-fbla-1', 'Practice the business plan presentation', {
+    assigneeId: LIAM, dueDate: inDays(3), status: 'doing', createdBy: AVA,
+    checklist: [seedCheck('ck-7', 'Finish the slides', true), seedCheck('ck-8', 'Time a full run (7 minutes)'), seedCheck('ck-9', 'Practice questions with Ava')],
+    comments: [seedComment('tc-3', AVA, 1, 'I can listen to a full run on Thursday at lunch.')],
+  }),
+  seedTask('task-fbla-3', 'team-lincoln-fbla', 'project-fbla-1', 'Collect permission forms', { assigneeId: AVA, dueDate: inDays(-1), priority: 'high', status: 'doing', createdBy: MARCUS }),
+  seedTask('task-fbla-4', 'team-lincoln-fbla', 'project-fbla-1', 'Reserve the bus', { assigneeId: MARCUS, status: 'done', createdBy: MARCUS }),
+  seedTask('task-fbla-5', 'team-lincoln-fbla', 'project-fbla-2', 'Design the bake sale flyer', { assigneeId: LIAM, dueDate: inDays(4), status: 'review', createdBy: AVA }),
+  seedTask('task-fbla-6', 'team-lincoln-fbla', 'project-fbla-2', 'Make the price list', { priority: 'low', dueDate: inDays(8), createdBy: AVA }),
+  seedTask('task-bot-1', 'team-lincoln-robotics', 'project-bot-1', 'Rebuild the intake arm', { assigneeId: ZOE, dueDate: inDays(4), priority: 'high', status: 'doing', createdBy: PRIYA }),
+  seedTask('task-bot-2', 'team-lincoln-robotics', 'project-bot-1', 'Charge and label the batteries', { assigneeId: ZOE, dueDate: inDays(6), priority: 'low', createdBy: PRIYA }),
+  seedTask('task-bot-3', 'team-lincoln-robotics', 'project-bot-1', 'Pick replacement wheels', { assigneeId: PRIYA, dueDate: inDays(2), status: 'review', createdBy: PRIYA }),
 ];
 
 // Questions sent up the chain of command, one at each stage so every step

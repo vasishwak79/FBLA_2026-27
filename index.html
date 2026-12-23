@@ -6,16 +6,30 @@
     <title>Commons</title>
     <meta name="description" content="A digital resource management platform for organizations — teams, calendars, resource requests, room bookings, and internal chat, scoped per company." />
     <script>
-      // Applies the saved appearance before React mounts, so the page never
+      // Applies the right appearance before React mounts, so the page never
       // flashes the wrong look on load. Mirrors applyAppearance() in
       // src/utils/theme.js (React re-applies and validates it right after).
+      // Signed in: that person's own look, saved on their account (the data
+      // and session keys match src/context/appStore.js and src/utils/session.js).
+      // Signed out: this browser's guest look.
       (function () {
         try {
           var root = document.documentElement;
-          var saved = JSON.parse(localStorage.getItem('companyhub:appearance') || 'null') || {
-            mode: localStorage.getItem('companyhub:theme'),
-            accent: localStorage.getItem('companyhub:accent')
-          };
+          var saved = null;
+          var session = JSON.parse(localStorage.getItem('companyhub:session:v3') || 'null');
+          if (session && session.userId) {
+            var data = JSON.parse(localStorage.getItem('companyhub:data:v5') || 'null');
+            var users = (data && data.users) || [];
+            for (var i = 0; i < users.length; i += 1) {
+              if (users[i].id === session.userId) { saved = users[i].appearance || {}; break; }
+            }
+          }
+          if (!saved) {
+            saved = JSON.parse(localStorage.getItem('companyhub:appearance') || 'null') || {
+              mode: localStorage.getItem('companyhub:theme'),
+              accent: localStorage.getItem('companyhub:accent')
+            };
+          }
           var defaults = { mode: 'system', accent: 'teal', surface: 'solid', radius: 'rounded', density: 'comfortable', textSize: 'default', motion: 'full' };
           var attributes = { mode: 'data-theme', accent: 'data-accent', surface: 'data-surface', radius: 'data-radius', density: 'data-density', textSize: 'data-text-size', motion: 'data-motion' };
           for (var field in attributes) {

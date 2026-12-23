@@ -8,6 +8,7 @@ import {
   actionContext, allowedActions, workspaceFacts, prepareAction, performAction, describePrepared,
 } from '../../utils/assistantActions.js';
 import { nextId } from '../../utils/id.js';
+import { getInbox } from '../../utils/inbox.js';
 import ActionCard from './ActionCard.jsx';
 import { useTerms } from '../../hooks/useTerms.js';
 import { firstName } from '../../utils/people.js';
@@ -29,6 +30,13 @@ const SUGGESTIONS = {
   ],
 };
 
+// Questions about what's waiting for you, offered first (`needsCompany` ones aren't for the platform owner).
+const INBOX_SUGGESTIONS = [
+  { needsCompany: true, text: 'Do I have any new messages?' },
+  { needsCompany: false, text: 'Do I have any pending requests?' },
+  { needsCompany: true, text: 'What tasks do I have this week?' },
+];
+
 // "write a reply", "respond to them", "answer this chat"...
 const REPLY_INTENT = /\b(reply|respond|response|write back|answer (this|them|the chat))\b/i;
 
@@ -37,8 +45,8 @@ function greeting(name, canAct) {
     id: 'greeting',
     role: 'assistant',
     text: canAct
-      ? `Hi ${firstName(name)}! Ask me how anything in Commons works, or ask me to do things like booking a room, requesting time off, or adding to your planner. I'll fill it in and show you the details to confirm first.`
-      : `Hi ${firstName(name)}! I can explain how anything in Commons works. Open a chat and I can also draft a reply for you.`,
+      ? `Hi ${firstName(name)}! Ask me how anything in Commons works, whether you have new messages, pending requests, or tasks, or ask me to do things like booking a room, requesting time off, or adding to your planner. I'll fill it in and show you the details to confirm first.`
+      : `Hi ${firstName(name)}! I can explain how anything in Commons works and tell you what's waiting for you. Open a chat and I can also draft a reply for you.`,
   };
 }
 
@@ -70,7 +78,10 @@ export default function AssistantWidget() {
     ? state.chatGroups.find((g) => g.id === chatMatch[1] && g.memberIds.includes(currentUser.id))
     : null;
 
-  const suggestions = SUGGESTIONS[terms.kind].filter((s) => !s.action || tools.includes(s.action)).slice(0, 3);
+  const suggestions = [
+    ...INBOX_SUGGESTIONS.filter((s) => !s.needsCompany || currentUser.companyId),
+    ...SUGGESTIONS[terms.kind].filter((s) => !s.action || tools.includes(s.action)),
+  ].slice(0, 4);
 
   useEffect(() => {
     if (open) inputRef.current?.focus();
@@ -117,7 +128,9 @@ export default function AssistantWidget() {
       const history = [...messages, userMessage]
         .filter((m) => m.id !== 'greeting' && m.kind !== 'draft')
         .map(({ role, text: t }) => ({ role, text: t }));
-      const result = await askForHelp({ messages: history, context, tools, workspace: workspaceFacts(actionCtx) });
+      // What's waiting for this person right now: sent as facts, and used to answer if the AI can't.
+      const inbox = getInbox(state, currentUser);
+      const result = await askForHelp({ messages: history, context, tools, workspace: workspaceFacts(actionCtx, inbox), inbox });
       const prepared = result.action ? prepareAction(result.action.name, result.action.args, actionCtx) : null;
       if (prepared) {
         addMessage({
