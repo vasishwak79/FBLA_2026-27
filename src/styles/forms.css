@@ -1,10 +1,143 @@
-/* Form field styling shared by every form in src/forms/. */
+/* FORMS: used by every form on the site. */
 
-.field {}
-.field-hint {}
-.field-row {}
-.form-error {}
-.icon-picker {}
-.icon-picker-option {}
-.is-selected {}
-.code-input {}
+
+/* ---- 1. Text boxes and drop-down menus ---- */
+input,
+select,
+textarea {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  font: inherit;                /* same font as the page */
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+}
+
+textarea {
+  min-height: 100px;
+}
+
+/* Checkboxes and round buttons should stay small */
+input[type="checkbox"],
+input[type="radio"] {
+  width: auto;
+  min-height: 0;
+}
+
+
+/* ---- 2. Labels and messages ---- */
+label,
+.field-label,
+.chain-preview-label {
+  display: block;    
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.field {            
+  margin-bottom: 16px;
+}
+
+.field-row {    
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 16px;
+}
+
+.field-row .field {
+  flex: 1 1 150px;
+}
+
+.field-hint {                   /* small grey help text */
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.form-error,
+.field-error {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+
+/* ---- 3. Groups of choices ---- */
+fieldset {     
+  margin: 0 0 16px;
+  padding: 0;
+  border: none;
+}
+
+legend {         
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+
+/* ---- 4. Clickable option cards ---- */
+.choice-card,
+.mode-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 8px 16px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.choice-card strong,
+.choice-card-hint {
+  display: block;      
+}
+
+.choice-card-hint {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.mode-options {    
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choice-card.is-selected,
+.mode-option.is-selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Outline when choosing with the keyboard */
+.choice-card:focus-within,
+.mode-option:focus-within {
+  outline: 3px solid var(--accent);
+}
+
+
+/* ---- 5. Special boxes ---- */
+.icon-picker {                  /* choosing a team icon */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.icon-picker-option {
+  width: 40px;
+  height: 40px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 6px;
+}
+
+.icon-picker-option.is-selected {
+  border-color: var(--accent);
+}
+
+input.code-input {              /* school and club codes */
+  font-family: monospace;
+  text-transform: uppercase;
+}

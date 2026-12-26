@@ -1,5 +1,28 @@
-/* Design tokens: colors, fonts, spacing, radii, shadows, as custom properties
-   on :root. Nothing in the JavaScript reads them, so name them however you like.
-   One exception: team/club colors are set inline on elements as --team-accent. */
+/* VARIABLES: named sizes and fonts. */
 
-:root {}
+:root {
+  /* Fonts */
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", Menlo, monospace;
+
+  /* Spacing, from extra small to extra large */
+  --space: 1rem;
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+
+  /* Rounded corners */
+  --radius-sm: 6px; /* inputs, buttons */
+  --radius: 10px; /* cards */
+  --radius-lg: 16px; /* pop-ups, banners */
+  --radius-pill: 999px; /* fully round */
+
+  /* Shadow for things that float */
+  --shadow-raised: 0 12px 32px rgb(10 20 30 / 0.18);
+
+  /* Height of buttons and text boxes */
+  --control-height: 2.5rem;
+}
+

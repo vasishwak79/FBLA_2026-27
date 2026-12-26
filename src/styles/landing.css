@@ -1,29 +1,361 @@
-/* The public home page (pages/LandingPage.jsx), shown to signed-out visitors. */
+/*  LANDING PAGE
+    The page people see before they log in.
+*/
 
-.landing {}
-.landing-nav {}
-.landing-nav-links {}
-.landing-nav-actions {}
-.landing-hero {}
-.eyebrow {}
-.landing-lead {}
-.landing-cta-row {}
-.landing-note {}
-.hero-mock {}
-.mock-bar {}
-.mock-body {}
-.mock-rail {}
-.mock-content {}
-.mock-calendar {}
-.has-event {}
-.has-leave {}
-.mock-list {}
-.landing-section {}
-.landing-section-lead {}
-.landing-how {}
-.landing-steps {}
-.step-number {}
-.chain-diagram {}
-.chain-node {}
-.landing-final {}
-.landing-footer {}
+
+/* ========== 1. COLORS ========== */
+/* light or dark using A and B: use A in light mode and B in dark mode. */
+
+.landing {
+  --navy: #0b2559;
+  --blue: #1d4ed8;
+  --yellow: #ffd23f;
+  --pale-blue: light-dark(#eef4ff, #111b31);
+  --cream: light-dark(#fff8e1, #1a1d2b);
+
+  /* Names the rest of the site already uses (buttons, cards, text) */
+  --accent: light-dark(#1d4ed8, #8ab4ff);
+  --on-accent: light-dark(#ffffff, #0b1b3d);
+  --surface: light-dark(#ffffff, #152039);
+  --border: light-dark(#d6e2f8, #2b3a5e);
+  --text: light-dark(#0b2559, #eaf0ff);
+  --text-muted: light-dark(#43557f, #b3c0e0);
+
+  background: light-dark(#ffffff, #0d1528);
+  color: var(--text);
+}
+
+
+/* ========== 2. TOP NAVIGATION BAR ========== */
+
+.landing-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 8%;
+  border-bottom: 4px solid var(--yellow);
+}
+
+.landing-nav-links,
+.landing-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.landing-nav-links a {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.landing-nav-links a:hover {
+  text-decoration: underline;
+}
+
+
+/* ========== 3. HERO ========== */
+
+.landing-hero {
+  display: flex;
+  flex-wrap: wrap;   
+  align-items: center;
+  gap: 3rem;
+  padding: 4.5rem 8%;
+  background: linear-gradient(135deg, var(--navy), var(--blue));
+  color: white;
+}
+
+.landing-hero > * {
+  flex: 1 1 22rem;  
+}
+
+.landing-hero h1 {
+  font-size: 3rem;
+  line-height: 1.1;
+}
+
+.eyebrow {  
+  color: var(--yellow);
+  font-weight: 700;
+}
+
+.landing-lead {
+  font-size: 1.1rem;
+}
+
+.landing-cta-row { 
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.landing-note {
+  margin-top: 1rem;
+  font-size: 0.9rem;
+}
+
+.landing-hero .landing-note a {
+  color: var(--yellow);
+}
+
+/* Yellow main button and white outline button on blue areas */
+.landing-hero .btn.primary,
+.landing-final .btn.primary {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: var(--navy);
+}
+
+.landing-hero .btn.ghost,
+.landing-final .btn.ghost {
+  border-color: white;
+  color: white;
+}
+
+.landing-hero .btn.ghost:hover,
+.landing-final .btn.ghost:hover {
+  background: var(--navy);
+}
+
+.landing-hero :focus-visible,
+.landing-final :focus-visible {
+  outline-color: var(--yellow);
+}
+
+
+/* ========== 4. SMALL DRAWING OF THE APP ========== */
+
+.hero-mock {
+  overflow: hidden;
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 16px;
+  box-shadow: 12px 12px 0 var(--yellow);
+}
+
+/* Window bar with three dots */
+.mock-bar {
+  display: flex;
+  gap: 6px;
+  padding: 10px;
+  background: var(--pale-blue);
+}
+
+.mock-bar span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+
+.mock-body {
+  display: flex;
+}
+
+/* Side menu */
+.mock-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  background: var(--navy);
+}
+
+.mock-rail span {
+  width: 24px;
+  height: 8px;
+  border-radius: 3px;
+  background: #53689c;
+}
+
+.mock-rail .is-active {
+  background: var(--yellow);
+}
+
+.mock-content {
+  flex: 1;
+  padding: 1rem;
+}
+
+/* Calendar: 7 columns, one per weekday */
+.mock-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-bottom: 1rem;
+}
+
+.mock-calendar span {
+  height: 2rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.mock-calendar .is-weekend  { background: var(--pale-blue); }
+.mock-calendar .is-selected { border: 2px solid var(--blue); }
+.mock-calendar .has-event   { background: var(--blue); }
+.mock-calendar .has-leave   { background: var(--yellow); }
+
+.mock-list > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.4rem 0;
+  border-top: 1px solid var(--border);
+  font-size: 0.8rem;
+}
+
+.mock-list em {
+  color: var(--tone);
+  font-style: normal;
+  font-weight: 700;
+}
+
+
+/* ========== 5. SHARED SECTION STYLES ========== */
+
+.landing-section {
+  padding: 4rem 8%;
+}
+
+.landing-section h2 {
+  font-size: 1.85rem;
+}
+
+/* Short yellow line under each section title */
+.landing-section h2::after {
+  content: "";
+  display: block;
+  width: 3.5rem;
+  height: 6px;
+  margin-top: 0.5rem;
+  background: var(--yellow);
+}
+
+.landing-section-lead {
+  color: var(--text-muted);
+  margin-bottom: 1.5rem;
+}
+
+
+/* ========== 6. FEATURES ========== */
+
+#features {
+  background: var(--pale-blue);
+}
+
+#features .card {
+  border-top: 5px solid var(--accent);
+}
+
+#features .card:nth-child(even) {
+  border-top-color: var(--yellow);
+}
+
+#features .card h3 {
+  margin-top: 1rem;
+}
+
+
+/* ========== 7. HOW IT WORKS ========== */
+
+#how-it-works {
+  background: var(--cream);
+}
+
+.landing-how {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3rem;
+}
+
+.landing-how > * {
+  flex: 1 1 20rem;
+}
+
+.landing-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.landing-steps li {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.step-number {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--yellow);
+  color: var(--navy);
+  font-weight: 800;
+}
+
+.chain-diagram {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.chain-node {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 22rem;
+  padding: 1rem;
+  text-align: center;
+  background: var(--surface);
+  border: 3px solid var(--accent);
+  border-radius: 12px;
+}
+
+
+/* ========== 8. BOTTOM SIGN-UP AREA AND FOOTER ========== */
+
+.landing-final {
+  text-align: center;
+  background: linear-gradient(135deg, var(--blue), var(--navy));
+  color: white;
+}
+
+.landing-final h2::after {
+  margin-left: auto; 
+  margin-right: auto;
+}
+
+.landing-footer {
+  padding: 1.5rem 8%;
+  border-top: 6px solid var(--yellow);
+  background: var(--navy);
+  color: white;
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+.landing-footer p {
+  margin: 0 auto;
+}
+
+
+/* ========== 9. FOR PHONES ========== */
+
+@media (max-width: 700px) {
+  .landing-nav-links {
+    display: none;
+  }
+
+  .landing-hero h1 {
+    font-size: 2.25rem;
+  }
+}

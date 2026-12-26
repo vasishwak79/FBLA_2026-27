@@ -1,12 +1,150 @@
-/* Centered card layout used by the login and signup pages. */
+/* AUTH: the Log in and Sign up pages. */
 
-.auth-shell {}
-.auth-card {}
-.auth-theme-toggle {}
-.onboarding-card {}
-.role-callout {}
-.signup-steps {}
-.is-current {}
-.is-done {}
-.link-button {}
-.auth-notice {}
+
+/* ---- 0. Colors, matching the home page ---- */
+/* :not(...) leaves first-time setup alone, so color themes can be previewed there. */
+.auth-shell:not(:has(.onboarding-card)) {
+  --navy: #0b2559;
+  --yellow: #ffd23f;
+  --accent: light-dark(#1d4ed8, #8ab4ff);
+  --accent-soft: light-dark(#e3edff, #1e2d52);
+  --surface: light-dark(#ffffff, #152039);
+  --border: light-dark(#d6e2f8, #2b3a5e);
+  --border-strong: light-dark(#7f96c4, #6c82b3);
+  --text: light-dark(#0b2559, #eaf0ff);
+  --text-muted: light-dark(#43557f, #b3c0e0);
+
+  background: linear-gradient(135deg, #0b2559, #1d4ed8);
+}
+
+/* Yellow main button, like the home page */
+.auth-shell:not(:has(.onboarding-card)) .primary {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: var(--navy);
+}
+
+
+/* ---- 1. The page: one box in the middle ---- */
+.auth-shell {
+  display: flex;
+  justify-content: center;  
+  align-items: center;  
+  min-height: 100vh;   
+  padding: 64px 16px;
+}
+
+.auth-card {                    /* the large outer box */
+  width: 100%;
+  max-width: 560px;
+  padding: 40px;
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 20px;
+  border-top: 8px solid #ffd23f;
+  box-shadow: 0 20px 50px rgb(0 0 0 / 0.3);
+}
+
+.auth-card.onboarding-card {  
+  max-width: 660px;
+}
+
+.auth-card .card {      
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+.auth-theme-toggle {            /* light / dark button, top right */
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+
+.auth-shell .auth-theme-toggle { /* white so it shows on the blue */
+  color: white;
+  border-color: white;
+}
+
+.auth-shell .auth-theme-toggle:hover {
+  background: #0b2559;
+}
+
+
+/* ---- 2. Demo accounts (Log in page) ---- */
+.auth-card details.card {     
+  margin-top: 24px !important; 
+  padding: 16px;
+  background: var(--accent-soft);
+  border-radius: 12px;
+}
+
+.auth-card summary {
+  cursor: pointer;
+}
+
+.auth-card details li {
+  margin-bottom: 8px;
+}
+
+.demo-heading {
+  margin-top: 16px;
+  font-size: 16px;
+}
+
+
+/* ---- 3. Steps at the top of Sign up ---- */
+.signup-steps {
+  display: flex;
+  gap: 8px;
+  padding: 0;
+  list-style: none; 
+}
+
+.signup-steps li {
+  flex: 1;            
+  padding-top: 8px;
+  border-top: 4px solid var(--border);
+}
+
+.signup-steps .is-current,
+.signup-steps .is-done {
+  border-top-color: var(--accent);
+}
+
+.signup-steps .is-current {
+  font-weight: 700;
+}
+
+
+/* ---- 4. Small extras ---- */
+.auth-notice {                  /* "you were signed out" notice popup */
+  padding: 8px 16px;
+  border: 1px solid var(--warning);
+  border-radius: 6px;
+}
+
+.role-callout {          
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 16px;
+  padding: 16px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+}
+
+.link-button {                  /* a button that looks like a link */
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+
+/* ---- 5. Phones ---- */
+@media (max-width: 500px) {
+  .auth-card {
+    padding: 24px;
+  }
+}

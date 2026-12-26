@@ -1,14 +1,91 @@
-/* Settings → Appearance (utils/theme.js) still sets these attributes on <html>.
-   A value is left off when it is the default (shown first), so style the
-   default on plain :root and the others with attribute selectors.
+/* THEMES: the colors and the options on the Settings page. */
 
-   data-theme       (none = follow device) | light | dark
-   data-accent      (none = teal) | indigo | forest | berry | sunset | graphite
-   data-surface     (none = solid) | glass
-   data-radius      (none = rounded) | sharp | round
-   data-density     (none = comfortable) | compact
-   data-text-size   (none = default) | small | large | xlarge
-   data-motion      (none = full) | reduced
+:root {
+  color-scheme: light dark;
 
-   Example:  :root[data-theme="dark"] { ... }
-             @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { ... } } */
+  --bg: light-dark(#f6f8f8, #11171d);
+  --surface: light-dark(#ffffff, #1a222b);
+  --surface-sunken: light-dark(#edf1f2, #141b22);
+  --border: light-dark(#d5dde1, #2e3a46);
+  --border-strong: light-dark(#7d8a94, #6b7a89);
+  --text: light-dark(#17212b, #e8edf1);
+  --text-muted: light-dark(#4b5763, #b0bbc6);
+  --text-faint: light-dark(#5f6b76, #8e9aa6);
+
+  --accent: light-dark(#0f766e, #4cc9bd);
+  --on-accent: light-dark(#ffffff, #08201d);
+  --accent-soft: color-mix(in srgb, var(--accent) 13%, var(--surface));
+
+  --success: light-dark(#216e39, #6fd08c);
+  --warning: light-dark(#92500a, #f0b45a);
+  --danger: light-dark(#b42318, #ff8f85);
+  --info: light-dark(#1d5fa8, #7fb8f5);
+}
+
+/* ---- Light / dark button ---- */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* ---- Color theme choices ---- */
+:root[data-accent="indigo"] {
+  --accent: light-dark(#4f52c4, #a5a8ff);
+}
+
+:root[data-accent="forest"] {
+  --accent: light-dark(#2f7a1f, #86d175);
+}
+
+:root[data-accent="berry"] {
+  --accent: light-dark(#a3247f, #f08ad2);
+}
+
+:root[data-accent="sunset"] {
+  --accent: light-dark(#b14a12, #ff9f66);
+}
+
+:root[data-accent="graphite"] {
+  --accent: light-dark(#3d4b59, #b4c3d1);
+}
+
+/* ---- Corner choices ---- */
+:root[data-radius="sharp"] {
+  --radius-sm: 2px;
+  --radius: 2px;
+  --radius-lg: 4px;
+  --radius-pill: 3px;
+}
+
+:root[data-radius="round"] {
+  --radius-sm: 12px;
+  --radius: 18px;
+  --radius-lg: 26px;
+}
+
+/* ---- Spacing ---- */
+:root[data-density="compact"] {
+  --space: 0.75rem;
+  --space-xs: 0.2rem;
+  --space-sm: 0.4rem;
+  --space-md: 0.75rem;
+  --space-lg: 1.1rem;
+  --space-xl: 1.9rem;
+  --control-height: 2.125rem;
+}
+
+/* ---- Text size choices ---- */
+:root[data-text-size="small"] {
+  font-size: 93.75%;
+}
+
+:root[data-text-size="large"] {
+  font-size: 112.5%;
+}
+
+:root[data-text-size="xlarge"] {
+  font-size: 125%;
+}

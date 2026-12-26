@@ -1,6 +1,6 @@
-/* Page-level layout helpers: page headers, the responsive grid, back links,
-   and the team banner. The app chrome itself lives in styles/shell.css. */
+/* LAYOUT: how things are arranged inside a page. */
 
+<<<<<<< Updated upstream
 .page-header {}
 .page-actions {}
 .grid {}
@@ -17,3 +17,106 @@
 .team-banner-manager {}
 .team-banner-action {}
 .is-catalog {}
+=======
+/* ---- Title on the left, buttons on the right ---- */
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+/* ---- Columns stack when the screen is narrow ---- */
+.grid {
+  display: grid;
+  gap: var(--space-md);
+  align-items: start;
+}
+
+.cols-2 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+}
+
+.cols-3 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+
+/* ---- Lists stacked top to bottom ---- */
+.stack-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stack-list.is-section {
+  margin-bottom: var(--space-xl);
+}
+
+.meta-line {
+  margin: var(--space-xs) 0 0;
+  font-size: 0.82rem;
+  color: var(--text-faint);
+}
+
+/* ---- Back link ---- */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  margin-bottom: var(--space-md);
+  font-size: 0.9rem;
+}
+
+/* ---- Header on a club or team page ---- */
+.team-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+  padding: var(--space-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 6px solid var(--team-accent, var(--accent));
+  border-radius: var(--radius-lg);
+}
+
+.team-banner-icon {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  flex-shrink: 0;
+  border-radius: var(--radius);
+  color: #fff;
+}
+
+.team-banner-text {
+  flex: 1 1 14rem;
+}
+
+.team-banner-text h1 {
+  margin: 0;
+}
+
+.team-banner-tagline {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.team-banner-manager {
+  margin: var(--space-xs) 0 0;
+  font-size: 0.85rem;
+}
+>>>>>>> Stashed changes

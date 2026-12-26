@@ -1,7 +1,128 @@
-/* Small-screen layout; keep this file last in index.css.
-   The old design switched to the slide-out sidebar + bottom tab bar
-   (.mobile-tab-bar) at max-width: 860px. */
+/* RESPONSIVE: changes for screens 860px wide or smaller (phones) */
 
-.is-open {}
-.nav-label {}
-.tab-dot {}
+@media (max-width: 860px) {
+  /* ---- One column instead of two ---- */
+  .app-shell {
+    display: block;
+  }
+
+  /* ---- Sidebar slides in from the left ---- */
+  .app-sidebar {
+    position: fixed;
+    left: 0;
+    z-index: 50;
+    width: min(18rem, 85vw);
+    transform: translateX(-100%);
+    visibility: hidden;
+  }
+
+  .app-sidebar.is-open {
+    transform: none;
+    visibility: visible;
+  }
+
+  .sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    background: rgb(0 0 0 / 0.5);
+  }
+
+  .sidebar-close,
+  .topbar-menu,
+  .topbar-brand {
+    display: inline-flex;
+  }
+
+  .app-topbar,
+  .app-main {
+    padding-inline: var(--space-md);
+  }
+
+  /* ---- Menu bar at the bottom of the screen ---- */
+  .tab-bar {
+    display: block;
+    position: fixed;
+    left: 0.5rem;
+    right: 0.5rem;
+    bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    z-index: 35;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-raised);
+  }
+
+  .tab-bar ul {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+  }
+
+  .tab-link {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding: 0.35em 0;
+    background: none;
+    border: 0;
+    border-radius: var(--radius);
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  .tab-link.is-active {
+    background: var(--accent-soft);
+    color: var(--text);
+  }
+
+  .tab-link .nav-label {
+    font-size: 0.68rem;
+    font-weight: 600;
+  }
+
+  .tab-link .nav-badge {
+    position: absolute;
+    top: 0;
+    right: 12%;
+  }
+
+  .tab-dot {
+    position: absolute;
+    top: 4px;
+    right: 30%;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--danger);
+  }
+
+  /* ---- Move floating items above the bottom bar ---- */
+  .assistant-launcher {
+    right: var(--space-md);
+    bottom: 5rem;
+  }
+
+  .assistant-panel {
+    right: var(--space-md);
+    bottom: 9rem;
+    height: min(32rem, calc(100dvh - 11rem));
+  }
+
+  .toast-region {
+    bottom: 9rem;
+  }
+
+  .chat-draft-label {
+    display: none;
+  }
+
+  .page-editor {
+    grid-template-columns: 1fr;
+  }
+}
