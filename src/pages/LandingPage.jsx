@@ -7,6 +7,7 @@ import ThemeToggle from '../components/common/ThemeToggle.jsx';
 import BrandMark from '../components/common/BrandMark.jsx';
 import { useRevealOnScroll } from '../hooks/useRevealOnScroll.js';
 
+// The cards in the features section
 const FEATURES = [
   {
     Icon: Users,
@@ -55,6 +56,7 @@ const FEATURES = [
   },
 ];
 
+// The numbered steps under "How it works"
 const STEPS = [
   {
     title: 'A school or organization registers',
@@ -70,6 +72,7 @@ const STEPS = [
   },
 ];
 
+// Tools listed in the "Built from scratch" table
 const CREDITS = [
   { name: 'React 18', use: 'user interface library', license: 'MIT License', url: 'https://react.dev' },
   { name: 'React Router 6', use: 'page routing', license: 'MIT License', url: 'https://reactrouter.com' },
@@ -79,15 +82,29 @@ const CREDITS = [
   { name: 'Google Gemini', use: 'optional AI for the assistant (answers and reply drafts)', license: 'third-party service', url: 'https://ai.google.dev' },
 ];
 
-/** The public home page, shown at "/" to anyone who is not signed in. */
+// Colors the days in the small calendar drawing
+function getDayClass(day) {
+  const column = day % 7;
+
+  if (day === 9) return 'is-selected';
+  if (day === 10 || day === 15 || day === 23) return 'has-event';
+  if (day === 11 || day === 12 || day === 18) return 'has-leave';
+  if (column === 0 || column === 6) return 'is-weekend';
+  return '';
+}
+
+// Home page for visitors who are not logged in
 export default function LandingPage() {
   const pageRef = useRef(null);
-  useRevealOnScroll(pageRef);
+  useRevealOnScroll(pageRef); // fades things in as you scroll
+
+  const days = Array.from({ length: 28 }, (_, i) => i); // four weeks
 
   return (
     <div className="landing" ref={pageRef}>
       <a href="#main-content" className="skip-link">Skip to main content</a>
 
+      {/* Top bar */}
       <header className="landing-nav">
         <BrandMark />
         <nav aria-label="Page sections" className="landing-nav-links">
@@ -103,6 +120,7 @@ export default function LandingPage() {
       </header>
 
       <main id="main-content" tabIndex={-1}>
+        {/* Big blue intro */}
         <section className="landing-hero">
           <div>
             <p className="eyebrow">Digital resource management for schools and organizations</p>
@@ -121,27 +139,19 @@ export default function LandingPage() {
             </p>
           </div>
 
+          {/* Drawing of the app (made with plain HTML) */}
           <div
             className="hero-mock"
             role="img"
             aria-label="Illustration of the Commons workspace: a calendar with events marked, next to requests waiting for approval."
           >
-            <div className="mock-bar"><span /><span /><span /><i /></div>
+            <div className="mock-bar"><span /><span /><span /></div>
             <div className="mock-body">
               <div className="mock-rail"><span /><span className="is-active" /><span /><span /><span /><span /></div>
               <div className="mock-content">
                 <div className="mock-calendar">
-                  {Array.from({ length: 28 }, (_, i) => (
-                    <span
-                      key={i}
-                      style={{ '--i': i }}
-                      className={[
-                        i % 7 === 0 || i % 7 === 6 ? 'is-weekend' : '',
-                        i === 9 ? 'is-selected' : '',
-                        [10, 15, 23].includes(i) ? 'has-event' : '',
-                        [11, 12, 18].includes(i) ? 'has-leave' : '',
-                      ].join(' ')}
-                    />
+                  {days.map((day) => (
+                    <span key={day} className={getDayClass(day)} />
                   ))}
                 </div>
                 <div className="mock-list">
@@ -155,6 +165,7 @@ export default function LandingPage() {
           </div>
         </section>
 
+        {/* Features */}
         <section id="features" className="landing-section" aria-labelledby="features-heading">
           <h2 id="features-heading" className="reveal">Everything a team needs to stay organized</h2>
           <p className="landing-section-lead reveal">Nine tools that share one sign-in, one company directory, and one approval model.</p>
@@ -169,6 +180,7 @@ export default function LandingPage() {
           </div>
         </section>
 
+        {/* How it works */}
         <section id="how-it-works" className="landing-section" aria-labelledby="how-heading">
           <h2 id="how-heading" className="reveal">How it works</h2>
           <p className="landing-section-lead reveal">Each school or company gets its own workspace: people only see the clubs or teams, requests, and chats that belong to it.</p>
@@ -205,6 +217,7 @@ export default function LandingPage() {
           </div>
         </section>
 
+        {/* Built with */}
         <section id="built-with" className="landing-section" aria-labelledby="built-heading">
           <h2 id="built-heading" className="reveal">Built from scratch</h2>
           <p className="landing-section-lead">
@@ -234,6 +247,7 @@ export default function LandingPage() {
           </p>
         </section>
 
+        {/* Last sign-up prompt */}
         <section className="landing-section landing-final" aria-labelledby="final-heading">
           <h2 id="final-heading" className="reveal">Ready to bring your team in?</h2>
           <div className="landing-cta-row reveal" style={{ justifyContent: 'center', '--i': 1 }}>
@@ -243,6 +257,7 @@ export default function LandingPage() {
         </section>
       </main>
 
+      {/* Footer */}
       <footer className="landing-footer">
         <p>Commons · A 2026–27 FBLA Website Coding &amp; Development project.</p>
         <p>This is a demonstration build: accounts and data are stored only in your own browser.</p>

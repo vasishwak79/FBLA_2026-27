@@ -1,9 +1,155 @@
-/* Button base style and variants (.primary / .ghost / .danger / .small / .icon-btn). */
+/* BUTTONS: every button, plus the animations for the top bar. */
 
-.primary {}
-.ghost {}
-.danger {}
-.small {}
-.icon-btn {}
-.btn {}
-.large {}
+
+/* ---- 1. The basic button shape ---- */
+a.btn,
+button.primary,
+button.ghost,
+button.danger {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 20px;
+  border: 2px solid var(--border-strong);
+  border-radius: 99px;            /* pill shape */
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  /* how long each change takes */
+  transition: transform 0.2s ease, box-shadow 0.2s ease,
+    background-color 0.3s ease, filter 0.2s ease;
+}
+
+
+/* ---- 2. Kinds of buttons ---- */
+.btn.primary,
+button.primary {                  /* the main action */
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn.ghost:hover,
+button.ghost:hover {
+  background: var(--accent-soft);
+}
+
+button.danger {                   /* delete and deny */
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.small:is(a, button) { min-height: 32px; padding: 4px 12px; font-size: 14px; }
+.large:is(a, button) { min-height: 48px; padding: 12px 28px; font-size: 17px; }
+.icon-btn:is(button) { min-width: 40px; padding: 0; }
+
+
+/* ---- 3. Animations when you hover and click ---- */
+a.btn:hover,
+button.primary:hover,
+button.ghost:hover,
+button.danger:hover {
+  transform: translateY(-2px);    /* lifts up */
+  box-shadow: 0 8px 18px rgb(0 0 0 / 0.25);
+  filter: brightness(1.08);
+}
+
+a.btn:active,
+button.primary:active,
+button.ghost:active,
+button.danger:active {
+  transform: translateY(0) scale(0.96);   /* presses down */
+  box-shadow: none;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* ---- 4. Top tabs: a yellow line grows under the word ---- */
+.landing-nav .landing-nav-links a {
+  position: relative;
+  padding: 6px 2px;
+  text-decoration: none;
+}
+
+.landing-nav .landing-nav-links a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 3px;
+  border-radius: 3px;
+  background: #ffd23f;
+  transform: scaleX(0);           /* hidden until hover */
+  transition: transform 0.3s ease;
+}
+
+.landing-nav .landing-nav-links a:hover::after,
+.landing-nav .landing-nav-links a:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* Clicking a tab glides down to that section */
+html { scroll-behavior: smooth; }
+
+
+/* ---- 5. Light / dark button ---- */
+.theme-toggle svg { animation: spin-in 0.5s ease; }   /* plays when the icon changes */
+
+@keyframes spin-in {
+  from { transform: rotate(-180deg) scale(0.3); opacity: 0; }
+}
+
+/* Colors fade instead of jumping */
+body,
+.landing,
+.auth-card,
+.card {
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+
+/* ---- 6. For people who turn animations off ---- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+:root[data-motion="reduced"] { scroll-behavior: auto; }
+:root[data-motion="reduced"] *,
+:root[data-motion="reduced"] *::before,
+:root[data-motion="reduced"] *::after { animation: none !important; transition: none !important; }
+
+
+/* ---- 7. "Commons home" button on Log in and Sign up ---- */
+.auth-card .back-link {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 20px;
+  padding: 8px 18px;
+  border: 2px solid var(--border-strong);
+  border-radius: 99px;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.3s ease;
+}
+
+.auth-card .back-link:hover {
+  background: var(--accent-soft);
+  transform: translateX(-4px);    /* slides toward "back" */
+  box-shadow: 0 8px 18px rgb(0 0 0 / 0.25);
+}
+
+.auth-card .back-link:active {
+  transform: translateX(-4px) scale(0.96);
+}

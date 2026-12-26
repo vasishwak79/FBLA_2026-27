@@ -15,6 +15,7 @@
 
   /* Names the rest of the site already uses (buttons, cards, text) */
   --accent: light-dark(#1d4ed8, #8ab4ff);
+  --accent-soft: light-dark(#e3edff, #1e2d52);
   --on-accent: light-dark(#ffffff, #0b1b3d);
   --surface: light-dark(#ffffff, #152039);
   --border: light-dark(#d6e2f8, #2b3a5e);
@@ -50,11 +51,6 @@
   font-weight: 600;
   text-decoration: none;
 }
-
-.landing-nav-links a:hover {
-  text-decoration: underline;
-}
-
 
 /* ========== 3. HERO ========== */
 
@@ -357,5 +353,42 @@
 
   .landing-hero h1 {
     font-size: 2.25rem;
+  }
+}
+
+/* =========== 10. CENTER "HOW IT WORKS" =========== */
+
+@media (min-width: 800px) {
+  /* two equal columns: text on the left, diagram on the right */
+  #how-it-works {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 3rem;
+    align-content: center;
+  }
+
+  /* lets the steps and diagram join the two columns above */
+  #how-it-works .landing-how {
+    display: contents;
+  }
+
+  #how-it-works > h2,
+  #how-it-works > p,
+  #how-it-works .landing-steps {
+    grid-column: 1;
+  }
+
+  /* diagram spans the whole height and sits in the middle */
+  #how-it-works .chain-diagram {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: center;
+    justify-self: center;
+    width: 100%;
+    max-width: 22rem;
+  }
+
+  #how-it-works .landing-steps li:last-child {
+    margin-bottom: 0;
   }
 }
