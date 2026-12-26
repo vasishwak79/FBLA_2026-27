@@ -1,23 +1,5 @@
 /* LAYOUT: how things are arranged inside a page. */
 
-<<<<<<< Updated upstream
-.page-header {}
-.page-actions {}
-.grid {}
-.stack-list {}
-.is-section {}
-.meta-line {}
-.cols-2 {}
-.cols-3 {}
-.back-link {}
-.team-banner {}
-.team-banner-icon {}
-.team-banner-text {}
-.team-banner-tagline {}
-.team-banner-manager {}
-.team-banner-action {}
-.is-catalog {}
-=======
 /* ---- Title on the left, buttons on the right ---- */
 .page-header {
   display: flex;
@@ -119,4 +101,3 @@
   margin: var(--space-xs) 0 0;
   font-size: 0.85rem;
 }
->>>>>>> Stashed changes
