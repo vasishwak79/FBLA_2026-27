@@ -11,11 +11,14 @@ import CountUp from '../components/common/CountUp.jsx';
 import { getTeamIcon } from '../utils/teamIcons.js';
 import { isWaitingOn } from '../utils/questions.js';
 import { useTerms } from '../hooks/useTerms.js';
+import { useVisibleTeams } from '../hooks/useVisibleTeams.js';
 import { getTeamPage } from '../utils/teamPage.js';
 import { firstName } from '../utils/people.js';
 import { getMyOpenTasks, taskLink, taskStatusLabel } from '../utils/tasks.js';
 import DueDate from '../components/tasks/DueDate.jsx';
 import { countAdminPending, countPendingRegistrations } from '../utils/pendingCounts.js';
+
+const TEAMS_SHOWN = 6;
 
 export default function DashboardPage() {
   const { currentUser } = useApp();
@@ -61,13 +64,16 @@ function MemberDashboard() {
 
   const myTasks = getMyOpenTasks(state, currentUser.id);
 
-  const myTeams = state.teams.filter((t) => myTeamIds.includes(t.id));
+  // The teams (or clubs) on this page: the ones you're in. An admin usually
+  // isn't in any but can open every one, so they get all of them.
+  const visibleTeams = useVisibleTeams();
+  const homeTeams = isAdmin ? visibleTeams : visibleTeams.filter((t) => myTeamIds.includes(t.id));
   // Where someone with no teams yet should go: a school's clubs are joined with a code, not browsed.
   const findTeamsLink = canBrowseTeams(currentUser, terms)
     ? <Link to="/teams">Browse {terms.groups}</Link>
     : <Link to="/teams?join=1">Join with a code</Link>;
-  // Schools: the latest announcements from the pages of your clubs.
-  const clubNews = myTeams
+  // Schools: the latest announcements from those clubs' pages.
+  const clubNews = homeTeams
     .flatMap((team) => getTeamPage(team, terms).sections
       .filter((s) => s.type === 'announcements')
       .flatMap((s) => s.items.filter((item) => item.text?.trim()).map((item) => ({ ...item, team }))))
@@ -84,7 +90,7 @@ function MemberDashboard() {
         <div>
           <p className="hero-date">{formatFullDate(todayISO())}</p>
           <h1 id="welcome-heading">Welcome back, {firstName(currentUser.name)}</h1>
-          <p>{companiesById[companyId]?.name} · here's what's happening across your teams.</p>
+          <p>{companiesById[companyId]?.name} · here's what's happening across your {terms.groups}.</p>
         </div>
         <nav className="hero-actions" aria-label="Quick links">
           <Link to="/planner" className="btn"><CalendarClock size={16} aria-hidden="true" /> My planner</Link>
@@ -101,8 +107,8 @@ function MemberDashboard() {
         <div className="card stat-card">
           <span className="stat-icon"><Users size={20} aria-hidden="true" /></span>
           <div>
-            <div className="stat-value"><CountUp value={myTeamIds.length} /></div>
-            <div className="stat-label">{terms.Groups} joined</div>
+            <div className="stat-value"><CountUp value={homeTeams.length} /></div>
+            <div className="stat-label">{homeTeams.length === 1 ? terms.Group : terms.Groups} {isAdmin ? `at your ${terms.workspace}` : 'joined'}</div>
           </div>
         </div>
         <div className="card stat-card">
@@ -178,12 +184,12 @@ function MemberDashboard() {
 
       <div className="grid cols-2" style={{ marginBottom: '1.75em' }}>
         <div>
-          <h2 style={{ fontSize: '1.1em' }}>My {terms.groups}</h2>
-          {myTeams.length === 0 ? (
+          <h2 style={{ fontSize: '1.1em' }}>{isAdmin ? 'All' : 'My'} {terms.groups}</h2>
+          {homeTeams.length === 0 ? (
             <EmptyState title={`No ${terms.groups} yet`} action={findTeamsLink} />
           ) : (
             <ul className="stack-list">
-              {myTeams.map((team) => {
+              {homeTeams.slice(0, TEAMS_SHOWN).map((team) => {
                 const TeamIcon = getTeamIcon(team.theme?.icon);
                 return (
                   <li key={team.id}>
@@ -200,6 +206,9 @@ function MemberDashboard() {
                 );
               })}
             </ul>
+          )}
+          {homeTeams.length > TEAMS_SHOWN && (
+            <p className="field-hint"><Link to="/teams">See all {homeTeams.length} {terms.groups}</Link></p>
           )}
         </div>
         {isSchool ? (
