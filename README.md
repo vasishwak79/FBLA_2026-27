@@ -79,6 +79,13 @@ are stored on the team (`team.page`); see `src/utils/teamPage.js`.
 - **First-time setup** — after approval, your first sign-in walks you
   through your job title, a color theme, and email reminders. Every choice
   can be changed later in Settings.
+- **Forgot and change password** — "Forgot password?" on the log-in page emails
+  a 6-digit code that works once, for 15 minutes and at most five tries, and
+  the code sets a new password. The code is kept only in the page's memory,
+  never saved. If no email can arrive (no email service is connected, or it's
+  a demo account with a made-up address), the page shows the code instead.
+  Signed-in people change their password in Settings. The rules are in
+  `src/utils/passwords.js`.
 - **Teams with per-team roles** — an employee can be a *lead* on one team and
   a plain *member* on another. Managers promote members to lead.
 - **Team calendars**, editable by managers/leads.
@@ -297,6 +304,7 @@ src/
                           terms.js (school vs. company words), teamPage.js (page templates
                           and sections), chainOfCommand.js (who is above whom),
                           questions.js, notifications.js (who gets notified about what),
+                          passwords.js (password rules and reset codes),
                           pendingCounts.js (approval badges), people.js (names),
                           tasks.js (task board rules), roomBookings.js (room clashes),
                           chatReads.js (unread chat messages), inbox.js (what's
@@ -305,6 +313,7 @@ src/
                           plus date, permission, session, theme, motion, id, icon,
                           email, and reminder helpers
   hooks/                  useReminders (email + on-open digest), useNotificationEmails,
+                          usePasswordReset,
                           useNotifications, useAssistant, useTerms, useRevealOnScroll
   routes/                 Route guards (ProtectedRoute, CompanyAdminRoute, SuperAdminRoute)
   components/
@@ -410,7 +419,9 @@ This is a client-side demo/prototype: there is no server, so passwords are
 compared in the browser and stored as plain demo strings in
 `src/data/seedData.js`. That's fine for a local competition demo, but is
 **not** how a real deployment should work — a production build would hash
-credentials server-side and never ship them to the client.
+credentials server-side and never ship them to the client. Password reset codes
+are made and checked in the browser for the same reason; a real deployment
+would do that on the server.
 
 ## Note on chat
 

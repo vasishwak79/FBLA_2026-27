@@ -149,6 +149,19 @@ export function AppProvider({ children }) {
     [state.users, currentUserId]
   );
 
+  /** Settings: the signed-in person changes their own password. */
+  const changePassword = useCallback((currentPassword, newPassword) => {
+    if (currentUser.password !== currentPassword) return { ok: false, error: "Your current password isn't right." };
+    if (currentPassword === newPassword) return { ok: false, error: 'Choose a password that is different from your current one.' };
+    dispatch({ type: 'SET_PASSWORD', userId: currentUser.id, password: newPassword });
+    return { ok: true };
+  }, [currentUser]);
+
+  /** "Forgot password?": only called once the emailed code has been checked (hooks/usePasswordReset.js). */
+  const resetPassword = useCallback((userId, newPassword) => {
+    dispatch({ type: 'SET_PASSWORD', userId, password: newPassword });
+  }, []);
+
   const usersById = useMemo(() => Object.fromEntries(state.users.map((u) => [u.id, u])), [state.users]);
   const companiesById = useMemo(() => Object.fromEntries(state.companies.map((c) => [c.id, c])), [state.companies]);
   const teamsById = useMemo(() => Object.fromEntries(state.teams.map((t) => [t.id, t])), [state.teams]);
@@ -191,12 +204,14 @@ export function AppProvider({ children }) {
     sessionNotice,
     acknowledgeSessionNotice,
     signup,
+    changePassword,
+    resetPassword,
     toasts,
     pushToast,
     dismissToast,
     appearance,
     setAppearance,
-  }), [state, currentUser, usersById, companiesById, teamsById, roomsById, login, logout, sessionNotice, acknowledgeSessionNotice, signup, toasts, pushToast, dismissToast, appearance, setAppearance]);
+  }), [state, currentUser, usersById, companiesById, teamsById, roomsById, login, logout, sessionNotice, acknowledgeSessionNotice, signup, changePassword, resetPassword, toasts, pushToast, dismissToast, appearance, setAppearance]);
 
   return <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>;
 }

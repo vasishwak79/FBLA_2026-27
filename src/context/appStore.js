@@ -116,6 +116,13 @@ function reducer(state, action) {
       };
     }
 
+    case 'SET_PASSWORD': {
+      return {
+        ...state,
+        users: state.users.map((u) => (u.id === action.userId ? { ...u, password: action.password } : u)),
+      };
+    }
+
     case 'APPROVE_COMPANY_SIGNUP': {
       const user = state.users.find((u) => u.id === action.userId);
       if (!user || !user.proposedCompany) return state;

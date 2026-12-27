@@ -7,6 +7,7 @@ import AppShell from './components/layout/AppShell.jsx';
 
 import LoginPage from './pages/LoginPage.jsx';
 import SignupPage from './pages/SignupPage.jsx';
+import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import PersonalPlannerPage from './pages/PersonalPlannerPage.jsx';
 import RoomBookingPage from './pages/RoomBookingPage.jsx';
@@ -33,6 +34,7 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={<SignupPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
       <Route element={<ProtectedRoute />}>
         <Route path="welcome" element={<OnboardingPage />} />

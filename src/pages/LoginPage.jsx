@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useApp } from '../context/AppContext.jsx';
 import LoginForm from '../forms/LoginForm.jsx';
 import { DEMO_PASSWORD, PRESENTER } from '../data/seedData.js';
@@ -27,6 +27,8 @@ const SCHOOL_DEMO_ACCOUNTS = [
 
 export default function LoginPage() {
   const { currentUser, sessionNotice, acknowledgeSessionNotice } = useApp();
+  // Set when someone arrives from "Forgot password?" with a new password (ForgotPasswordPage).
+  const { passwordChanged, email } = useLocation().state || {};
   useEffect(() => {
     acknowledgeSessionNotice();
   }, [acknowledgeSessionNotice]);
@@ -45,7 +47,10 @@ export default function LoginPage() {
           {sessionNotice && (
             <p className="auth-notice" role="status">{describeSignOut(sessionNotice)}</p>
           )}
-          <LoginForm />
+          {passwordChanged && !sessionNotice && (
+            <p className="auth-notice" role="status">Password changed. Log in with your new one.</p>
+          )}
+          <LoginForm initialEmail={email} />
           <p style={{ marginTop: '1.25em', fontSize: '0.9em' }}>
             New here? <Link to="/signup">Create an account</Link>
           </p>

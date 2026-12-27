@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext.jsx';
 import { firstName } from '../utils/people.js';
 
-export default function LoginForm() {
+export default function LoginForm({ initialEmail = '' }) {
   const { login, pushToast } = useApp();
   const navigate = useNavigate();
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
@@ -52,6 +52,9 @@ export default function LoginForm() {
       )}
 
       <button type="submit" className="primary" style={{ width: '100%' }}>Log in</button>
+      <p style={{ marginTop: '1em', marginBottom: 0, fontSize: '0.9em' }}>
+        <Link to="/forgot-password" state={{ email }}>Forgot password?</Link>
+      </p>
     </form>
   );
 }

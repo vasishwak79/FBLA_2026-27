@@ -154,6 +154,14 @@ export const HELP_ARTICLES = [
       'For security, Commons signs you out after 30 minutes without activity, and every session ends 12 hours after you log in. A minute before an inactivity sign-out, an "Are you still there?" message appears; press "Stay signed in" to keep going. You can change the inactivity limit to 5, 15, 30, or 60 minutes in Settings under Sign-in and security. Your work is saved, so after being signed out just log in again.',
   },
   {
+    id: 'password',
+    link: { to: '/settings', label: 'Open Settings' },
+    title: 'Changing or resetting your password',
+    keywords: ['password', 'change my password', 'forgot password', 'reset password', 'new password', 'code'],
+    answer:
+      'To change your password, open Settings, find Password, enter your current password and then the new one twice. If you forgot it, choose "Forgot password?" on the log-in page: Commons emails you a 6-digit code that works for 15 minutes, and you use it to pick a new password. Passwords need at least 6 characters.',
+  },
+  {
     id: 'sign-up',
     title: 'Signing up and approval',
     keywords: ['sign up', 'signup', 'account', 'register', 'approval', 'approved', 'pending', 'log in', 'login', 'school code', 'join my school'],

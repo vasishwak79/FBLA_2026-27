@@ -10,6 +10,7 @@ import { useSendEmail, useRunDigest } from '../hooks/useReminders.js';
 import { formatFriendlyDate, formatRelativeTime } from '../utils/date.js';
 import Badge from '../components/common/Badge.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
+import ChangePasswordForm from '../forms/ChangePasswordForm.jsx';
 import AppearancePicker from '../components/common/AppearancePicker.jsx';
 import {
   IDLE_LIMIT_OPTIONS, DEFAULT_IDLE_MINUTES, MAX_SESSION_HOURS, idleMinutesFor, readSession,
@@ -136,6 +137,11 @@ export default function SettingsPage() {
         >
           <LogOut size={15} aria-hidden="true" /> Log out now
         </button>
+      </section>
+
+      <section className="card" aria-labelledby="password-heading" style={{ marginBottom: '1.75em' }}>
+        <h2 id="password-heading" style={{ fontSize: '1.1em' }}>Password</h2>
+        <ChangePasswordForm />
       </section>
 
       <h2 style={{ fontSize: '1.1em' }}>Email reminders</h2>
