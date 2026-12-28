@@ -49,7 +49,7 @@
   max-width: 660px;
 }
 
-.auth-card .card {      
+.auth-card .card {              /* no second box around the form */
   padding: 0;
   border: none;
   background: none;

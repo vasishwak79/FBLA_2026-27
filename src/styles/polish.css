@@ -1,7 +1,151 @@
-/* Finishing touches shared across pages: hover and focus feedback, smooth
-   transitions, the page fade-in, and the home page welcome banner. */
+/* DASHBOARD: the Home page after you log in.
+   "div:has(> .hero-banner)" means "only on the Dashboard". */
 
-.page-enter {}
-.hero-banner {}
-.hero-date {}
-.hero-actions {}
+
+/* ---- 1. Colors, matching the home page ---- */
+div:has(> .hero-banner) {
+  --blue: #173a96;
+  --yellow: #ffd23f;
+  --outline: light-dark(#b7c9f3, #3d5594);
+}
+
+
+/* ---- 2. Welcome banner ---- */
+.hero-banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin: 0 12px 36px 0;
+  padding: 36px;
+  background: var(--blue);
+  border-radius: 16px;
+  box-shadow: 12px 12px 0 var(--yellow);   /* like the home page drawing */
+  color: white;
+}
+
+.hero-banner h1 { margin: 4px 0; font-size: 36px; }
+.hero-banner p { margin: 0; }
+.hero-date { color: var(--yellow); font-weight: 700; }
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.hero-actions .btn { border-color: white; color: white; }
+
+/* first button is solid yellow */
+.hero-actions .btn:first-child,
+.hero-actions .btn:hover {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: #0b2559;
+}
+
+
+/* ---- 3. Outlines on every box ---- */
+div:has(> .hero-banner) .card,
+div:has(> .hero-banner) .empty-state {
+  background: var(--surface);
+  border: 2px solid var(--outline);
+  border-radius: 14px;
+}
+
+div:has(> .hero-banner) a.card:hover {
+  border-color: var(--yellow);
+}
+
+
+/* ---- 4. Number cards: blue and yellow tops ---- */
+div:has(> .hero-banner) .stat-card {
+  border-top: 6px solid var(--accent);
+}
+
+div:has(> .hero-banner) .stat-card:nth-child(even) {
+  border-top-color: var(--yellow);
+}
+
+
+/* ---- 5. Headings with a short yellow line ---- */
+div:has(> .hero-banner) h2::after {
+  content: "";
+  display: block;
+  width: 44px;
+  height: 5px;
+  margin-top: 6px;
+  background: var(--yellow);
+}
+
+
+/* ---- 6. Your tasks ---- */
+.my-tasks { margin-bottom: 28px; }
+
+.my-tasks ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;              /* no bullet dots */
+}
+
+div:has(> .hero-banner) a.my-task {
+  display: block;
+  height: 100%;
+  color: var(--text);
+  text-decoration: none;
+  border-left: 6px solid var(--yellow);
+}
+
+.my-task strong {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.my-task .task-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.my-task .task-facts > span {    /* small labels */
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: 99px;
+  background: var(--accent-soft);
+}
+
+.my-task .task-due.is-overdue { color: var(--danger); }
+
+
+/* ---- 7. "Needs your review" (admins) ---- */
+.card a.card h3 {
+  color: var(--accent);
+  font-size: 28px;
+}
+
+
+/* ---- 8. Menu buttons only show on phones ---- */
+button.sidebar-close,
+button.topbar-menu {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  button.sidebar-close,
+  button.topbar-menu {
+    display: inline-flex;
+  }
+}
+
+/* Yellow line under the whole heading */
+div:has(> .hero-banner) h2 {
+  width: fit-content;
+}
+
+div:has(> .hero-banner) h2::after {
+  width: 100%;
+}

@@ -1,8 +1,8 @@
 import React from 'react';
-import { Check, RotateCcw } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 import { useApp } from '../../context/AppContext.jsx';
 import {
-  ACCENTS, MODES, SURFACES, RADII, DENSITIES, TEXT_SIZES, MOTIONS, DEFAULT_APPEARANCE, sameAppearance,
+  MODES, SURFACES, RADII, DENSITIES, TEXT_SIZES, MOTIONS, DEFAULT_APPEARANCE, sameAppearance,
 } from '../../utils/theme.js';
 
 /** A row of text choices (mode, corners, density, text size, motion) as a radio group. */
@@ -46,31 +46,6 @@ export default function AppearancePicker({ showAdvanced = false }) {
 
   return (
     <div>
-      <fieldset className="picker-group">
-        <legend>Color theme</legend>
-        <div className="accent-options">
-          {ACCENTS.map((accent) => {
-            const selected = appearance.accent === accent.key;
-            return (
-              <label key={accent.key} className={`accent-option${selected ? ' is-selected' : ''}`}>
-                <input
-                  type="radio"
-                  name="appearance-accent"
-                  value={accent.key}
-                  checked={selected}
-                  onChange={() => setAppearance({ accent: accent.key })}
-                  className="sr-only"
-                />
-                <span className="accent-swatch" style={{ background: accent.swatch }} aria-hidden="true">
-                  {selected && <Check size={16} />}
-                </span>
-                <span>{accent.label}</span>
-              </label>
-            );
-          })}
-        </div>
-      </fieldset>
-
       <fieldset className="picker-group">
         <legend>Style</legend>
         <div className="style-options">

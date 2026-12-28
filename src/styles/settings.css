@@ -1,19 +1,185 @@
-/* Settings page: email-service status, reminder options, and the outbox. */
+/* SETTINGS: the Settings page. */
 
-.service-status {}
-.is-connected {}
-.switch-row {}
-.picker-group {}
-.accent-options {}
-.accent-option {}
-.mode-option {}
-.accent-swatch {}
-.mode-options {}
-.style-options {}
-.style-option {}
-.style-option-text {}
-.style-preview {}
-.is-glass {}
-.style-preview-panel {}
-.reminder-list {}
-.email-body {}
+
+/* ---- 1. Email status box ---- */
+.card.service-status {
+  display: flex;
+  gap: 16px;
+  border-left: 6px solid var(--warning);      /* not connected */
+}
+
+.card.service-status.is-connected {
+  border-left-color: var(--success);          /* connected */
+}
+
+
+/* ---- 2. Checkboxes with a description ---- */
+.switch-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 16px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.switch-row input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+
+
+/* ---- 3. Solid or Crystal glass choice ---- */
+.style-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.style-option {
+  display: flex;
+  flex: 1 1 220px;
+  gap: 12px;
+  padding: 12px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.style-option.is-selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.style-option:focus-within {
+  outline: 3px solid var(--accent);
+}
+
+.style-option-text {
+  display: flex;
+  flex-direction: column;
+  font-weight: 400;
+}
+
+/* small preview picture */
+.style-preview {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  width: 70px;
+  padding: 6px;
+  border-radius: 8px;
+  background: var(--surface-sunken);
+}
+
+.style-preview.is-glass {
+  background: var(--accent);
+}
+
+.style-preview-panel {
+  height: 16px;
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+.is-glass .style-preview-panel {
+  opacity: 0.6;
+}
+
+
+/* ---- 4. Reminders and sent emails ---- */
+.reminder-list {
+  padding: 0;
+  list-style: none;
+}
+
+.reminder-list li {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.reminder-list span {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.email-body {
+  white-space: pre-wrap;
+  padding: 16px;
+  background: var(--surface-sunken);
+  border-radius: 8px;
+}
+
+
+/* ---- 5. Matching the Dashboard ----
+   "div:has(> section[...])" means "only on the Settings page". */
+div:has(> section[aria-labelledby="appearance-heading"]) {
+  --blue: #173a96;
+  --yellow: #ffd23f;
+  --outline: light-dark(#b7c9f3, #3d5594);
+}
+
+/* blue banner at the top */
+div:has(> section[aria-labelledby="appearance-heading"]) .page-header {
+  margin: 0 12px 36px 0;
+  padding: 28px 36px;
+  background: var(--blue);
+  border-radius: 16px;
+  box-shadow: 12px 12px 0 var(--yellow);
+}
+
+div:has(> section[aria-labelledby="appearance-heading"]) .page-header h1,
+div:has(> section[aria-labelledby="appearance-heading"]) .page-header p {
+  margin: 0;
+  color: white;
+}
+
+/* outlines on every box */
+div:has(> section[aria-labelledby="appearance-heading"]) .card,
+div:has(> section[aria-labelledby="appearance-heading"]) .empty-state {
+  background: var(--surface);
+  border: 2px solid var(--outline);
+  border-radius: 14px;
+}
+
+div:has(> section[aria-labelledby="appearance-heading"]) section.card {
+  border-top: 6px solid var(--accent);
+}
+
+div:has(> section[aria-labelledby="appearance-heading"]) section.card + section.card {
+  border-top-color: var(--yellow);
+}
+
+/* yellow line under the whole heading */
+div:has(> section[aria-labelledby="appearance-heading"]) h2,
+div:has(> section[aria-labelledby="appearance-heading"]) h3 {
+  width: fit-content;
+}
+
+div:has(> section[aria-labelledby="appearance-heading"]) h2::after,
+div:has(> section[aria-labelledby="appearance-heading"]) h3::after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin-top: 4px;
+  background: var(--yellow);
+}
+
+/* yellow main buttons */
+div:has(> section[aria-labelledby="appearance-heading"]) button.primary {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: #0b2559;
+}
+
+/* selected options */
+div:has(> section[aria-labelledby="appearance-heading"]) .mode-option.is-selected,
+div:has(> section[aria-labelledby="appearance-heading"]) .style-option.is-selected {
+  border-color: var(--yellow);
+  background: var(--accent-soft);
+}

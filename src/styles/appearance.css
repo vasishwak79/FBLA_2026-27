@@ -1,8 +1,13 @@
-/* ---------------------------------------------------------------------------
-   Personal appearance options (Settings > Appearance). Each one is a data-*
-   attribute on <html>, set by applyAppearance() in utils/theme.js. Defaults
-   set no attribute, so with nothing chosen none of these rules apply.
-
-   Imported after the component stylesheets (and before responsive.css) so
-   these overrides win where they need to.
---------------------------------------------------------------------------- */
+/* Crystal glass: frosted panels over soft color. Dialogs stay solid for legibility. */
+:root[data-surface="glass"] body {
+  background: radial-gradient(circle at 12% 15%, color-mix(in srgb, var(--accent) 28%, transparent), transparent 45%),
+    radial-gradient(circle at 88% 80%, color-mix(in srgb, var(--info) 24%, transparent), transparent 45%), var(--bg);
+  background-attachment: fixed;
+}
+:root[data-surface="glass"] :is(.card, .app-sidebar, .app-topbar, .table-wrap, .chat-thread, .calendar-grid-wrap, .page-section, .team-banner, .auth-card .card) {
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  backdrop-filter: blur(14px);
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-surface="glass"] :is(.card, .app-sidebar, .app-topbar, .table-wrap, .chat-thread) { background: var(--surface); backdrop-filter: none; }
+}

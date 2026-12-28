@@ -392,3 +392,17 @@
     margin-bottom: 0;
   }
 }
+
+/* Yellow line under the whole heading */
+.landing-section h2 {
+  width: fit-content;          /* only as wide as the words */
+}
+
+.landing-section h2::after {
+  width: 100%;
+}
+
+.landing-final h2 {
+  margin-left: auto;           /* keeps the last heading centered */
+  margin-right: auto;
+}

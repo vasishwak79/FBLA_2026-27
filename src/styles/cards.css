@@ -1,16 +1,57 @@
-/* Small reusable surfaces: .card, .badge (+ tones), .empty-state. */
+/* Cards, badges, people rows, stats, empty states. */
 
-.card {}
-.tone-success {}
-.tone-warning {}
-.tone-danger {}
-.tone-info {}
-.tone-neutral {}
-.tone-accent {}
-.team-tile-icon {}
-.person-row {}
-.stat-card {}
-.stat-icon {}
-.stat-value {}
-.stat-label {}
-.empty-state {}
+.card {
+  display: block;
+  padding: var(--space-md) calc(var(--space) * 1.25);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+a.card:hover { border-color: var(--accent); }
+.card > :last-child { margin-bottom: 0; }
+
+.badge {
+  display: inline-block;
+  padding: 0.15em 0.65em;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 650;
+  white-space: nowrap;
+  align-self: flex-start;
+  background: color-mix(in srgb, var(--tone, var(--text-muted)) 13%, var(--surface));
+  color: var(--tone, var(--text-muted));
+}
+.badge::first-letter { text-transform: uppercase; }
+
+.tone-success { --tone: var(--success); }
+.tone-warning { --tone: var(--warning); }
+.tone-danger  { --tone: var(--danger); }
+.tone-info    { --tone: var(--info); }
+.tone-neutral { --tone: var(--text-muted); }
+.tone-accent  { --tone: var(--accent); }
+
+.person-row { display: flex; align-items: center; gap: var(--space-sm); }
+
+.team-tile-icon, .stat-icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem; height: 2.75rem;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+}
+.team-tile-icon { color: #fff; }
+.stat-icon { background: var(--accent-soft); color: var(--accent); }
+
+.card.stat-card { display: flex; align-items: center; gap: var(--space-md); }
+.stat-value { font-size: 1.9rem; font-weight: 750; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat-label { font-size: 0.875rem; color: var(--text-muted); }
+
+.empty-state {
+  padding: var(--space-lg);
+  text-align: center;
+  color: var(--text-muted);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+.empty-state p { margin-inline: auto; }
