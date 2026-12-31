@@ -1,20 +1,36 @@
 /* SHELL: the frame around every page after you log in. */
 
-/* ---- Two columns including sidebar and everything else ---- */
+/* ---- The top bar, with the page below it ---- */
 .app-shell {
-  display: grid;
-  grid-template-columns: 16rem minmax(0, 1fr);
   min-height: 100dvh;
 }
 
+/* ---- Slide-out menu for phones (the menu button opens it) ---- */
 .app-sidebar {
-  position: sticky;
+  position: fixed;
   top: 0;
-  height: 100dvh;
+  left: 0;
+  z-index: 50;
   display: flex;
   flex-direction: column;
+  width: min(18rem, 85vw);
+  height: 100dvh;
   background: var(--surface);
   border-right: 1px solid var(--border);
+  transform: translateX(-100%);
+  visibility: hidden;
+}
+
+.app-sidebar.is-open {
+  transform: none;
+  visibility: visible;
+}
+
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: rgb(0 0 0 / 0.5);
 }
 
 .sidebar-top {
@@ -30,9 +46,7 @@
   text-decoration: none;
 }
 
-.sidebar-close,
-.topbar-menu,
-.topbar-brand,
+/* Only phones show these (see responsive.css) */
 .tab-bar {
   display: none;
 }
@@ -71,7 +85,7 @@
   color: var(--text-muted);
 }
 
-/* ---- Menu links ---- */
+/* ---- Links in the slide-out menu ---- */
 .sidebar-nav {
   flex: 1;
   overflow-y: auto;
@@ -129,7 +143,7 @@
   text-align: center;
 }
 
-/* ---- User name at the bottom of the sidebar ---- */
+/* ---- User name at the bottom of the slide-out menu ---- */
 .sidebar-user {
   display: flex;
   align-items: center;
@@ -166,21 +180,174 @@
   color: var(--text);
 }
 
-/* ---- Top bar and page area ---- */
+/* ---- Top bar: logo, search and buttons, then the page links ---- */
 .app-content {
   min-width: 0;
 }
 
 .app-topbar {
+  /* lines the bar up with the page below it, which is 72rem wide */
+  --bar-inset: max(var(--space-lg), calc((100% - 72rem) / 2 + var(--space-lg)));
+
   position: sticky;
   top: 0;
   z-index: 20;
+  background: var(--surface);
+  border-bottom: 4px solid var(--yellow);    /* like the home page */
+}
+
+.topbar-main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--bar-inset);
+}
+
+.topbar-brand {
+  flex-shrink: 0;
+}
+
+.topbar-nav {
+  padding: 0 var(--bar-inset) var(--space-xs);
+}
+
+.topbar-nav ul {
+  display: flex;
+  flex-wrap: wrap;                /* large text can use a second line */
+  gap: var(--space-xs);
+  margin: 0 0 0 -0.75rem;         /* first icon lines up with the logo */
+  padding: 0;
+  list-style: none;
+}
+
+.header-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.45em 0.75rem;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.header-link:hover {
+  color: var(--text);
+}
+
+.header-link.is-active {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+/* A line grows under the link you point at, and stays under the current page */
+.header-link::after {
+  content: "";
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--yellow);
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
+}
+
+.header-link:hover::after,
+.header-link:focus-visible::after,
+.header-link.is-active::after {
+  transform: scaleX(1);
+}
+
+.header-link.is-active::after {
+  background: var(--accent);
+}
+
+/* ---- Your name in the top bar: opens Settings and Log out ---- */
+.user-menu {
+  position: relative;
+}
+
+.user-menu-button {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 40px;
+  padding: 2px 12px 2px 2px;
+  background: none;
+  border: 2px solid var(--border-strong);
+  border-radius: 99px;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.user-menu-button:hover {
+  background: var(--accent-soft);
+}
+
+.user-menu-button .avatar {
+  width: 2rem;
+  height: 2rem;
+}
+
+.user-menu-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 30;
+  width: 16rem;
+  padding: var(--space-xs);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-raised);
+}
+
+.user-menu-head {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  padding: var(--space-sm) var(--space-lg);
-  background: var(--bg);
+  margin-bottom: var(--space-xs);
+  padding: var(--space-sm);
   border-bottom: 1px solid var(--border);
+}
+
+.user-menu-head > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.user-menu-head div span {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.user-menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  padding: 0.55em var(--space-sm);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.user-menu-item:hover {
+  background: var(--surface-sunken);
 }
 
 .topbar-spacer {
@@ -189,10 +356,12 @@
 
 .topbar-actions {
   display: flex;
+  align-items: center;
   gap: var(--space-xs);
   margin-left: auto;
 }
 
+/* ---- Page area ---- */
 .app-main {
   max-width: 72rem;
   margin: 0 auto;

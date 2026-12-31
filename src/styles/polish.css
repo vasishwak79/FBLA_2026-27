@@ -128,14 +128,12 @@ div:has(> .hero-banner) a.my-task {
 }
 
 
-/* ---- 8. Menu buttons only show on phones ---- */
-button.sidebar-close,
+/* ---- 8. Menu button only shows on phones ---- */
 button.topbar-menu {
   display: none;
 }
 
 @media (max-width: 860px) {
-  button.sidebar-close,
   button.topbar-menu {
     display: inline-flex;
   }

@@ -1,31 +1,356 @@
-/* The floating assistant (components/assistant/AssistantWidget.jsx). */
+/* ASSISTANT: the AI helper in the bottom right corner of every page
+   (components/assistant/AssistantWidget.jsx and ActionCard.jsx). */
 
-.assistant-launcher {}
-.assistant-panel {}
-.assistant-header {}
-.assistant-mark {}
-.assistant-messages {}
-.assistant-message {}
-.is-user {}
-.is-assistant {}
-.assistant-bubble {}
-.assistant-label {}
-.assistant-note {}
-.assistant-typing {}
-.assistant-suggestions {}
-.assistant-chip {}
-.assistant-composer {}
-.is-action {}
-.action-card {}
-.is-cancelled {}
-.action-card-head {}
-.action-card-icon {}
-.action-card-status {}
-.action-card-fields {}
-.action-card-route {}
-.action-card-problem {}
-.is-error {}
-.is-warning {}
-.action-card-actions {}
-.action-card-link {}
-.assistant-go {}
+
+/* ---- 1. The round button that opens it ---- */
+.assistant-launcher {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  padding: 0;
+  background: #173a96;            /* same blue as the welcome banner */
+  border: 3px solid var(--yellow);
+  border-radius: 50%;
+  box-shadow: var(--shadow-raised);
+  color: white;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.assistant-launcher:hover {
+  transform: scale(1.08);
+}
+
+
+/* ---- 2. The chat window ---- */
+.assistant-panel {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 5.75rem;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  width: min(24rem, calc(100vw - 2rem));
+  height: min(36rem, calc(100dvh - 13.5rem));    /* stays below the top bar */
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-raised);
+  animation: assistant-open 0.2s ease;
+}
+
+@keyframes assistant-open {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+
+/* Short windows: sits beside the round button instead of above it */
+@media (min-width: 861px) and (max-height: 700px) {
+  .assistant-panel {
+    right: 5.5rem;
+    bottom: 1.25rem;
+    height: calc(100dvh - 8.75rem);
+  }
+}
+
+
+/* ---- 3. Blue strip at the top ---- */
+.assistant-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 0.75rem;
+  background: #173a96;
+  border-bottom: 4px solid var(--yellow);
+  color: white;
+}
+
+.assistant-header h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.assistant-header p {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.assistant-mark {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--yellow);
+  color: var(--navy);
+}
+
+.assistant-header .icon-btn {
+  min-width: 36px;
+  min-height: 36px;
+  border-color: rgb(255 255 255 / 0.6);
+  color: white;
+}
+
+.assistant-header .icon-btn:hover {
+  background: rgb(255 255 255 / 0.18);
+}
+
+.assistant-header .icon-btn:focus-visible {
+  outline-color: var(--yellow);
+}
+
+
+/* ---- 4. Messages: yours on the right, answers on the left ---- */
+.assistant-messages {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: var(--space-md);
+  overflow-y: auto;
+}
+
+.assistant-message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  max-width: 88%;
+}
+
+.assistant-message.is-user {
+  align-self: flex-end;
+}
+
+.assistant-bubble {
+  padding: 0.55rem 0.85rem;
+  background: var(--accent-soft);
+  border-radius: 14px 14px 14px 4px;
+  font-size: 0.92rem;
+  white-space: pre-wrap;          /* keeps line breaks in answers */
+  overflow-wrap: anywhere;
+}
+
+.assistant-message.is-user .assistant-bubble {
+  background: var(--accent);
+  border-radius: 14px 14px 4px 14px;
+  color: var(--on-accent);
+}
+
+.assistant-label {                /* "Suggested reply" */
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.assistant-note {                 /* small print under an answer */
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.assistant-go {                   /* "Open Rooms" and other links */
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+
+/* ---- 5. Three dots while it is thinking ---- */
+.assistant-typing {
+  display: flex;
+  gap: 5px;
+  padding: 0.85rem;
+}
+
+.assistant-typing span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  animation: assistant-dot 1s ease-in-out infinite;
+}
+
+.assistant-typing span:nth-child(2) { animation-delay: 0.15s; }
+.assistant-typing span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes assistant-dot {
+  40% { transform: translateY(-4px); }
+  80% { transform: translateY(0); }
+}
+
+
+/* ---- 6. Example questions to click ---- */
+.assistant-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 var(--space-md) 0.75rem;
+}
+
+.assistant-suggestions:empty {
+  display: none;
+}
+
+.assistant-chip {
+  padding: 5px 12px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 99px;
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.assistant-chip:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+
+/* ---- 7. Where you type ---- */
+.assistant-composer {
+  display: flex;
+  gap: var(--space-sm);
+  padding: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.assistant-composer input {
+  flex: 1;
+  min-width: 0;
+}
+
+.assistant-composer button {
+  flex-shrink: 0;
+}
+
+
+/* ---- 8. Requests it filled in for you to check ---- */
+.assistant-message.is-action {
+  align-items: stretch;
+  width: 100%;
+  max-width: 100%;
+}
+
+.action-card {
+  padding: 0.85rem;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-top: 6px solid var(--yellow);
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+}
+
+.action-card.is-done {
+  border-top-color: var(--success);
+}
+
+.action-card.is-cancelled {
+  border-top-color: var(--border-strong);
+}
+
+.action-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-bottom: 0.6rem;
+}
+
+.action-card-icon {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.action-card-status {
+  margin-left: auto;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-align: right;
+  color: var(--text-muted);
+}
+
+.action-card.is-done .action-card-status {
+  color: var(--success);
+}
+
+.action-card-fields {
+  margin: 0;
+}
+
+.action-card-fields div {         /* label on the left, answer on the right */
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: var(--space-sm);
+  padding: 3px 0;
+}
+
+.action-card-fields dt {
+  color: var(--text-muted);
+}
+
+.action-card-fields dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.action-card-route {
+  margin: 0.6rem 0 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.action-card-problem {
+  display: flex;
+  gap: 6px;
+  margin: 0.6rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.action-card-problem svg {
+  margin-top: 0.25em;
+}
+
+.action-card-problem.is-error { color: var(--danger); }
+.action-card-problem.is-warning { color: var(--warning); }
+
+.action-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: 0.85rem;
+}
+
+.action-card-link {
+  display: inline-block;
+  margin-top: 0.6rem;
+  font-weight: 600;
+}
+
+.action-card-actions .action-card-link {
+  margin-top: 0;
+}

@@ -9,8 +9,9 @@ import ToastRegion from '../common/ToastRegion.jsx';
 import AssistantWidget from '../assistant/AssistantWidget.jsx';
 
 /**
- * The signed-in frame: sidebar on the left, a toolbar and the page beside it.
- * On phones the sidebar turns into a slide-out menu and a tab bar floats at the bottom.
+ * The signed-in frame: a header across the top (TopBar), with the page below it.
+ * On phones the header's links move into a slide-out menu (Sidebar) and a tab
+ * bar floats at the bottom.
  */
 export default function AppShell() {
   const { toasts, dismissToast } = useApp();

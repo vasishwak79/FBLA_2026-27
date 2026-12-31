@@ -13,7 +13,7 @@ import { termsFor } from '../../utils/terms.js';
 import { countAdminPending, countPendingRegistrations } from '../../utils/pendingCounts.js';
 import { unreadMessageCount } from '../../utils/chatReads.js';
 
-/** The app's navigation, in labeled groups. Shared by the sidebar and the phone tab bar. */
+/** The app's navigation, in labeled groups. Shared by the header, the phone menu, and the phone tab bar. */
 export function useNavSections() {
   const { state, currentUser, companiesById } = useApp();
   const terms = termsFor(companiesById[currentUser.companyId]);
@@ -83,8 +83,10 @@ export function NavItem({ item, pathname, className = 'nav-link' }) {
 }
 
 /**
- * The left sidebar: logo, navigation, and the signed-in person's card.
- * On small screens it becomes a slide-out menu (`open` / `onClose`, managed by AppShell).
+ * The slide-out menu for phones and narrow windows: logo, the navigation in
+ * labeled groups, and the signed-in person's card. On wider screens it is
+ * hidden and the header's page links (TopBar.jsx) take its place.
+ * `open` / `onClose` are managed by AppShell.
  */
 export default function Sidebar({ open, onClose }) {
   const { currentUser, companiesById, logout } = useApp();
@@ -111,7 +113,7 @@ export default function Sidebar({ open, onClose }) {
   };
 
   return (
-    <aside id="app-sidebar" className={`app-sidebar${open ? ' is-open' : ''}`} aria-label="Sidebar">
+    <aside id="app-sidebar" className={`app-sidebar${open ? ' is-open' : ''}`} aria-label="Menu">
       <div className="sidebar-top">
         <Link to="/" className="sidebar-brand" aria-label="Commons home">
           <BrandMark subtitle={company ? company.name : 'Platform owner'} />

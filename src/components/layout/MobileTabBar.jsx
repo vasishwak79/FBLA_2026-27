@@ -7,7 +7,7 @@ const QUICK_TAB_COUNT = 4;
 
 /**
  * Phones only (hidden on wider screens by CSS): a floating bar with the first
- * few destinations and a "More" button that opens the full sidebar menu.
+ * few destinations and a "More" button that opens the full slide-out menu.
  */
 export default function MobileTabBar({ menuOpen, onOpenMenu }) {
   const { pathname } = useLocation();

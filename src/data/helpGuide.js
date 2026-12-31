@@ -33,7 +33,7 @@ export const HELP_ARTICLES = [
     title: 'Booking a room',
     keywords: ['room', 'book', 'booking', 'meeting room', 'conference', 'reserve', 'space'],
     answer:
-      'Go to Rooms in the sidebar to see your company\'s rooms. Team managers and team leads can press "Request a room", pick the team, room, date, and times, and add a purpose. After you pick a room and a day, the form lists what is already booked, and it will not send a request for a time that is taken. If two people ask for overlapping times, the company admin can approve only one of them. The company admin approves or denies the booking. If an approved room is no longer needed, whoever booked it can cancel it here, or the company admin can cancel it on Admin > Rooms, which frees the room. Everyone can see their teams\' bookings and their status on the same page.',
+      'Go to Rooms in the header to see your company\'s rooms. Team managers and team leads can press "Request a room", pick the team, room, date, and times, and add a purpose. After you pick a room and a day, the form lists what is already booked, and it will not send a request for a time that is taken. If two people ask for overlapping times, the company admin can approve only one of them. The company admin approves or denies the booking. If an approved room is no longer needed, whoever booked it can cancel it here, or the company admin can cancel it on Admin > Rooms, which frees the room. Everyone can see their teams\' bookings and their status on the same page.',
   },
   {
     id: 'join-team',
@@ -105,7 +105,7 @@ export const HELP_ARTICLES = [
     title: 'Group chats',
     keywords: ['chat', 'message', 'group', 'conversation', 'reply', 'draft'],
     answer:
-      'Open Chat in the sidebar to see the groups you belong to. A number next to a chat, and on the Chat link, shows how many messages you have not read yet; opening the chat marks them read. Managers and company admins can start a group and choose who is in it; anyone can leave a group. In any chat, "Draft reply" writes a suggested reply into your message box — read it and edit it, then press Send yourself.',
+      'Open Chat in the header to see the groups you belong to. A number next to a chat, and on the Chat link, shows how many messages you have not read yet; opening the chat marks them read. Managers and company admins can start a group and choose who is in it; anyone can leave a group. In any chat, "Draft reply" writes a suggested reply into your message box — read it and edit it, then press Send yourself.',
   },
   {
     id: 'questions',
@@ -113,7 +113,7 @@ export const HELP_ARTICLES = [
     title: 'Asking a question up the chain of command',
     keywords: ['question', 'ask', 'ask my manager', 'refer', 'escalate', 'chain of command', 'who do i ask', 'answer'],
     answer:
-      'Open Questions in the sidebar and press "Ask a question". Choose what it is about (one of your teams, or something company-wide) and the form shows where it goes: a question about your team goes to that team\'s manager first, and anything company-wide, or anything from a manager, goes to the company admin. The person who gets it can answer it, or refer it up to the next level with a note; you are told each time it moves. After it is answered you can ask a follow-up or mark it resolved. Questions sent to you are on the "Sent to me" tab, and the Questions button shows how many are waiting on you.',
+      'Open Questions in the header and press "Ask a question". Choose what it is about (one of your teams, or something company-wide) and the form shows where it goes: a question about your team goes to that team\'s manager first, and anything company-wide, or anything from a manager, goes to the company admin. The person who gets it can answer it, or refer it up to the next level with a note; you are told each time it moves. After it is answered you can ask a follow-up or mark it resolved. Questions sent to you are on the "Sent to me" tab, and the Questions button shows how many are waiting on you.',
   },
   {
     id: 'assistant',
@@ -128,7 +128,7 @@ export const HELP_ARTICLES = [
     title: 'Your personal planner',
     keywords: ['planner', 'todo', 'personal', 'reminder for me'],
     answer:
-      'Planner in the sidebar is private to you. It also shows what is due from your teams: tasks assigned to you at a company, or club equipment you have to return at a school. Open one to go to it. Pick a day and press "Add item" for a to-do or reminder, tick items off when done, and use the mail icon to email yourself a reminder.',
+      'Planner in the header is private to you. It also shows what is due from your teams: tasks assigned to you at a company, or club equipment you have to return at a school. Open one to go to it. Pick a day and press "Add item" for a to-do or reminder, tick items off when done, and use the mail icon to email yourself a reminder.',
   },
   {
     id: 'reminders',
@@ -136,7 +136,7 @@ export const HELP_ARTICLES = [
     title: 'Email reminders',
     keywords: ['email', 'reminder', 'digest', 'mail', 'outbox'],
     answer:
-      'Open Settings (the gear in the top bar) and go to Email reminders. Choose the address, turn on the digest, and pick how far ahead to be reminded. The digest is sent when you open Commons, and each item is only emailed once. If no email service is connected, reminders are saved in the Settings outbox as previews instead of being sent.',
+      'Open Settings (in the menu under your name, at the top right) and go to Email reminders. Choose the address, turn on the digest, and pick how far ahead to be reminded. The digest is sent when you open Commons, and each item is only emailed once. If no email service is connected, reminders are saved in the Settings outbox as previews instead of being sent.',
   },
   {
     id: 'notifications',
@@ -190,7 +190,7 @@ export const HELP_ARTICLES = [
     title: 'Company admin approvals',
     keywords: ['approve', 'approvals', 'deny', 'pending', 'admin', 'review'],
     answer:
-      'Company admins use Admin in the sidebar. Its tabs are Accounts (approve people and set roles), Teams (approve new teams), Resource requests (final decision after the manager forwards them), Rooms (approve bookings and add rooms), and Time off (managers\' own requests). Each tab shows how many items are waiting.',
+      'Company admins use Admin in the header. Its tabs are Accounts (approve people and set roles), Teams (approve new teams), Resource requests (final decision after the manager forwards them), Rooms (approve bookings and add rooms), and Time off (managers\' own requests). Each tab shows how many items are waiting.',
   },
   {
     id: 'find-people',
@@ -198,11 +198,12 @@ export const HELP_ARTICLES = [
     title: 'Finding people, teams, and rooms',
     keywords: ['find', 'search', 'people', 'directory', 'who is', 'contact', 'coworker'],
     answer:
-      'Use the search box in the top bar to find people, teams, and rooms in your company. People in the sidebar is the company directory, showing everyone\'s job title, role, and teams.',
+      'Use the search box in the top bar to find people, teams, and rooms in your company. People in the header is the company directory, showing everyone\'s job title, role, and teams.',
   },
 ];
 
 /** The whole guide as plain text, for the AI's background instructions. */
 export function buildGuideText() {
-  return HELP_ARTICLES.map((a) => `## ${a.title}\n${a.answer}`).join('\n\n');
+  const gettingAround = '## Getting around\nThe main links (Home, Chat, Questions, Teams, Planner, Rooms, People, and Admin for admins) are in the header across the top of every page. On a phone, use the tab bar at the bottom or the menu button at the top.';
+  return [gettingAround, ...HELP_ARTICLES.map((a) => `## ${a.title}\n${a.answer}`)].join('\n\n');
 }

@@ -340,7 +340,7 @@ src/
                           useNotifications, useAssistant, useTerms, useRevealOnScroll
   routes/                 Route guards (ProtectedRoute, CompanyAdminRoute, SuperAdminRoute)
   components/
-    layout/               App shell, sidebar, top bar, global search, notification bell,
+    layout/               App shell, top bar, phone menu, global search, notification bell,
                           session timeout, mobile tab bar, admin tabs
     common/               Modal, Badge, Avatar, EmptyState, ToastRegion, ThemeToggle,
                           AppearancePicker, CountUp, BrandMark

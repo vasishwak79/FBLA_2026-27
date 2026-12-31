@@ -1,40 +1,35 @@
-/* RESPONSIVE: changes for screens 860px wide or smaller (phones) */
+/* RESPONSIVE: changes for small windows, then for screens 860px wide or smaller (phones) */
+
+/* ---- Small windows: page links sit closer together, to stay on one line ---- */
+@media (max-width: 960px) {
+  .topbar-nav ul {
+    gap: 0;
+    margin-left: -0.5rem;
+  }
+
+  .header-link {
+    padding-inline: 0.5rem;
+  }
+
+  .header-link::after {
+    left: 0.5rem;
+    right: 0.5rem;
+  }
+}
 
 @media (max-width: 860px) {
-  /* ---- One column instead of two ---- */
-  .app-shell {
-    display: block;
+  /* ---- Page links move into the slide-out menu ---- */
+  .topbar-nav,
+  .topbar-main .user-menu,
+  .topbar-brand .brand-text {
+    display: none;
   }
 
-  /* ---- Sidebar slides in from the left ---- */
-  .app-sidebar {
-    position: fixed;
-    left: 0;
-    z-index: 50;
-    width: min(18rem, 85vw);
-    transform: translateX(-100%);
-    visibility: hidden;
+  .topbar-main {
+    gap: var(--space-sm);
   }
 
-  .app-sidebar.is-open {
-    transform: none;
-    visibility: visible;
-  }
-
-  .sidebar-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 45;
-    background: rgb(0 0 0 / 0.5);
-  }
-
-  .sidebar-close,
-  .topbar-menu,
-  .topbar-brand {
-    display: inline-flex;
-  }
-
-  .app-topbar,
+  .topbar-main,
   .app-main {
     padding-inline: var(--space-md);
   }
@@ -111,7 +106,7 @@
   .assistant-panel {
     right: var(--space-md);
     bottom: 9rem;
-    height: min(32rem, calc(100dvh - 11rem));
+    height: min(32rem, calc(100dvh - 13.25rem));
   }
 
   .toast-region {

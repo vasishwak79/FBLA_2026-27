@@ -1,5 +1,5 @@
 // How many things are waiting on an admin. Used for the badges in the
-// sidebar and admin tabs, and for the "Needs your review" cards on Home.
+// header and admin tabs, and for the "Needs your review" cards on Home.
 
 /** Everything waiting on one company's (or school's) admin, by admin section. */
 export function countAdminPending(state, companyId) {
