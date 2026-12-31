@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Users, ClipboardCheck, DoorOpen, ListTodo, MessageSquare, MessageCircleQuestion, Bell, LayoutTemplate, ArrowRight, ArrowDown, Sparkles,
+  Users, ClipboardCheck, DoorOpen, ListTodo, Vote, MessageSquare, Bell, LayoutTemplate, ArrowRight, ArrowDown, Sparkles,
 } from 'lucide-react';
 import ThemeToggle from '../components/common/ThemeToggle.jsx';
 import BrandMark from '../components/common/BrandMark.jsx';
@@ -31,18 +31,18 @@ const FEATURES = [
   },
   {
     Icon: ListTodo,
-    title: 'Task boards',
-    text: 'Drag tasks from To do to Done and watch each project’s progress. A task can ask for the equipment or room it needs, and shows who it’s waiting on.',
+    title: 'Task boards for teams',
+    text: 'At a company, drag tasks from To do to Done and watch each project’s progress. A task can ask for the equipment or room it needs, and shows who it’s waiting on.',
+  },
+  {
+    Icon: Vote,
+    title: 'Polls and equipment for clubs',
+    text: 'At a school, clubs vote on decisions together, and members check out shared equipment like 3D printers. Everyone sees what’s free, who has the rest, and what’s late.',
   },
   {
     Icon: MessageSquare,
-    title: 'Group chat',
-    text: 'Teachers and managers set up group conversations and add the right people, so club and project talk stays in one place.',
-  },
-  {
-    Icon: MessageCircleQuestion,
-    title: 'Questions up the chain',
-    text: 'Ask your advisor or manager. If they can’t answer, they refer it up to the admin, and you can see where it is at every step.',
+    title: 'Chat and questions',
+    text: 'Group chats keep club and project talk in one place. Questions go to your advisor or manager, who can refer them up to the admin.',
   },
   {
     Icon: Bell,

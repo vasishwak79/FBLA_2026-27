@@ -6,6 +6,7 @@ import { todayISO, addDays, formatFriendlyDate, formatTimeRange } from './date.j
 import { firstName } from './people.js';
 import { getUserMemberships } from './permissions.js';
 import { getMyOpenTasks } from './tasks.js';
+import { getMyLoans } from './equipment.js';
 
 export const LEAD_OPTIONS = [
   { value: 0, label: 'On the day itself' },
@@ -60,6 +61,17 @@ function taskToReminder(task, team) {
   };
 }
 
+function loanToReminder(item, team) {
+  return {
+    key: `loan:${item.id}:${item.loan.dueOn}`,
+    date: item.loan.dueOn,
+    time: '',
+    title: `Return ${item.name}`,
+    context: team?.name || '',
+    detail: item.location ? `It's kept in: ${item.location}` : '',
+  };
+}
+
 function leaveToReminder(leave) {
   return {
     key: `leave:${leave.id}:${leave.startDate}`,
@@ -87,6 +99,9 @@ export function collectUpcoming(state, user, leadDays, today = todayISO()) {
     ...getMyOpenTasks(state, user.id)
       .filter((t) => t.dueDate && inWindow(t.dueDate))
       .map((t) => taskToReminder(t, state.teams.find((team) => team.id === t.teamId))),
+    ...getMyLoans(state, user.id)
+      .filter((item) => inWindow(item.loan.dueOn))
+      .map((item) => loanToReminder(item, state.teams.find((team) => team.id === item.teamId))),
     ...state.leaveRequests
       .filter((l) => l.userId === user.id && l.status === 'approved' && inWindow(l.startDate))
       .map(leaveToReminder),

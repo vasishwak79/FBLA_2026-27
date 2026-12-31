@@ -65,7 +65,23 @@ export const HELP_ARTICLES = [
     title: 'Task boards and projects',
     keywords: ['task', 'tasks', 'board', 'project', 'projects', 'to do', 'in progress', 'assign', 'assigned', 'checklist', 'due date', 'progress', 'drag'],
     answer:
-      'Every team (club at a school) has a Tasks tab with four columns: To do, In progress, Review, and Done. Managers and team leads (advisors and officers) press "New task" to add one with a person, project, due date, and priority, and "New project" to group tasks and see a progress bar. Members move the tasks assigned to them by dragging the card or using the menu on it. Open a task to tick off its checklist, comment, or press "Request equipment" or "Request a room" (rooms are for managers and leads); the request goes through the usual approvals and the card shows who it is waiting on. Your own tasks also appear on Home, in your planner on the day they are due, and in email reminders.',
+      'Task boards are for companies; school clubs have polls and equipment instead. Every team has a Tasks tab with four columns: To do, In progress, Review, and Done. Managers and team leads press "New task" to add one with a person, project, due date, and priority, and "New project" to group tasks and see a progress bar. Members move the tasks assigned to them by dragging the card or using the menu on it. Open a task to tick off its checklist, comment, or press "Request equipment" or "Request a room" (rooms are for managers and leads); the request goes through the usual approvals and the card shows who it is waiting on. Your own tasks also appear on Home, in your planner on the day they are due, and in email reminders.',
+  },
+  {
+    id: 'polls',
+    link: { to: '/teams', label: 'Open Clubs' },
+    title: 'Club polls',
+    keywords: ['poll', 'polls', 'vote', 'votes', 'voting', 'survey', 'results', 'change my vote'],
+    answer:
+      'Every school club has a Polls tab. Advisors and officers press "New poll", write a question with two to six choices, and can set a last day to vote; every member gets a notification. Pick a choice and press Vote to see the results. Each person has one vote, and "Change my vote" works until the poll closes. Only the totals are shown, not who chose what. Advisors and officers can close a poll early, which tells everyone the result, or delete it. Polls you have not voted in are also listed on Home.',
+  },
+  {
+    id: 'equipment',
+    link: { to: '/teams', label: 'Open Clubs' },
+    title: 'Borrowing club equipment',
+    keywords: ['borrow', 'borrow equipment', 'club equipment', 'check out', 'check out equipment', 'checkout', 'return', 'return equipment', '3d printer', '3d printers', 'printer', 'printers', 'late', 'loan'],
+    answer:
+      'Every school club has an Equipment tab that lists what the club owns, such as the Robotics Club\'s 3D printers, and shows whether each one is available, checked out (and by whom), late, or out of service. To borrow something, press "Check out", say what it is for, and pick the day you will return it, up to 14 days away. Press "Return" when you are done. Until then it shows on Home, in your planner on the day it is due, and in email reminders. Advisors and officers add, edit, and remove equipment, mark it out of service, check things back in for others, and see past check-outs. The advisor is told when something is taken or returned. To ask for something the club does not own, use the Requests tab instead.',
   },
   {
     id: 'schools',
@@ -104,7 +120,7 @@ export const HELP_ARTICLES = [
     title: 'What the assistant can do for you',
     keywords: ['assistant', 'ai', 'chatbot', 'bot', 'do it for me', 'for me', 'what can you do'],
     answer:
-      'Besides answering questions, the assistant can tell you what is waiting for you: ask "Do I have any new messages?" or "Do I have any pending requests?" and it checks your unread chat messages, unread notifications, your requests that are still waiting and who they are waiting on, and anything waiting for you to approve or answer. Ask "What tasks do I have this week?" for the tasks assigned to you. It can also fill in requests for you: booking a room (for team managers and leads), requesting time off, adding a planner item, requesting equipment, asking your manager a question, and adding a team event (managers and leads). Just say what you need, like "book Conference Room A tomorrow 2 to 3 for a client demo". It shows a card with the details and who it goes to; nothing is sent until you press the confirm button. It cannot approve requests, send chat messages, create or move tasks, or change settings.',
+      'Besides answering questions, the assistant can tell you what is waiting for you: ask "Do I have any new messages?" or "Do I have any pending requests?" and it checks your unread chat messages, unread notifications, your requests that are still waiting and who they are waiting on, and anything waiting for you to approve or answer. At a company, ask "What tasks do I have this week?" for the tasks assigned to you; at a school, ask which polls need your vote or what equipment you can borrow. It can also fill in requests for you: booking a room (for team managers and leads), requesting time off, adding a planner item, requesting equipment, asking your manager a question, and adding a team event (managers and leads). Just say what you need, like "book Conference Room A tomorrow 2 to 3 for a client demo". It shows a card with the details and who it goes to; nothing is sent until you press the confirm button. It cannot approve requests, send chat messages, create or move tasks, vote in polls, check out equipment, or change settings.',
   },
   {
     id: 'planner',
@@ -112,7 +128,7 @@ export const HELP_ARTICLES = [
     title: 'Your personal planner',
     keywords: ['planner', 'todo', 'personal', 'reminder for me'],
     answer:
-      'Planner in the sidebar is private to you. It also shows the team tasks assigned to you on the day they are due; open one to change it on its board. Pick a day and press "Add item" for a to-do or reminder, tick items off when done, and use the mail icon to email yourself a reminder.',
+      'Planner in the sidebar is private to you. It also shows what is due from your teams: tasks assigned to you at a company, or club equipment you have to return at a school. Open one to go to it. Pick a day and press "Add item" for a to-do or reminder, tick items off when done, and use the mail icon to email yourself a reminder.',
   },
   {
     id: 'reminders',
@@ -128,7 +144,7 @@ export const HELP_ARTICLES = [
     title: 'Notifications',
     keywords: ['notification', 'notifications', 'notify', 'bell', 'alert', 'unread', 'updates'],
     answer:
-      'The bell in the top bar shows how many unread notifications you have. You get one when something is waiting for you (a time-off request, a resource request, a team application, a question), when someone decides on something you asked for, when you are added to a chat, and when you are given a task or someone comments on it. Open the bell to see the latest ones and click one to go straight to it; "See all notifications" opens the full list, where you can show only unread ones, mark everything read, or clear the ones you have read. Opening the page a notification points to also marks it read. To get an email for each notification too, turn on "Email me my notifications" in Settings under Email reminders.',
+      'The bell in the top bar shows how many unread notifications you have. You get one when something is waiting for you (a time-off request, a resource request, a team application, a question), when someone decides on something you asked for, when you are added to a chat, and when you are given a task or someone comments on it. At a school, you also hear about new polls in your clubs and their results, and advisors hear when equipment is taken or returned. Open the bell to see the latest ones and click one to go straight to it; "See all notifications" opens the full list, where you can show only unread ones, mark everything read, or clear the ones you have read. Opening the page a notification points to also marks it read. To get an email for each notification too, turn on "Email me my notifications" in Settings under Email reminders.',
   },
   {
     id: 'appearance',
@@ -143,7 +159,7 @@ export const HELP_ARTICLES = [
     title: 'Roles and permissions',
     keywords: ['role', 'permission', 'manager', 'admin', 'lead', 'promote', 'who can', 'access'],
     answer:
-      'At a company, account roles are employee, manager, and company admin. At a school they are student, teacher, and school admin. The admin assigns them on Admin > Accounts and can change them later. Inside each team or club there are separate roles: member, team lead (officer at a school), and manager (advisor at a school). The manager or advisor promotes members on the Members tab. Leads and officers can add events, manage the task board, and edit the page; only the manager or advisor decides requests and join applications.',
+      'At a company, account roles are employee, manager, and company admin. At a school they are student, teacher, and school admin. The admin assigns them on Admin > Accounts and can change them later. Inside each team or club there are separate roles: member, team lead (officer at a school), and manager (advisor at a school). The manager or advisor promotes members on the Members tab. Leads and officers can add events, edit the page, and manage the task board (at a company) or the polls and equipment (at a school); only the manager or advisor decides requests and join applications.',
   },
   {
     id: 'session',

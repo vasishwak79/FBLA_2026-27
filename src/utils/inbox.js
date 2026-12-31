@@ -3,7 +3,8 @@
 //  - unread chat messages (utils/chatReads.js) and unread notifications;
 //  - requests and questions waiting for them to decide or answer;
 //  - their own requests nobody has decided yet, and the latest decisions;
-//  - the unfinished team tasks assigned to them.
+//  - at a company, the unfinished team tasks assigned to them;
+//  - at a school, their clubs' open polls and equipment.
 // Each list follows the same rules as the page where that thing is handled
 // (the team tabs, Admin, Questions), so the answers match the app's badges.
 //
@@ -19,9 +20,11 @@ import { formatClock, formatDateRange, formatDateTime, formatFriendlyDate } from
 import { nameOf } from './people.js';
 import { termsFor } from './terms.js';
 import { getMyOpenTasks, getTaskNeeds, isTaskOverdue, taskLink, taskPriority, taskStatusLabel } from './tasks.js';
+import { getMyOpenPolls, pollLink } from './polls.js';
+import { equipmentLink, equipmentStatus, isAvailable, isLate } from './equipment.js';
 
 // How much of each list is written out for the AI. The totals are always exact.
-const SHOW = { chats: 6, messagesPerChat: 3, notifications: 5, waiting: 12, pending: 10, decided: 5, tasks: 12 };
+const SHOW = { chats: 6, messagesPerChat: 3, notifications: 5, waiting: 12, pending: 10, decided: 5, tasks: 12, polls: 6, equipment: 20 };
 
 const timeOf = (value) => Date.parse(value || '') || 0;
 const newestFirst = (a, b) => timeOf(b.createdAt) - timeOf(a.createdAt);
@@ -186,10 +189,40 @@ function myTasks(state, user, d) {
   }));
 }
 
+/** Open polls in this person's clubs that they haven't voted in. */
+function pollsToAnswer(state, user, d) {
+  return getMyOpenPolls(state, user.id).map((poll) => ({
+    question: oneLine(poll.question, 120),
+    club: d.teamName(poll.teamId),
+    choices: poll.options.map((o) => oneLine(o.text, 60)),
+    closesOn: poll.closesOn,
+    place: { label: `${d.teamName(poll.teamId)} → Polls tab`, to: pollLink(poll) },
+  }));
+}
+
+/** Everything this person's clubs own, and where each thing is. */
+function clubEquipment(state, user, d) {
+  const mine = new Set(state.memberships.filter((m) => m.userId === user.id).map((m) => m.teamId));
+  return state.equipment.filter((item) => mine.has(item.teamId)).map((item) => ({
+    name: oneLine(item.name, 60),
+    club: d.teamName(item.teamId),
+    location: oneLine(item.location, 80),
+    notes: oneLine(item.notes, 120),
+    status: equipmentStatus(item).label.toLowerCase(),
+    available: isAvailable(item),
+    isMine: item.loan?.userId === user.id,
+    borrower: item.loan ? d.name(item.loan.userId) : '',
+    dueOn: item.loan?.dueOn || '',
+    late: isLate(item),
+    place: { label: `${d.teamName(item.teamId)} → Equipment tab`, to: equipmentLink(item) },
+  }));
+}
+
 /**
  * Everything waiting for this person:
  * { canChat, chatsJoined, chats: [{ group: { id, name }, messages: [{ from, text, createdAt }] }],
- *   messageCount, notifications, waitingOnMe, myPending, myDecided, myTasks }.
+ *   messageCount, notifications, waitingOnMe, myPending, myDecided, myTasks,
+ *   isSchool, pollsToAnswer, equipment }. Tasks are for companies, polls and equipment for schools.
  * Each request item is { what, who?, detail, waitingOn?, result?, place: { label, to } }.
  */
 export function getInbox(state, user) {
@@ -212,6 +245,9 @@ export function getInbox(state, user) {
     myPending: myPending(state, user, d),
     myDecided: myDecided(state, user, d),
     myTasks: myTasks(state, user, d),
+    isSchool: d.terms.kind === 'school',
+    pollsToAnswer: pollsToAnswer(state, user, d),
+    equipment: clubEquipment(state, user, d),
   };
 }
 
@@ -254,6 +290,19 @@ export function inboxFacts(inbox) {
     ? "LATEST DECISIONS ON THE USER'S REQUESTS: none yet"
     : "LATEST DECISIONS ON THE USER'S REQUESTS, newest request first (what | details | result):");
   decided.forEach((i) => lines.push(`- ${i.what} | ${i.detail} | ${i.result}`));
+
+  if (inbox.isSchool) {
+    const { pollsToAnswer: polls, equipment } = inbox;
+    lines.push(polls.length === 0
+      ? "OPEN CLUB POLLS THE USER HASN'T VOTED IN: none"
+      : `OPEN CLUB POLLS THE USER HASN'T VOTED IN: ${polls.length} (question | choices | last day to vote | where to vote):`);
+    list(polls, SHOW.polls, (p) => `- ${p.question} | ${p.choices.join(', ')} | ${p.closesOn || 'no last day'} | ${p.place.label}`, 'polls');
+    lines.push(equipment.length === 0
+      ? "EQUIPMENT IN THE USER'S CLUBS: none"
+      : "EQUIPMENT IN THE USER'S CLUBS (name | status | who has it and when it's due back | kept in | notes | where to borrow or return it):");
+    list(equipment, SHOW.equipment, (e) => `- ${e.name} | ${e.status} | ${e.borrower ? `${e.isMine ? 'the user' : e.borrower}, due ${e.dueOn}` : 'nobody'} | ${e.location || 'not given'} | ${e.notes || 'none'} | ${e.place.label}`, 'items');
+    return lines.join('\n');
+  }
 
   const { myTasks: tasks } = inbox;
   lines.push(tasks.length === 0

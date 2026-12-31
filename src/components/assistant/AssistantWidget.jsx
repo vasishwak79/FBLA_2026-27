@@ -16,6 +16,7 @@ import { firstName } from '../../utils/people.js';
 // Example requests, shown before the first message; only ones this person can actually use.
 const SUGGESTIONS = {
   organization: [
+    { action: null, text: 'What tasks do I have this week?' },
     { action: 'request_room', text: 'Book a room for my team tomorrow at 2 PM' },
     { action: 'request_time_off', text: 'Request next Friday off' },
     { action: 'add_planner_item', text: 'Remind me to send the weekly report on Monday' },
@@ -23,6 +24,7 @@ const SUGGESTIONS = {
     { action: null, text: 'Who approves my requests?' },
   ],
   school: [
+    { action: null, text: 'What equipment can I borrow?' },
     { action: 'request_room', text: 'Book a room for my club tomorrow at 3:30 PM' },
     { action: 'add_planner_item', text: 'Remind me to study for my chemistry test on Monday' },
     { action: 'ask_question', text: 'Ask my advisor if we can hold a bake sale' },
@@ -30,22 +32,21 @@ const SUGGESTIONS = {
   ],
 };
 
-// Questions about what's waiting for you, offered first (`needsCompany` ones aren't for the platform owner).
+// Questions about what's waiting for you, offered before the rest (`needsCompany` ones aren't for the platform owner).
 const INBOX_SUGGESTIONS = [
   { needsCompany: true, text: 'Do I have any new messages?' },
   { needsCompany: false, text: 'Do I have any pending requests?' },
-  { needsCompany: true, text: 'What tasks do I have this week?' },
 ];
 
 // "write a reply", "respond to them", "answer this chat"...
 const REPLY_INTENT = /\b(reply|respond|response|write back|answer (this|them|the chat))\b/i;
 
-function greeting(name, canAct) {
+function greeting(name, canAct, isSchool) {
   return {
     id: 'greeting',
     role: 'assistant',
     text: canAct
-      ? `Hi ${firstName(name)}! Ask me how anything in Commons works, whether you have new messages, pending requests, or tasks, or ask me to do things like booking a room, requesting time off, or adding to your planner. I'll fill it in and show you the details to confirm first.`
+      ? `Hi ${firstName(name)}! Ask me how anything in Commons works, whether you have new messages, pending requests, or ${isSchool ? 'polls to vote in' : 'tasks'}, or ask me to do things like booking a room, ${isSchool ? 'asking your advisor a question' : 'requesting time off'}, or adding to your planner. I'll fill it in and show you the details to confirm first.`
       : `Hi ${firstName(name)}! I can explain how anything in Commons works and tell you what's waiting for you. Open a chat and I can also draft a reply for you.`,
   };
 }
@@ -65,7 +66,7 @@ export default function AssistantWidget() {
   const actionCtx = useMemo(() => actionContext(state, currentUser), [state, currentUser]);
   const tools = useMemo(() => allowedActions(actionCtx), [actionCtx]);
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState(() => [greeting(currentUser.name, tools.length > 0)]);
+  const [messages, setMessages] = useState(() => [greeting(currentUser.name, tools.length > 0, terms.kind === 'school')]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const inputRef = useRef(null);
@@ -211,7 +212,7 @@ export default function AssistantWidget() {
               className="ghost icon-btn"
               aria-label="Start a new conversation"
               title="Start over"
-              onClick={() => setMessages([greeting(currentUser.name, tools.length > 0)])}
+              onClick={() => setMessages([greeting(currentUser.name, tools.length > 0, terms.kind === 'school')])}
             >
               <RotateCcw size={15} aria-hidden="true" />
             </button>

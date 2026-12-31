@@ -97,7 +97,7 @@ are stored on the team (`team.page`); see `src/utils/teamPage.js`.
   with an approved booking are refused, and the admin sees which pending
   requests overlap. Whoever booked a room, or the admin, can cancel it to free
   the room. The rule is in `src/utils/roomBookings.js`.
-- **Task boards and projects** — every team and club has a Tasks tab with four
+- **Task boards and projects** (companies) — every team has a Tasks tab with four
   columns (To do, In progress, Review, Done). Managers and leads create and
   assign tasks, set due dates and priorities, and group them into projects
   with progress bars; members move their own tasks and comment. Cards can be
@@ -106,6 +106,17 @@ are stored on the team (`team.page`); see `src/utils/teamPage.js`.
   request is waiting on until it's approved. Tasks assigned to you also show
   up on Home, in your planner, in email reminders, and in the assistant's
   answers. The rules are in `src/utils/tasks.js`.
+- **Club polls** (schools) — advisors and officers ask a question with two to six
+  choices and, if they like, a last day to vote. Each member gets one vote and
+  can change it until the poll closes. Results appear after you vote, as totals
+  only. The rules are in `src/utils/polls.js`.
+- **Club equipment** (schools) — a list of what each club owns, like the Robotics
+  Club's 3D printers. Members check something out, say what it's for, and pick a
+  return day up to 14 days away; two people can't take the same item. Everyone
+  sees what's free, who has the rest, and what's late. Advisors and officers keep
+  the list, mark things out of service, and see past check-outs. What you've
+  borrowed shows on Home, in your planner, and in email reminders. The rules are
+  in `src/utils/equipment.js`. (Asking for something new is a resource request.)
 - **Time off** — pick a day on the team calendar and request leave. An
   employee's request goes to their manager; a manager's own request goes up
   the chain to the company admin. Approved time off shows on the team
@@ -188,7 +199,8 @@ are stored on the team (`team.page`); see `src/utils/teamPage.js`.
   messages?", "any pending requests?", or "was my room approved?" and it
   answers from your own data: unread chat messages, unread notifications,
   your requests that are still waiting (and who has them), the latest
-  decisions, your unfinished tasks ("what tasks do I have this week?"), and
+  decisions, your unfinished tasks ("what tasks do I have this week?") or, at a
+  school, your clubs' polls and equipment ("is a 3D printer free?"), and
   anything waiting for you to approve or answer, with the page where you can
   handle it. Without the AI, these questions are still answered
   straight from your data. The lists are built in `src/utils/inbox.js`.
@@ -234,8 +246,8 @@ Every demo account uses the password **`Welcome2026`**.
 | School Admin | angela.ruiz@lincolnhs.example |
 | Teacher, FBLA and Art Club advisor | marcus.lee@lincolnhs.example |
 | Teacher, Robotics Club advisor | priya.shah@lincolnhs.example |
-| Student, FBLA officer | ava.johnson@lincolnhs.example |
-| Student, FBLA member (applied to Robotics) | liam.chen@lincolnhs.example |
+| Student, FBLA officer (applied to Robotics) | ava.johnson@lincolnhs.example |
+| Student, FBLA and Robotics member | liam.chen@lincolnhs.example |
 | Student, Robotics officer and Art Club member | zoe.martinez@lincolnhs.example |
 
 Club codes: FBLA **FBLA-LHS**, Robotics Club **BOTS-26** (also asks for an
@@ -267,9 +279,19 @@ To show the task boards:
 - **Ethan Brooks** (Acme Engineering) has a task waiting on his monitor
   request. Log in as Daniel, then Maya, to approve the request and watch the
   card change to "approved".
-- **Ava Johnson** (Lincoln High FBLA) is an officer, so she can create and
-  assign tasks; one of hers waits on the presentation boards.
+- **Sofia Ramirez** (Acme Engineering) is a team lead, so she can create and
+  assign tasks; one of hers waits on the docking station.
 - Due dates count from the day the demo data is first loaded in a browser.
+
+To show the club polls and equipment:
+
+- **Liam Chen** (Lincoln High) has a poll to vote in at FBLA and one at Robotics.
+  On the Robotics Club's Equipment tab he can check out 3D printer 1 or 2.
+- **Zoe Martinez** is a Robotics officer, so she can post polls and edit the
+  equipment list. She also has 3D printer 3, and it's a day late.
+- **Priya Shah**, the Robotics advisor, gets a notification when a printer is
+  taken or returned, and can check any of them back in.
+- 3D printer 4 is out of service, so nobody can check it out.
 
 Every demo account also starts with a few notifications that match this data.
 
@@ -306,7 +328,8 @@ src/
                           questions.js, notifications.js (who gets notified about what),
                           passwords.js (password rules and reset codes),
                           pendingCounts.js (approval badges), people.js (names),
-                          tasks.js (task board rules), roomBookings.js (room clashes),
+                          tasks.js (task board rules), polls.js and equipment.js (school
+                          clubs), roomBookings.js (room clashes),
                           chatReads.js (unread chat messages), inbox.js (what's
                           waiting for someone, for the assistant),
                           assistantActions.js (checks before the assistant acts),
@@ -324,7 +347,8 @@ src/
     assistant/            The assistant panel and its confirm-before-acting cards
     calendar/             Shared month-view calendar grid
     tasks/                Task cards, the project strip, and the task dialog
-    team/                 Team/club tabs (Home, Calendar, Tasks, Members, Requests, Edit page);
+    polls/, equipment/    The cards on a school club's Polls and Equipment tabs
+    team/                 Team/club tabs (Home, Calendar, Tasks or Polls and Equipment, Members, Requests, Edit page);
                           team/page/ renders page templates and edits sections
     questions/            Chain-of-command path and question conversation timeline
     notifications/        Notification list shared by the bell panel and the page
@@ -408,7 +432,7 @@ company's rooms, and the next two weeks of room bookings (so it can fill in
 requests), and what's waiting for you (your unread chat messages, shortened
 and at most three per chat, the titles of your unread notifications, and your
 pending requests and approvals, and the titles and due dates of your
-unfinished tasks). For "Draft reply", it's the last 15 messages
+unfinished tasks or club polls and equipment). For "Draft reply", it's the last 15 messages
 of that chat.
 Free-tier requests may be used by Google to improve its products, so keep
 real private information out of demo data.

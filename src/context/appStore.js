@@ -6,11 +6,13 @@ import { nextId, generateJoinCode } from '../utils/id.js';
 import { todayISO } from '../utils/date.js';
 import { buildNotifications, addNotifications } from '../utils/notifications.js';
 import { bookingConflicts } from '../utils/roomBookings.js';
+import { isPollClosed } from '../utils/polls.js';
+import { isAvailable, MAX_LOAN_HISTORY } from '../utils/equipment.js';
 import {
   seedCompanies, seedUsers, seedTeams, seedMemberships, seedEvents, seedRooms,
   seedRoomBookings, seedResourceRequests, seedTeamRequests, seedTeamJoinRequests,
   seedPlannerItems, seedChatGroups, seedChatMessages, seedChatReads, seedLeaveRequests, seedQuestions, seedNotifications,
-  seedProjects, seedTasks,
+  seedProjects, seedTasks, seedPolls, seedEquipment,
 } from '../data/seedData.js';
 
 // v4 added schools (workspace types), club pages, and the Lincoln High demo data;
@@ -54,8 +56,23 @@ function freshState() {
     questions: seedQuestions,
     projects: seedProjects,
     tasks: seedTasks,
+    polls: seedPolls,
+    equipment: seedEquipment,
     notifications: seedNotifications,
     emailLog: [],
+  };
+}
+
+/** Task boards are for companies. School clubs used to have them, so older saved data may still hold club tasks. */
+function withoutClubTasks(state) {
+  const schools = new Set(state.companies.filter((c) => c.type === 'school').map((c) => c.id));
+  const clubs = new Set(state.teams.filter((t) => schools.has(t.companyId)).map((t) => t.id));
+  const isClubTaskNote = (n) => n.link?.includes('?tab=tasks') && clubs.has(n.link.split(/[/?]/)[2]);
+  return {
+    ...state,
+    projects: state.projects.filter((p) => !clubs.has(p.teamId)),
+    tasks: state.tasks.filter((t) => !clubs.has(t.teamId)),
+    notifications: state.notifications.filter((n) => !isClubTaskNote(n)),
   };
 }
 
@@ -65,7 +82,7 @@ export function loadInitialState() {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     // Spread over a fresh state so a collection added in a later version
     // (e.g. questions) exists even in data saved before it was introduced.
-    if (raw) return { ...freshState(), ...JSON.parse(raw) };
+    if (raw) return withoutClubTasks({ ...freshState(), ...JSON.parse(raw) });
   } catch (err) {
     console.warn('Could not read saved Commons data, starting fresh.', err);
   }
@@ -533,7 +550,73 @@ function reducer(state, action) {
       };
     }
 
-    // --- Task boards (rules in utils/tasks.js) ---
+    // --- School club polls (rules in utils/polls.js) ---
+    case 'ADD_POLL': {
+      const poll = {
+        id: nextId('poll'),
+        teamId: action.teamId,
+        question: action.question,
+        options: action.choices.map((text, i) => ({ id: `option-${i + 1}`, text })),
+        votes: {},
+        closesOn: action.closesOn || '',
+        closedAt: null,
+        createdBy: action.by,
+        createdAt: new Date().toISOString(),
+      };
+      return { ...state, polls: [...state.polls, poll] };
+    }
+
+    case 'VOTE_POLL': {
+      const poll = state.polls.find((p) => p.id === action.pollId);
+      if (!poll || isPollClosed(poll) || !poll.options.some((o) => o.id === action.optionId)) return state;
+      const votes = { ...poll.votes, [action.userId]: action.optionId };
+      return { ...state, polls: state.polls.map((p) => (p.id === poll.id ? { ...p, votes } : p)) };
+    }
+
+    case 'CLOSE_POLL': {
+      const closedAt = new Date().toISOString();
+      return { ...state, polls: state.polls.map((p) => (p.id === action.pollId ? { ...p, closedAt } : p)) };
+    }
+
+    case 'DELETE_POLL': {
+      return { ...state, polls: state.polls.filter((p) => p.id !== action.pollId) };
+    }
+
+    // --- School club equipment (rules in utils/equipment.js) ---
+    case 'ADD_EQUIPMENT': {
+      const { name, location, notes, outOfService } = action;
+      const item = { id: nextId('equip'), teamId: action.teamId, name, location, notes, outOfService, loan: null, history: [] };
+      return { ...state, equipment: [...state.equipment, item] };
+    }
+
+    case 'UPDATE_EQUIPMENT': {
+      return {
+        ...state,
+        equipment: state.equipment.map((item) => (item.id === action.itemId ? { ...item, ...action.patch } : item)),
+      };
+    }
+
+    case 'DELETE_EQUIPMENT': {
+      return { ...state, equipment: state.equipment.filter((item) => item.id !== action.itemId || item.loan) };
+    }
+
+    case 'CHECK_OUT_EQUIPMENT': {
+      // Two people can't have the same thing, even if both had the page open.
+      const wanted = state.equipment.find((item) => item.id === action.itemId);
+      if (!wanted || !isAvailable(wanted)) return state;
+      const loan = { userId: action.userId, takenOn: todayISO(), dueOn: action.dueOn, purpose: action.purpose };
+      return { ...state, equipment: state.equipment.map((item) => (item.id === wanted.id ? { ...item, loan } : item)) };
+    }
+
+    case 'RETURN_EQUIPMENT': {
+      const back = state.equipment.find((item) => item.id === action.itemId);
+      if (!back?.loan) return state;
+      const { userId, takenOn, dueOn } = back.loan;
+      const history = [{ userId, takenOn, dueOn, returnedOn: todayISO() }, ...(back.history || [])].slice(0, MAX_LOAN_HISTORY);
+      return { ...state, equipment: state.equipment.map((item) => (item.id === back.id ? { ...item, loan: null, history } : item)) };
+    }
+
+    // --- Task boards, for companies (rules in utils/tasks.js) ---
     case 'ADD_PROJECT': {
       const project = { ...action.project, id: nextId('project'), createdAt: todayISO() };
       return { ...state, projects: [...state.projects, project] };

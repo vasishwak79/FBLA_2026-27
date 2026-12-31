@@ -13,6 +13,8 @@ import { getCompanyAdmins, getTeamManagerIds } from './chainOfCommand.js';
 import { termsFor, termsForTeam } from './terms.js';
 import { nameOf, withArticle } from './people.js';
 import { taskLink } from './tasks.js';
+import { describePollResult, pollLink } from './polls.js';
+import { equipmentLink } from './equipment.js';
 
 // Oldest notifications beyond this are dropped, so saved data stays small.
 const MAX_PER_USER = 40;
@@ -22,6 +24,7 @@ const termsOfUser = (state, userId) => termsOfCompany(state, state.users.find((u
 
 const teamNameOf = (state, teamId) => state.teams.find((t) => t.id === teamId)?.name || 'your team';
 const adminIdsOf = (state, companyId) => getCompanyAdmins(state.users, companyId).map((u) => u.id);
+const memberIdsOf = (state, teamId) => state.memberships.filter((m) => m.teamId === teamId).map((m) => m.userId);
 const quote = (text) => `“${text}”`;
 
 /** "You've been given a task", for whoever it was assigned to. */
@@ -170,8 +173,7 @@ const RULES = {
   },
 
   ADD_EVENT: ({ event }, before) => {
-    const memberIds = before.memberships.filter((m) => m.teamId === event.teamId).map((m) => m.userId);
-    return notify(memberIds, event.createdBy, {
+    return notify(memberIdsOf(before, event.teamId), event.createdBy, {
       kind: 'event',
       title: `New on ${teamNameOf(before, event.teamId)}: ${event.title}`,
       body: `${formatFriendlyDate(event.date)}${event.startTime ? ` at ${event.startTime}` : ''}`,
@@ -299,7 +301,60 @@ const RULES = {
     });
   },
 
-  // --- Task boards ---
+  // --- School club polls ---
+  ADD_POLL: (action, before, after) => {
+    const poll = after.polls[after.polls.length - 1];
+    return notify(memberIdsOf(before, poll.teamId), action.by, {
+      kind: 'poll',
+      title: `New poll in ${teamNameOf(before, poll.teamId)}: ${poll.question}`,
+      body: poll.closesOn ? `Vote by ${formatFriendlyDate(poll.closesOn)}.` : 'Cast your vote on the Polls tab.',
+      link: pollLink(poll),
+    });
+  },
+
+  CLOSE_POLL: (action, before) => {
+    const poll = before.polls.find((p) => p.id === action.pollId);
+    if (!poll) return [];
+    return notify(memberIdsOf(before, poll.teamId), action.by, {
+      kind: 'poll',
+      title: `Poll closed in ${teamNameOf(before, poll.teamId)}: ${poll.question}`,
+      body: describePollResult(poll),
+      link: pollLink(poll),
+    });
+  },
+
+  // --- School club equipment: the advisor hears who takes what and when it's back ---
+  CHECK_OUT_EQUIPMENT: (action, before) => {
+    const item = before.equipment.find((e) => e.id === action.itemId);
+    if (!item) return [];
+    return notify(getTeamManagerIds(before.memberships, item.teamId), action.userId, {
+      kind: 'equipment',
+      title: `${nameOf(before, action.userId)} checked out ${item.name}`,
+      body: `${action.purpose}. Due back ${formatFriendlyDate(action.dueOn)}.`,
+      link: equipmentLink(item),
+    });
+  },
+
+  RETURN_EQUIPMENT: (action, before) => {
+    const item = before.equipment.find((e) => e.id === action.itemId);
+    if (!item?.loan) return [];
+    if (item.loan.userId !== action.by) {
+      return notify([item.loan.userId], action.by, {
+        kind: 'equipment',
+        title: `${nameOf(before, action.by)} marked ${item.name} as returned`,
+        body: teamNameOf(before, item.teamId),
+        link: equipmentLink(item),
+      });
+    }
+    return notify(getTeamManagerIds(before.memberships, item.teamId), action.by, {
+      kind: 'equipment',
+      title: `${nameOf(before, action.by)} returned ${item.name}`,
+      body: teamNameOf(before, item.teamId),
+      link: equipmentLink(item),
+    });
+  },
+
+  // --- Task boards (companies) ---
   ADD_TASK: (action, before, after) => taskAssigned(before, after.tasks[after.tasks.length - 1], action.by),
 
   UPDATE_TASK: (action, before, after) => {

@@ -329,6 +329,7 @@ export const seedTeams = [
       template: 'bulletin',
       sections: [
         { id: 'sec-bot-1', type: 'announcements', title: 'Announcements', items: [
+          { id: 'item-bot-3', date: '2026-11-06', text: 'You can now check out a 3D printer yourself. Open the Equipment tab to see which ones are free.' },
           { id: 'item-bot-1', date: '2026-11-05', text: 'Scrimmage against Westfield on Saturday, Nov 14. Drive team practice is Thursday.' },
           { id: 'item-bot-2', date: '2026-11-01', text: 'New this season: a programming sub-team. Talk to Zoe if you want to write code.' },
         ] },
@@ -374,6 +375,7 @@ export const seedMemberships = [
   { id: 'mem-l5', userId: 'user-student-lincoln-3', teamId: 'team-lincoln-robotics', role: 'lead' },
   { id: 'mem-l6', userId: 'user-teacher-lincoln-1', teamId: 'team-lincoln-art', role: 'manager' },
   { id: 'mem-l7', userId: 'user-student-lincoln-3', teamId: 'team-lincoln-art', role: 'member' },
+  { id: 'mem-l8', userId: 'user-student-lincoln-2', teamId: 'team-lincoln-robotics', role: 'member' },
 ];
 
 export const seedEvents = [
@@ -604,7 +606,7 @@ export const seedTeamJoinRequests = [
   {
     id: 'joinreq-l1',
     teamId: 'team-lincoln-robotics',
-    userId: 'user-student-lincoln-2',
+    userId: 'user-student-lincoln-1',
     message: "I've been learning Python and want to help program the robot.",
     status: 'pending',
     createdAt: '2026-11-05',
@@ -750,7 +752,7 @@ export const seedChatReads = {
   'user-emp-acme-2': { 'chat-1': '2026-10-12T14:05:00-04:00' },
 };
 
-// Task boards. Due dates count from the day the demo data is first loaded, so
+// Task boards, for the companies. Due dates count from the day the demo data is first loaded, so
 // the boards always have something due soon and one thing overdue.
 const inDays = (days) => addDays(todayISO(), days);
 const seedCheck = (id, text, done = false) => ({ id, text, done });
@@ -777,14 +779,9 @@ export const seedProjects = [
   { id: 'project-eng-1', teamId: 'team-acme-eng', name: 'Gripper arm v2', description: 'A gentler gripper that can pick up glass without breaking it.', createdBy: 'user-manager-acme-eng', createdAt: inDays(-20) },
   { id: 'project-eng-2', teamId: 'team-acme-eng', name: 'Lab upgrade', description: 'A second workbench and working equipment for everyone.', createdBy: 'user-emp-acme-1', createdAt: inDays(-12) },
   { id: 'project-nova-1', teamId: 'team-nova-mkt', name: 'Client launch campaign', description: '', createdBy: 'user-manager-nova-mkt', createdAt: inDays(-10) },
-  { id: 'project-fbla-1', teamId: 'team-lincoln-fbla', name: 'Regional conference', description: 'Everything we need ready before we leave for the conference.', createdBy: 'user-teacher-lincoln-1', createdAt: inDays(-18) },
-  { id: 'project-fbla-2', teamId: 'team-lincoln-fbla', name: 'Bake sale fundraiser', description: 'Raises money for conference travel.', createdBy: 'user-student-lincoln-1', createdAt: inDays(-8) },
-  { id: 'project-bot-1', teamId: 'team-lincoln-robotics', name: 'Competition robot', description: '', createdBy: 'user-teacher-lincoln-2', createdAt: inDays(-15) },
 ];
 
 const [DANIEL, SOFIA, ETHAN] = ['user-manager-acme-eng', 'user-emp-acme-1', 'user-emp-acme-2'];
-const [MARCUS, AVA, LIAM] = ['user-teacher-lincoln-1', 'user-student-lincoln-1', 'user-student-lincoln-2'];
-const [PRIYA, ZOE] = ['user-teacher-lincoln-2', 'user-student-lincoln-3'];
 const [RYAN, CHLOE] = ['user-manager-nova-mkt', 'user-emp-nova-1'];
 
 export const seedTasks = [
@@ -826,24 +823,52 @@ export const seedTasks = [
   seedTask('task-nova-1', 'team-nova-mkt', 'project-nova-1', 'Draft three short video scripts', { assigneeId: CHLOE, dueDate: inDays(3), status: 'doing', createdBy: RYAN }),
   seedTask('task-nova-2', 'team-nova-mkt', 'project-nova-1', 'Confirm the photo shoot location', { assigneeId: RYAN, dueDate: inDays(2), priority: 'high', createdBy: RYAN }),
   seedTask('task-nova-3', 'team-nova-mkt', 'project-nova-1', 'Agree on the campaign colors', { assigneeId: CHLOE, status: 'done', createdBy: RYAN }),
+];
 
-  // Lincoln High: FBLA and Robotics.
-  seedTask('task-fbla-1', 'team-lincoln-fbla', 'project-fbla-1', 'Print and mount the presentation boards', {
-    description: 'One board for each presentation event. Bring the printed pages to Room 204 to mount them.',
-    assigneeId: AVA, dueDate: inDays(5), priority: 'high', createdBy: MARCUS, needs: [{ type: 'resource', id: 'req-l1' }],
+// School clubs have polls and equipment instead of a task board. These dates
+// count from the first load too, so there's always an open poll and a late return.
+const [MARCUS, AVA, LIAM] = ['user-teacher-lincoln-1', 'user-student-lincoln-1', 'user-student-lincoln-2'];
+const [PRIYA, ZOE] = ['user-teacher-lincoln-2', 'user-student-lincoln-3'];
+
+/** `votes` maps each voter to the number of their choice, counting from 1. */
+const seedPoll = (id, teamId, createdBy, daysAgo, question, choices, votes, details = {}) => ({
+  id,
+  teamId,
+  question,
+  options: choices.map((text, i) => ({ id: `option-${i + 1}`, text })),
+  votes: Object.fromEntries(Object.entries(votes).map(([userId, choice]) => [userId, `option-${choice}`])),
+  closesOn: '',
+  closedAt: null,
+  createdBy,
+  createdAt: `${inDays(-daysAgo)}T15:30:00`,
+  ...details,
+});
+
+export const seedPolls = [
+  seedPoll('poll-fbla-1', 'team-lincoln-fbla', AVA, 1, 'Which day should we practice our presentations?',
+    ['Tuesday after school', 'Wednesday at lunch', 'Thursday after school'], { [AVA]: 3, [MARCUS]: 3 }, { closesOn: inDays(5) }),
+  seedPoll('poll-fbla-2', 'team-lincoln-fbla', AVA, 12, 'What should we sell at the bake sale?',
+    ['Cookies', 'Brownies', 'Cupcakes'], { [AVA]: 1, [LIAM]: 1, [MARCUS]: 2 }, { closedAt: `${inDays(-6)}T15:30:00` }),
+  seedPoll('poll-bot-1', 'team-lincoln-robotics', ZOE, 2, 'What should we 3D print first for the robot?',
+    ['Gripper fingers', 'Wheel guards', 'Battery holder'], { [ZOE]: 1 }, { closesOn: inDays(4) }),
+  seedPoll('poll-art-1', 'team-lincoln-art', MARCUS, 3, 'What should our next mural show?',
+    ['Our mascot', 'The city skyline', 'A forest'], { [MARCUS]: 2 }),
+];
+
+/** One thing a club owns. `loan` is who has it now, and `history` is who had it before. */
+const seedItem = (id, teamId, name, location, notes, details = {}) => ({
+  id, teamId, name, location, notes, outOfService: false, loan: null, history: [], ...details,
+});
+
+export const seedEquipment = [
+  seedItem('equip-bot-1', 'team-lincoln-robotics', '3D printer 1', 'Engineering Lab, left bench', 'Large bed, for big parts. PLA or PETG.', {
+    history: [{ userId: ZOE, takenOn: inDays(-9), dueOn: inDays(-6), returnedOn: inDays(-7) }],
   }),
-  seedTask('task-fbla-2', 'team-lincoln-fbla', 'project-fbla-1', 'Practice the business plan presentation', {
-    assigneeId: LIAM, dueDate: inDays(3), status: 'doing', createdBy: AVA,
-    checklist: [seedCheck('ck-7', 'Finish the slides', true), seedCheck('ck-8', 'Time a full run (7 minutes)'), seedCheck('ck-9', 'Practice questions with Ava')],
-    comments: [seedComment('tc-3', AVA, 1, 'I can listen to a full run on Thursday at lunch.')],
+  seedItem('equip-bot-2', 'team-lincoln-robotics', '3D printer 2', 'Engineering Lab, left bench', 'Small bed, good for quick tests. PLA only.'),
+  seedItem('equip-bot-3', 'team-lincoln-robotics', '3D printer 3', 'Engineering Lab, window bench', 'Can print in two colors. PLA only.', {
+    loan: { userId: ZOE, takenOn: inDays(-4), dueOn: inDays(-1), purpose: 'Printing team number plates' },
   }),
-  seedTask('task-fbla-3', 'team-lincoln-fbla', 'project-fbla-1', 'Collect permission forms', { assigneeId: AVA, dueDate: inDays(-1), priority: 'high', status: 'doing', createdBy: MARCUS }),
-  seedTask('task-fbla-4', 'team-lincoln-fbla', 'project-fbla-1', 'Reserve the bus', { assigneeId: MARCUS, status: 'done', createdBy: MARCUS }),
-  seedTask('task-fbla-5', 'team-lincoln-fbla', 'project-fbla-2', 'Design the bake sale flyer', { assigneeId: LIAM, dueDate: inDays(4), status: 'review', createdBy: AVA }),
-  seedTask('task-fbla-6', 'team-lincoln-fbla', 'project-fbla-2', 'Make the price list', { priority: 'low', dueDate: inDays(8), createdBy: AVA }),
-  seedTask('task-bot-1', 'team-lincoln-robotics', 'project-bot-1', 'Rebuild the intake arm', { assigneeId: ZOE, dueDate: inDays(4), priority: 'high', status: 'doing', createdBy: PRIYA }),
-  seedTask('task-bot-2', 'team-lincoln-robotics', 'project-bot-1', 'Charge and label the batteries', { assigneeId: ZOE, dueDate: inDays(6), priority: 'low', createdBy: PRIYA }),
-  seedTask('task-bot-3', 'team-lincoln-robotics', 'project-bot-1', 'Pick replacement wheels', { assigneeId: PRIYA, dueDate: inDays(2), status: 'review', createdBy: PRIYA }),
+  seedItem('equip-bot-4', 'team-lincoln-robotics', '3D printer 4', 'Engineering Lab, window bench', 'The nozzle is clogged. A new one is on order.', { outOfService: true }),
 ];
 
 // Questions sent up the chain of command, one at each stage so every step
@@ -1045,7 +1070,7 @@ export const seedNotifications = [
     '“Can we hold a bake sale to raise money for the regional conference?”', '/questions/question-l1', '2026-11-06T14:10:00-05:00'),
   seedNote('note-seed-l2', 'user-teacher-lincoln-1', 'request', 'Ava Johnson requested Tri-fold presentation boards × 4',
     'For our presentation events at the Regional Leadership Conference.', '/teams/team-lincoln-fbla?tab=requests', '2026-11-05T10:00:00-05:00'),
-  seedNote('note-seed-l3', 'user-teacher-lincoln-2', 'request', 'Liam Chen applied to join Robotics Club',
+  seedNote('note-seed-l3', 'user-teacher-lincoln-2', 'request', 'Ava Johnson applied to join Robotics Club',
     "“I've been learning Python and want to help program the robot.”", '/teams/team-lincoln-robotics?tab=members', '2026-11-05T15:00:00-05:00'),
   seedNote('note-seed-l4', 'user-admin-lincoln', 'request', 'Zoe Martinez requested Library Media Center',
     `${formatFriendlyDate('2026-11-19')}, 18:00–19:30`, '/admin/rooms', '2026-11-04T16:00:00-05:00'),

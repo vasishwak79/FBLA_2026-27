@@ -6,6 +6,8 @@ import TeamHeader from '../components/team/TeamHeader.jsx';
 import TeamAboutTab from '../components/team/TeamAboutTab.jsx';
 import TeamCalendarTab from '../components/team/TeamCalendarTab.jsx';
 import TeamTasksTab from '../components/team/TeamTasksTab.jsx';
+import TeamPollsTab from '../components/team/TeamPollsTab.jsx';
+import TeamEquipmentTab from '../components/team/TeamEquipmentTab.jsx';
 import TeamMembersTab from '../components/team/TeamMembersTab.jsx';
 import TeamRequestsTab from '../components/team/TeamRequestsTab.jsx';
 import TeamTimeOffTab from '../components/team/TeamTimeOffTab.jsx';
@@ -47,9 +49,14 @@ export default function TeamDetailPage() {
     const tabs = [{ key: 'about', label: 'Home' }];
     if (membership) {
       tabs.push({ key: 'calendar', label: 'Calendar' });
-      tabs.push({ key: 'tasks', label: 'Tasks' });
-      // Time off is a workplace feature, so school clubs don't have it.
-      if (!isSchool) tabs.push({ key: 'timeoff', label: 'Time Off' });
+      // Task boards and time off are for work; school clubs have polls and equipment instead.
+      if (isSchool) {
+        tabs.push({ key: 'polls', label: 'Polls' });
+        tabs.push({ key: 'equipment', label: 'Equipment' });
+      } else {
+        tabs.push({ key: 'tasks', label: 'Tasks' });
+        tabs.push({ key: 'timeoff', label: 'Time Off' });
+      }
       tabs.push({ key: 'members', label: 'Members' });
       tabs.push({ key: 'requests', label: isSchool ? 'Requests' : 'Resource Requests' });
     }
@@ -109,6 +116,8 @@ export default function TeamDetailPage() {
       {currentTab === 'about' && <TeamAboutTab team={team} leaders={leaders} memberCount={memberCount} />}
       {currentTab === 'calendar' && membership && <TeamCalendarTab team={team} canManage={canManage} isManager={isManager} />}
       {currentTab === 'tasks' && membership && <TeamTasksTab team={team} canManage={canManage} />}
+      {currentTab === 'polls' && membership && <TeamPollsTab team={team} canManage={canManage} />}
+      {currentTab === 'equipment' && membership && <TeamEquipmentTab team={team} canManage={canManage} />}
       {currentTab === 'timeoff' && membership && <TeamTimeOffTab team={team} isManager={isManager} />}
       {currentTab === 'members' && membership && <TeamMembersTab team={team} canManage={canManage} isManager={isManager} />}
       {currentTab === 'requests' && membership && <TeamRequestsTab team={team} membership={membership} isManager={isManager} />}
@@ -117,7 +126,7 @@ export default function TeamDetailPage() {
       {!membership && (
         <p className="field-hint" style={{ marginTop: '1em' }}>
           {isSchool
-            ? `Join ${team.name} to see its calendar, tasks, members, and requests.`
+            ? `Join ${team.name} to see its calendar, polls, equipment, members, and requests.`
             : `Join ${team.name} to see its calendar, tasks, time off, members, and resource requests.`}
         </p>
       )}

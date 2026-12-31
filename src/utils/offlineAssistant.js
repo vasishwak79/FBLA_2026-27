@@ -1,8 +1,8 @@
 // The assistant's backup brain: used when the AI service is not set up, is
 // over its free limit, or there is no internet. It matches questions to the
 // help guide by keyword, answers "do I have any messages / pending
-// requests / tasks?" from the person's own data, and suggests simple chat replies
-// from templates.
+// requests / tasks?" (or, at a school, "is a 3D printer free?") from the person's
+// own data, and suggests simple chat replies from templates.
 
 import { HELP_ARTICLES } from '../data/helpGuide.js';
 import { formatFriendlyDate } from './date.js';
@@ -58,8 +58,13 @@ const INBOX_TOPICS = {
   requests: /\b(pending|requests?|waiting|approv\w*|applications?|bookings?|decisions?|decided)\b/,
   notifications: /\b(notifications?|alerts?|bell)\b/,
   tasks: /\b(tasks?|assigned to me|overdue|due)\b/,
+  polls: /\b(polls?|votes?|voted|voting|due)\b/,
+  equipment: /\b(equipment|printers?|borrow\w*|check(ed)? out|return\w*|late|overdue|due)\b/,
   everything: /\b(anything new|what'?s new|whats new|catch me up|updates?|inbox)\b/,
 };
+// Companies have task boards; school clubs have polls and equipment.
+const COMPANY_TOPICS = ['tasks'];
+const SCHOOL_TOPICS = ['polls', 'equipment'];
 const MORE_SHOWN = 4;
 
 const goTo = (place) => (place ? { to: place.to, label: `Go to ${place.label}` } : null);
@@ -120,7 +125,32 @@ function tasksAnswer({ myTasks }) {
   };
 }
 
-const INBOX_ANSWERS = { messages: messagesAnswer, requests: requestsAnswer, notifications: notificationsAnswer, tasks: tasksAnswer };
+function pollsAnswer({ pollsToAnswer }) {
+  if (pollsToAnswer.length === 0) return { text: 'There are no open polls waiting for your vote.', link: { to: '/teams', label: 'Open Clubs' } };
+  const shown = pollsToAnswer.slice(0, MORE_SHOWN).map((p) => (
+    `“${p.question}” (${p.club}${p.closesOn ? `, vote by ${formatFriendlyDate(p.closesOn)}` : ''})`
+  ));
+  return {
+    text: `You have ${plural(pollsToAnswer.length, 'poll')} to vote in: ${shown.join('; ')}${andMore(pollsToAnswer.length)}.`,
+    link: goTo(pollsToAnswer[0].place),
+  };
+}
+
+function equipmentAnswer({ equipment }) {
+  if (equipment.length === 0) return { text: "Your clubs haven't listed any equipment.", link: { to: '/teams', label: 'Open Clubs' } };
+  const mine = equipment.filter((e) => e.isMine);
+  const free = equipment.filter((e) => e.available);
+  const lines = [];
+  if (mine.length > 0) {
+    lines.push(`You have ${mine.map((e) => `${e.name} (${e.late ? 'it was due back' : 'due back'} ${formatFriendlyDate(e.dueOn)})`).join('; ')}.`);
+  }
+  lines.push(free.length === 0
+    ? 'Everything your clubs own is in use or out of service right now.'
+    : `Free to check out: ${free.slice(0, MORE_SHOWN).map((e) => `${e.name} (${e.club})`).join('; ')}${andMore(free.length)}.`);
+  return { text: lines.join('\n'), link: goTo((mine[0] || free[0] || equipment[0]).place) };
+}
+
+const INBOX_ANSWERS = { messages: messagesAnswer, requests: requestsAnswer, notifications: notificationsAnswer, tasks: tasksAnswer, polls: pollsAnswer, equipment: equipmentAnswer };
 
 /**
  * Answers questions like "do I have any messages?" or "any pending requests?"
@@ -130,7 +160,8 @@ const INBOX_ANSWERS = { messages: messagesAnswer, requests: requestsAnswer, noti
 export function offlineInboxAnswer(question, inbox) {
   const text = String(question || '').toLowerCase().replace(/’/g, "'").trim();
   if (!inbox || !text || ACTION_START.test(text) || HOW_TO_START.test(text)) return null;
-  let topics = Object.keys(INBOX_TOPICS).filter((topic) => INBOX_TOPICS[topic].test(text));
+  const notHere = inbox.isSchool ? COMPANY_TOPICS : SCHOOL_TOPICS;
+  let topics = Object.keys(INBOX_TOPICS).filter((topic) => !notHere.includes(topic) && INBOX_TOPICS[topic].test(text));
   if (topics.length === 0 && /\bunread\b/.test(text)) topics = ['messages', 'notifications'];
   if (topics.includes('everything')) topics = ['messages', 'requests', 'notifications'];
   if (topics.length === 0) return null;

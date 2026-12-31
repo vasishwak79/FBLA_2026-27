@@ -16,6 +16,7 @@ import { getTeamPage } from '../utils/teamPage.js';
 import { firstName } from '../utils/people.js';
 import { getMyOpenTasks, taskLink, taskStatusLabel } from '../utils/tasks.js';
 import DueDate from '../components/tasks/DueDate.jsx';
+import ClubToDoList from '../components/team/ClubToDoList.jsx';
 import { countAdminPending, countPendingRegistrations } from '../utils/pendingCounts.js';
 
 const TEAMS_SHOWN = 6;
@@ -160,6 +161,8 @@ function MemberDashboard() {
           </div>
         </div>
       )}
+
+      {isSchool && <ClubToDoList />}
 
       {myTasks.length > 0 && (
         <section className="my-tasks" aria-labelledby="my-tasks-heading">

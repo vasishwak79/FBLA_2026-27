@@ -12,10 +12,11 @@ import EmptyState from '../components/common/EmptyState.jsx';
 import Badge from '../components/common/Badge.jsx';
 import { useTerms } from '../hooks/useTerms.js';
 import { getMyOpenTasks, taskLink, taskStatusLabel } from '../utils/tasks.js';
+import { equipmentLink, getMyLoans } from '../utils/equipment.js';
 
 export default function PersonalPlannerPage() {
   const { state, dispatch, currentUser, teamsById, pushToast } = useApp();
-  const terms = useTerms();
+  const isSchool = useTerms().kind === 'school';
   const sendEmail = useSendEmail();
   const today = todayISO();
   const [monthISO, setMonthISO] = useState(today);
@@ -28,20 +29,25 @@ export default function PersonalPlannerPage() {
     [state.plannerItems, currentUser.id]
   );
 
-  // Team tasks assigned to you, on the day they're due. They're shown here but changed on the team's board.
-  const myTasks = useMemo(
-    () => getMyOpenTasks(state, currentUser.id).filter((t) => t.dueDate).map((t) => ({ ...t, kind: 'task', date: t.dueDate })),
-    [state.memberships, state.tasks, currentUser.id]
-  );
+  // Things due from your teams: a company's tasks assigned to you, or equipment
+  // borrowed from a school club. They're shown here but changed on the team's page.
+  const dueItems = useMemo(() => [
+    ...getMyOpenTasks(state, currentUser.id).filter((t) => t.dueDate).map((t) => ({
+      id: t.id, kind: 'task', date: t.dueDate, title: t.title, link: taskLink(t), detail: `${teamsById[t.teamId]?.name} task · ${taskStatusLabel(t.status)}`,
+    })),
+    ...getMyLoans(state, currentUser.id).map((item) => ({
+      id: item.id, kind: 'task', date: item.loan.dueOn, title: `Return ${item.name}`, link: equipmentLink(item), detail: `Borrowed from ${teamsById[item.teamId]?.name}`,
+    })),
+  ], [state.memberships, state.tasks, state.equipment, currentUser.id, teamsById]);
 
   const itemsByDate = useMemo(() => {
     const map = {};
-    [...myItems, ...myTasks].forEach((item) => {
+    [...myItems, ...dueItems].forEach((item) => {
       if (!map[item.date]) map[item.date] = [];
       map[item.date].push(item);
     });
     return map;
-  }, [myItems, myTasks]);
+  }, [myItems, dueItems]);
 
   const selectedDayItems = useMemo(
     () => (itemsByDate[selectedISO] || []).slice().sort((a, b) => sortByDateThenTime(a, b, 'date', 'time')),
@@ -49,8 +55,8 @@ export default function PersonalPlannerPage() {
   );
 
   const upcomingItems = useMemo(
-    () => [...myItems, ...myTasks].filter((p) => !p.done && p.date >= today).sort((a, b) => sortByDateThenTime(a, b, 'date', 'time')),
-    [myItems, myTasks, today]
+    () => [...myItems, ...dueItems].filter((p) => !p.done && p.date >= today).sort((a, b) => sortByDateThenTime(a, b, 'date', 'time')),
+    [myItems, dueItems, today]
   );
 
   const closeModal = () => setModalMode(null);
@@ -85,7 +91,7 @@ export default function PersonalPlannerPage() {
         <div>
           <h1>My Planner</h1>
           <p className="subtitle">
-            Your personal to-dos and reminders, visible only to you, plus the {terms.group} tasks assigned to you.
+            Your personal to-dos and reminders, visible only to you, plus {isSchool ? 'club equipment you have to return' : 'the team tasks assigned to you'}.
           </p>
         </div>
         <div className="page-actions">
@@ -111,7 +117,7 @@ export default function PersonalPlannerPage() {
           />
           <div className="calendar-legend">
             <span><span className="calendar-day-dot" /> Planner item</span>
-            <span><span className="calendar-day-dot is-task" /> {terms.Group} task due</span>
+            <span><span className="calendar-day-dot is-task" /> {isSchool ? 'Equipment due back' : 'Team task due'}</span>
           </div>
         </div>
 
@@ -124,9 +130,9 @@ export default function PersonalPlannerPage() {
               {selectedDayItems.map((item) => (item.kind === 'task' ? (
                 <li key={item.id} className="card day-agenda-item">
                   <div>
-                    <Link to={taskLink(item)}><strong>{item.title}</strong></Link>
+                    <Link to={item.link}><strong>{item.title}</strong></Link>
                     <p style={{ margin: '0.2em 0 0', color: 'var(--text-muted)', fontSize: '0.85em' }}>
-                      {teamsById[item.teamId]?.name} task · {taskStatusLabel(item.status)}
+                      {item.detail}
                     </p>
                   </div>
                   <Badge tone="info">Due</Badge>
@@ -174,7 +180,7 @@ export default function PersonalPlannerPage() {
             <ul className="stack-list" style={{ gap: '0.4em' }}>
               {(showAllUpcoming ? upcomingItems : upcomingItems.slice(0, 5)).map((item) => (
                 <li key={item.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '0.4em 0', borderBottom: '1px solid var(--border)' }}>
-                  <span>{item.kind === 'task' ? <Link to={taskLink(item)}>{item.title}</Link> : item.title}</span>
+                  <span>{item.kind === 'task' ? <Link to={item.link}>{item.title}</Link> : item.title}</span>
                   <span style={{ color: 'var(--text-muted)', fontSize: '0.85em' }}>{item.date}{item.time ? ` · ${item.time}` : ''}</span>
                 </li>
               ))}

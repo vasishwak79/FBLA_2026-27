@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Bell, Inbox, CircleCheck, CircleX, MessageCircleQuestion, CornerRightUp, MessageSquare, Users, CalendarDays, UserCheck, ListTodo,
+  Bell, Inbox, CircleCheck, CircleX, MessageCircleQuestion, CornerRightUp, MessageSquare, Users, CalendarDays, UserCheck, ListTodo, Vote, Package,
 } from 'lucide-react';
 import { formatRelativeTime } from '../../utils/date.js';
 
@@ -17,6 +17,8 @@ const KIND_ICONS = {
   team: Users,
   event: CalendarDays,
   task: ListTodo,
+  poll: Vote,
+  equipment: Package,
   account: UserCheck,
 };
 
